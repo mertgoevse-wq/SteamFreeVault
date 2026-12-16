@@ -8,6 +8,16 @@ Format follows Keep a Changelog and Semantic Versioning.
 ### Fixed
 - CI security job (`cargo deny check`) failed on `main`: `webpki-roots 1.0.12` (pulled in via `reqwest`/`rustls-tls`) ships under `CDLA-Permissive-2.0`, now explicitly allowed in `deny.toml`.
 - `RUSTSEC-2026-0543` (`chrono` informational-unmaintained) acknowledged with a documented ignore in `deny.toml`; migration to `jiff`/`time` tracked in `docs/BLOCKERS.md`.
+- Data export no longer fails when the object URL for the browser download is unavailable. `triggerBrowserDownload` in `apps/desktop/src/lib/ipc.ts` treats the download as best-effort (try/catch), so the export notice renders and the exported content is kept even when `URL.createObjectURL` throws under Vitest 5's jsdom environment.
+
+### Changed
+- Dependabot dependency bumps merged into `main`: `quick-xml` 0.41 → 0.42 (str-based API), `rand` 0.8 → 0.10 (`rand::rng()` and the `RngExt` trait), `rusqlite` 0.41 → 0.44, `typescript` 5.9 → 6.0.3, `vitest` 5.1.2, `jsdom` 31.3.0, `globals` 17.15.0, `lucide-react`, plus GitHub Actions bumps (`actions/checkout`, `actions/setup-node`, `actions/download-artifact`, `pnpm/action-setup`, `gitleaks-action`).
+- Regenerated the standalone `apps/desktop/src-tauri/Cargo.lock` twice to keep the Tauri build in sync after workspace dependency bumps, and refreshed `apps/desktop/pnpm-lock.yaml` for every npm bump.
+- Data export no longer fails when the object URL for the browser download is unavailable. `triggerBrowserDownload` in `apps/desktop/src/lib/ipc.ts` treats the download as best-effort (try/catch), so the export notice renders and the exported content is kept even when `URL.createObjectURL` throws under Vitest 5's jsdom environment.
+
+### Changed
+- Dependabot dependency bumps merged into `main`: `quick-xml` 0.41 → 0.42 (str-based API), `rand` 0.8 → 0.10 (`rand::rng()` and the `RngExt` trait), `rusqlite` 0.41 → 0.44, `typescript` 5.9 → 6.0.3, `vitest` 5.1.2, `jsdom` 31.3.0, `globals` 17.15.0, `lucide-react`, plus GitHub Actions bumps (`actions/checkout`, `actions/setup-node`, `actions/download-artifact`, `pnpm/action-setup`, `gitleaks-action`).
+- Regenerated the standalone `apps/desktop/src-tauri/Cargo.lock` twice to keep the Tauri build in sync after workspace dependency bumps, and refreshed `apps/desktop/pnpm-lock.yaml` for every npm bump.
 
 ### Added
 - Phase 2 architecture blueprint (`docs/UNIVERSAL_VAULT_PLAN.md`) and security review (`docs/SECURITY_REVIEW_PHASE2.md`).

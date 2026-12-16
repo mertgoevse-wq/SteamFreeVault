@@ -23,11 +23,6 @@
 - [x] Restore green `Security Audit & Secret Scan` job on `main`
   - Allow `CDLA-Permissive-2.0` (via `webpki-roots`/`reqwest`) in `deny.toml`.
   - Acknowledge `RUSTSEC-2026-0543` (`chrono` informational-unmaintained); migration tracked in `docs/BLOCKERS.md`.
-- [ ] Merge open Dependabot PRs into `main` and remove the merged branches.
-
-## Maintenance (v1 CI remediation)
-
-- [x] Restore green `Security Audit & Secret Scan` job on `main`
-  - Allow `CDLA-Permissive-2.0` (via `webpki-roots`/`reqwest`) in `deny.toml`.
-  - Acknowledge `RUSTSEC-2026-0543` (`chrono` informational-unmaintained); migration tracked in `docs/BLOCKERS.md`.
-- [ ] Merge open Dependabot PRs into `main` and remove the merged branches.
+- [x] Merge open Dependabot PRs into `main` and remove the merged branches.
+  - 13 Dependabot PRs merged on 2026-12-17; three major bumps needed code fixes (quick-xml 0.42, rand 0.10, rusqlite 0.44) and the Tauri lockfile was refreshed twice.
+  - `vitest` 5.1.2 landed through replacement PR #14 after Dependabot closed PR #10 (unparseable `pnpm-lock.yaml`).

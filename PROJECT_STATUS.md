@@ -5,7 +5,7 @@ Target version: v2.0.0-phase2
 
 ## Summary
 
-Phase 2 expansion on branch `feature/universal-gaming-vault`:
+Phase 2 expansion on `main`:
 - **Universal Multi-Store Core**: `sfv-core`, `sfv-storage`, and `sfv-providers` successfully extended to support Steam, Epic Games Store, GOG, Amazon Gaming, itch.io, and IndieGala.
 - **Store Adapters Implemented**: Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala freebie adapters fully implemented with capability reporting, discovery, library import, and safe dry-run/assisted claim execution.
 - **Strict Invariants Preserved**: Automatic claiming remains strictly disabled for Steam (`AUTO_CLAIM_UNSUPPORTED`), all URL navigations pass `sfv_core::url_guard::validate_external_url`, and credentials remain secured in the OS Credential Vault.
@@ -26,5 +26,4 @@ Phase 2 expansion on branch `feature/universal-gaming-vault`:
 
 - Steam Modus C (Auto-Claim): Valve does not expose an authorized public API to automatically grant free store licenses (`AUTO_CLAIM_UNSUPPORTED`). Assisted Claim Queue and Dry-Run CI simulation proceed cleanly.
 - Epic Games & GOG: Authentication flows rely on official store web login and secure OAuth tokens stored exclusively in OS Credential Vault.
-- `chrono` is flagged informational-unmaintained (`RUSTSEC-2026-0543`); accepted in `deny.toml` with migration tracked in `docs/BLOCKERS.md`.
 - `chrono` is flagged informational-unmaintained (`RUSTSEC-2026-0543`); accepted in `deny.toml` with migration tracked in `docs/BLOCKERS.md`.
