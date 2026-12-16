@@ -169,15 +169,17 @@ export function OverviewView({
         <div className="tier-grid">
           {providers.map((provider) => (
             <div key={provider.provider_id} className="tier-item">
+              <span className="tier-title">{provider.display_name}</span>
               <div className="toolbar">
-                <span className="tier-title">{provider.display_name}</span>
                 <ProviderHealthBadge health={provider.health} t={t} />
+                <span className="kpi-meta mono-num">
+                  {provider.configured
+                    ? `${t.providers.offersFoundLabel}: ${provider.offers_found}`
+                    : provider.requires_api_key
+                      ? t.providers.configureKeyAction
+                      : t.providers.disabledLabel}
+                </span>
               </div>
-              <span className="kpi-meta mono-num">
-                {provider.configured
-                  ? `${t.providers.offersFoundLabel}: ${provider.offers_found}`
-                  : t.providers.notConfiguredValue}
-              </span>
             </div>
           ))}
         </div>

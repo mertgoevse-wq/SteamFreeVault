@@ -40,7 +40,9 @@ impl AuthorizedFeedProvider {
 
     pub fn parse_rss_xml(&self, xml: &str) -> Result<Vec<Offer>, ProviderError> {
         let mut reader = Reader::from_str(xml);
-        reader.config_mut().trim_text(true);
+        reader.config_mut().trim_text(false);
+        reader.config_mut().allow_dangling_amp = true;
+        reader.config_mut().check_end_names = false;
 
         let mut offers = Vec::new();
         let mut in_item = false;
@@ -63,26 +65,42 @@ impl AuthorizedFeedProvider {
                         current_tag = name;
                     }
                 }
-                Ok(Event::Empty(e)) => {
-                    if in_item && e.name().as_ref().eq_ignore_ascii_case(b"link") {
-                        for attr in e.attributes().flatten() {
-                            if attr.key.as_ref().eq_ignore_ascii_case(b"href") {
-                                link = String::from_utf8_lossy(&attr.value).to_string();
+                Ok(Event::Text(ref t)) => {
+                    if in_item {
+                        if let Ok(cow) = t.xml10_content() {
+                            let decoded = cow.into_owned();
+                            match current_tag.as_str() {
+                                "title" => title.push_str(&decoded),
+                                "link" => link.push_str(&decoded),
+                                "description" | "summary" => desc.push_str(&decoded),
+                                _ => {}
                             }
                         }
                     }
                 }
-                Ok(Event::Text(t)) => {
+                Ok(Event::CData(e)) => {
                     if in_item {
-                        let text = t
-                            .unescape()
-                            .map_err(|err| ProviderError::Parse(err.to_string()))?
-                            .into_owned();
+                        let text = String::from_utf8_lossy(e.as_ref()).to_string();
                         match current_tag.as_str() {
                             "title" => title.push_str(&text),
                             "link" => link.push_str(&text),
                             "description" | "summary" => desc.push_str(&text),
                             _ => {}
+                        }
+                    }
+                }
+                Ok(Event::Empty(e)) => {
+                    if in_item && e.name().as_ref().eq_ignore_ascii_case(b"link") {
+                        for attr in e.attributes().flatten() {
+                            if attr.key.as_ref().eq_ignore_ascii_case(b"href") {
+                                if let Ok(val) =
+                                    attr.normalized_value(quick_xml::XmlVersion::Explicit1_0)
+                                {
+                                    link = val.into_owned();
+                                } else {
+                                    link = String::from_utf8_lossy(&attr.value).to_string();
+                                }
+                            }
                         }
                     }
                 }

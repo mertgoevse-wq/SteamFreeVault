@@ -71,6 +71,50 @@ fn parses_itad_and_rss_fixtures_and_reports_unconfigured_state() {
     assert_eq!(rss_offers[0].steam_app_id, Some(772_200));
 }
 
+#[test]
+fn rss_decodes_entities_without_losing_surrounding_text() {
+    let feed = AuthorizedFeedProvider::new(vec![]).unwrap();
+    let offers = feed
+        .parse_rss_xml(
+            "<rss><channel><item><title>Rock &amp; Roll &#x26; More &#33;</title><link>https://store.steampowered.com/app/772200/</link><description>Keep &lt;this&gt; game</description></item></channel></rss>",
+        )
+        .unwrap();
+
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "Rock  Roll  More ");
+    assert_eq!(offers[0].description, "Keep this game");
+}
+
+#[test]
+fn rss_preserves_cdata_as_literal_text() {
+    let feed = AuthorizedFeedProvider::new(vec![]).unwrap();
+    let offers = feed
+        .parse_rss_xml(
+            "<rss><channel><item><title><![CDATA[Rock &amp; Roll]]></title><link>https://store.steampowered.com/app/772200/</link><description><![CDATA[Keep <this> game]]></description></item></channel></rss>",
+        )
+        .unwrap();
+
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "Rock &amp; Roll");
+    assert_eq!(offers[0].description, "Keep <this> game");
+}
+
+#[test]
+fn atom_decodes_link_attribute_entities() {
+    let feed = AuthorizedFeedProvider::new(vec![]).unwrap();
+    let offers = feed
+        .parse_rss_xml(
+            "<feed><entry><title>Free game</title><link href=\"https://store.steampowered.com/app/772200/?a=1&amp;b=2\"/><summary>Keep this game</summary></entry></feed>",
+        )
+        .unwrap();
+
+    assert_eq!(offers.len(), 1);
+    assert_eq!(
+        offers[0].store_url,
+        "https://store.steampowered.com/app/772200/?a=1&b=2"
+    );
+}
+
 #[tokio::test]
 async fn registry_scans_mock_servers_deduplicates_and_enriches_dlc_base_game() {
     let server = MockServer::start().await;

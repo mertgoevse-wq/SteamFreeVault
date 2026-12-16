@@ -14,6 +14,12 @@ pub enum ProviderError {
     #[error("failed to parse provider payload: {0}")]
     Parse(String),
 
+    #[error("provider operation is unsupported: {store_id:?}/{capability:?}")]
+    Unsupported {
+        store_id: sfv_core::StoreId,
+        capability: crate::Capability,
+    },
+
     #[error("provider is not configured")]
     NotConfigured,
 

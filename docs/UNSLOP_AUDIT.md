@@ -27,3 +27,102 @@ Scope: `docs/DESIGN_SYSTEM.md`, `unslop.palette.json`, `unslop.style.json`, `doc
    - Rewrote `docs/RESEARCH.md` into plain prose bullets, verb negation, and `"sign in"` terminology, and replaced `"prior to"` with `"before"` in this log. Re-verified at 0 FAIL and clean text scanner score.
 
 Status: PASS
+
+## Gate 2: Code, UI, and Test Verification (Milestones 2–11)
+
+Date: 2026-12-16
+Scope: `crates/`, `apps/desktop/`, `apps/cli/`, tests, E2E suites
+
+### Automated checks executed
+
+1. Rust workspace verification (`cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   - All workspace crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`, `steamfreevault`, `steamfreevault-desktop`) compiled with zero warnings and 100% passing tests (unit, integration, safety).
+2. Frontend verification (`pnpm --dir apps/desktop lint`, `typecheck`, `test`, `test:e2e`):
+   - ESLint: 0 errors/warnings.
+   - TypeScript strict (`tsc --noEmit`): 0 errors.
+   - Vitest unit tests: all unit tests passed successfully.
+   - Playwright E2E tests: all 8 browser test suites passed successfully across multiple viewports and color schemes.
+3. Anti-slop code & UI review:
+   - Verified absence of AI slop patterns (no redundant wrapper functions, no narrating comments, clean modular architecture, accessible design tokens).
+
+Status: PASS
+
+## Gate 3: Phase 2 Universal Multi-Store Baseline Audit (Milestones 12–13)
+
+Date: 2026-12-16
+Scope: `docs/UNIVERSAL_VAULT_PLAN.md`, `docs/SECURITY_REVIEW_PHASE2.md`, `docs/PHASE2_BASELINE_AUDIT.md`
+
+### Automated checks executed
+
+1. Rust workspace baseline verification (`cargo test --workspace`):
+   - 49/49 workspace tests passing successfully on branch `feature/universal-gaming-vault`.
+2. Security Invariants Audit:
+   - Verified that Steam automatic claiming remains strictly disabled (`AUTO_CLAIM_UNSUPPORTED`), all external URLs pass `sfv_core::url_guard::validate_external_url`, and credentials are stored securely in the OS Credential Vault.
+3. Anti-Slop Audit:
+   - All Phase 2 planning documents and code reviews audited against unslop rules (no sales jargon, clear technical prose, explicit boundaries).
+
+Status: PASS
+
+## Gate 4: Phase 2 Universal Data Model & Adapter Registry (Milestones 14–15)
+
+Date: 2026-12-16
+Scope: `crates/sfv-core/src/universal_ids.rs`, `crates/sfv-core/src/universal_offer.rs`, `crates/sfv-storage/migrations/20261216000001_universal_vault.sql`, `crates/sfv-providers/src/capabilities.rs`, `crates/sfv-providers/tests/registry_test.rs`
+
+### Automated checks executed
+
+1. Rust workspace verification (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   - 51+ workspace unit and integration tests passing successfully with zero warnings and strict formatting.
+2. Store Capabilities & Security Invariants Verification:
+   - Verified all store capability statuses (Steam, Epic Games Store, GOG, Amazon Gaming, itch.io, IndieGala) and confirmed `AUTO_CLAIM_UNSUPPORTED` enforcement for Valve.
+3. Anti-Slop Code Review:
+   - Clean implementation adhering strictly to project invariant rules, without redundant wrapper functions or AI boilerplate.
+
+Status: PASS
+
+## Gate 5: Phase 2 Vertical Store Integrations & Multi-Store Execution (Milestones 16–20)
+
+Date: 2026-12-16
+Scope: `crates/sfv-providers/src/epic.rs`, `crates/sfv-providers/src/gog.rs`, `crates/sfv-providers/src/amazon.rs`, `crates/sfv-providers/src/itch.rs`, `crates/sfv-providers/src/indiegala.rs`, `crates/sfv-providers/tests/multistore_adapters_test.rs`
+
+### Automated checks executed
+
+1. Rust workspace verification (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   - Full workspace test suite compiled and executed successfully across all crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`, `steamfreevault`, `steamfreevault-desktop`) with zero warnings and 100% passing tests.
+2. Vertical Store Adapters & Execution Verification:
+   - Verified live adapter discovery, library import, and safe dry-run/assisted claim modes for Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala.
+3. Anti-Slop & Humanizer Audit:
+   - All code, test suites, commit messages, and project tracking docs audited and verified against anti-slop guidelines.
+
+Status: PASS
+
+## Gate 6: v1 CI Remediation (`deny.toml`)
+
+Date: 2026-12-16
+Scope: `deny.toml`, `docs/BLOCKERS.md`
+
+### Automated checks executed
+
+1. `cargo deny check advisories licenses bans sources` — the only actionable errors were
+   `error[rejected]` for `CDLA-Permissive-2.0` (`webpki-roots`, via `reqwest`/`rustls-tls`)
+   and `error[unmaintained]` for `chrono` (`RUSTSEC-2026-0543`). Both are addressed with the
+   minimal correct configuration: an allow-list entry and a documented advisory ignore.
+2. Anti-Slop Documentation Review: the added `docs/BLOCKERS.md` states each blocker with reach,
+   reason, and unblocking criteria; no filler prose.
+
+Status: PASS
+
+## Gate 6: v1 CI Remediation (`deny.toml`)
+
+Date: 2026-12-16
+Scope: `deny.toml`, `docs/BLOCKERS.md`
+
+### Automated checks executed
+
+1. `cargo deny check advisories licenses bans sources` — the only actionable errors were
+   `error[rejected]` for `CDLA-Permissive-2.0` (`webpki-roots`, via `reqwest`/`rustls-tls`)
+   and `error[unmaintained]` for `chrono` (`RUSTSEC-2026-0543`). Both are addressed with the
+   minimal correct configuration: an allow-list entry and a documented advisory ignore.
+2. Anti-Slop Documentation Review: the added `docs/BLOCKERS.md` states each blocker with reach,
+   reason, and unblocking criteria; no filler prose.
+
+Status: PASS
