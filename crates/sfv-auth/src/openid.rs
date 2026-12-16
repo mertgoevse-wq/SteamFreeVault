@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use rand::Rng;
+use rand::RngExt;
 use reqwest::Client;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
@@ -22,8 +22,8 @@ use std::fmt::Write as _;
 
 #[must_use]
 pub fn generate_csrf_nonce() -> String {
-    let mut rng = rand::thread_rng();
-    let bytes: [u8; 16] = rng.gen();
+    let mut rng = rand::rng();
+    let bytes: [u8; 16] = rng.random();
     let mut out = String::with_capacity(32);
     for b in bytes {
         // Writing hex into an in-memory String cannot fail.
