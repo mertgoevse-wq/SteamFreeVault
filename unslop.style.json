@@ -1,0 +1,30 @@
+{
+  "radii": [4, 6, 10, 14],
+  "fonts": {
+    "sans": ["Plus Jakarta Sans", "Segoe UI", "system-ui", "sans-serif"],
+    "mono": ["JetBrains Mono", "Cascadia Mono", "monospace"]
+  },
+  "gradients": {
+    "allow": false
+  },
+  "glass": {
+    "allow": false
+  },
+  "motion": {
+    "allowInfinite": false,
+    "allowTransitionAll": false
+  },
+  "icons": {
+    "set": "lucide-react",
+    "allowEmojiChrome": false
+  },
+  "thresholds": {
+    "maxScore": 15
+  },
+  "text": {
+    "lang": "en",
+    "allowWords": ["SteamFreeVault", "Steam", "AppID", "PackageID", "BundleID", "GamerPower", "IsThereAnyDeal", "OpenID", "systemd", "WebView2", "WebKitGTK"],
+    "banWords": ["delve", "tapestry", "seamless", "robust", "comprehensive", "leverage", "supercharge", "unlock", "revolutionary", "cutting-edge", "next-generation"],
+    "maxScore": 10
+  }
+}

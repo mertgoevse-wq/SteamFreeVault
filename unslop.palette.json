@@ -1,0 +1,20 @@
+{
+  "brand": "SteamFreeVault",
+  "colors": {
+    "ground": "#0d1117",
+    "surface": "#151b23",
+    "elevated": "#1c2430",
+    "ink": "#e6edf3",
+    "secondary": "#9fb0c3",
+    "muted": "#8496ab",
+    "signal": "#38bdf8",
+    "success": "#4ade80",
+    "warning": "#fbbf24",
+    "danger": "#f87171",
+    "lightGround": "#f4f6f9",
+    "lightSurface": "#ffffff",
+    "lightInk": "#0f172a",
+    "lightMuted": "#475569",
+    "lightSignal": "#0369a1"
+  }
+}

@@ -1,11 +1,7 @@
 # Open tasks
 
-## Milestone 0
-- Complete host environment audit output inspection (`task-59`).
-- Create public GitHub repository `mertgoevse-wq/SteamFreeVault` and push initial commit on `main`.
-
-## Milestone 1
-- Verify exact GitHub commit SHAs and licenses for all mandatory unslop and technical reference repositories.
-- Document API findings in `docs/RESEARCH.md` and attributions in `docs/THIRD_PARTY_NOTICES.md`.
-- Install project-local unslop skills in `.claude/skills/` and author `CLAUDE.md`, `AGENTS.md`, `docs/ANTI_SLOP.md`, and `docs/DESIGN_SYSTEM.md`.
-- Generate brand logo, README banner, onboarding backdrop, menu header background, and empty-state vault artwork via Nano Banana (`image-generator`).
+## Milestone 2
+- Configure root `Cargo.toml` workspace with strict clippy lints (`unsafe_code = "forbid"`).
+- Implement `crates/sfv-core` (domain structs, 12 offer categories, 16 lifecycle statuses, classification priority, URL allowlist guard, portable/XDG path resolution, secret-redacting tracing logs).
+- Implement `crates/sfv-storage` (bundled rusqlite migrations, deduplication, monthly/yearly statistics, CSV/JSON export, atomic online backup, restore, integrity checks).
+- Write `docs/ARCHITECTURE.md` and pass `cargo fmt`, `cargo clippy`, and `cargo test`.

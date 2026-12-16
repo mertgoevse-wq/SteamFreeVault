@@ -1,22 +1,22 @@
 # SteamFreeVault project status
 
-Current milestone: Milestone 0 (Environment audit and repository initialization)
+Current milestone: Milestone 2 (Shared Rust core and SQLite storage)
 Target version: v1.0.0
 
 ## Summary
 
-Workspace initialized at `c:\Users\Win11 Pro\Desktop\SteamFreeVault`. Environment audit and tool verification are in progress.
+Milestones 0 and 1 are complete. Host environment audited (Windows 11 Pro x64, Intel i5-1245U, 15.69 GB RAM, Rust 1.100.1, Node v24.22.1, pnpm 12.15.0, MSVC BuildTools 2022, WebView2 159.0.4402.55). Public GitHub repository `https://github.com/mertgoevse-wq/SteamFreeVault` is live on `main`. Local anti-slop skills, design tokens (WCAG AA verified), research report, and Nano Banana brand/UI assets are committed.
 
 ## Completed milestones
 
-None yet.
+- Milestone 0: Environment audit and repository initialization (`9aafc32`).
+- Milestone 1: Technical research, project-local unslop skills, design system tokens, Nano Banana assets, and Audit Gate 1.
 
 ## Active tasks
 
-- Audit installed toolchains (Node.js, pnpm, Rust, Cargo, MSVC, WebView2, Git, GitHub CLI, NSIS, WiX, WSL2).
-- Check for existing local worktrees, branches, or remote repository `SteamFreeVault`.
-- Initialize Git on `main` and create initial governance and architecture documents.
+- Scaffold Rust workspace (`crates/sfv-core`, `crates/sfv-storage`).
+- Write tests first for offer classification, URL allowlisting, migrations, deduplication, statistics, export, backup, and restore.
 
 ## Known blockers
 
-None recorded yet.
+- Steam Modus C (Auto-Claim): Valve does not expose an authorized public API to automatically grant free store licenses (`AUTO_CLAIM_UNSUPPORTED`). Assisted Claim Queue and Dry-Run CI simulation proceed cleanly.

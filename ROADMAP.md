@@ -4,8 +4,8 @@ Target release: `v1.0.0` (Windows x64 + Linux x86_64, ARM64-ready architecture)
 
 ## Milestones
 
-- [ ] Milestone 0: Environment audit, repository bootstrap, GitHub remote creation
-- [ ] Milestone 1: Technical research, local anti-slop skill setup, design system, Nano Banana brand assets
+- [x] Milestone 0: Environment audit, repository bootstrap, GitHub remote creation
+- [x] Milestone 1: Technical research, local anti-slop skill setup, design system, Nano Banana brand assets
 - [ ] Milestone 2: Shared Rust core (`sfv-core`) and SQLite storage (`sfv-storage`)
 - [ ] Milestone 3: Discovery engine (`sfv-providers`) with GamerPower, Steam Store, ITAD v2, and authorized feeds
 - [ ] Milestone 4: Steam OpenID identity, OS credential vault (`sfv-auth`), and Assisted Claim queue (`sfv-claims`)
