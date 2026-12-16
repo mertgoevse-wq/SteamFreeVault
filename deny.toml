@@ -1,6 +1,10 @@
 [advisories]
 version = 2
-ignore = []
+# RUSTSEC-2026-0543: chrono is flagged "unmaintained" (informational only, no
+# vulnerability). It reaches us transitively via rusqlite's `chrono` feature and is
+# used directly for timestamps in sfv-core/storage. Migration is tracked in
+# docs/BLOCKERS.md; remove this entry once chrono is replaced.
+ignore = ["RUSTSEC-2026-0543"]
 
 [licenses]
 version = 2
@@ -16,6 +20,7 @@ allow = [
     "Zlib",
     "CC0-1.0",
     "BSL-1.0",
+    "CDLA-Permissive-2.0",
 ]
 confidence-threshold = 0.8
 

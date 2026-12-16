@@ -5,6 +5,10 @@ Format follows Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased] - Phase 2 Universal Multi-Store Expansion
 
+### Fixed
+- CI security job (`cargo deny check`) failed on `main`: `webpki-roots 1.0.12` (pulled in via `reqwest`/`rustls-tls`) ships under `CDLA-Permissive-2.0`, now explicitly allowed in `deny.toml`.
+- `RUSTSEC-2026-0543` (`chrono` informational-unmaintained) acknowledged with a documented ignore in `deny.toml`; migration to `jiff`/`time` tracked in `docs/BLOCKERS.md`.
+
 ### Added
 - Phase 2 architecture blueprint (`docs/UNIVERSAL_VAULT_PLAN.md`) and security review (`docs/SECURITY_REVIEW_PHASE2.md`).
 - Milestone 14: Universal Data Model & Migration (`crates/sfv-core/src/universal_ids.rs`, `crates/sfv-core/src/universal_offer.rs`, `crates/sfv-storage/migrations/20261216000001_universal_vault.sql`) supporting multi-store accounts, products, entitlements, and backfill.

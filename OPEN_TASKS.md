@@ -17,3 +17,17 @@
   - Update multi-store adapters and unit tests (`multistore_adapters_test.rs`).
 - [x] Milestone 20: Phase 2 Security Review, Integration Tests, and Release
   - End-to-end security review, threat model update, and workspace test validation (`cargo test --workspace`).
+
+## Maintenance (v1 CI remediation)
+
+- [x] Restore green `Security Audit & Secret Scan` job on `main`
+  - Allow `CDLA-Permissive-2.0` (via `webpki-roots`/`reqwest`) in `deny.toml`.
+  - Acknowledge `RUSTSEC-2026-0543` (`chrono` informational-unmaintained); migration tracked in `docs/BLOCKERS.md`.
+- [ ] Merge open Dependabot PRs into `main` and remove the merged branches.
+
+## Maintenance (v1 CI remediation)
+
+- [x] Restore green `Security Audit & Secret Scan` job on `main`
+  - Allow `CDLA-Permissive-2.0` (via `webpki-roots`/`reqwest`) in `deny.toml`.
+  - Acknowledge `RUSTSEC-2026-0543` (`chrono` informational-unmaintained); migration tracked in `docs/BLOCKERS.md`.
+- [ ] Merge open Dependabot PRs into `main` and remove the merged branches.

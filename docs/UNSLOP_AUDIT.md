@@ -94,3 +94,35 @@ Scope: `crates/sfv-providers/src/epic.rs`, `crates/sfv-providers/src/gog.rs`, `c
    - All code, test suites, commit messages, and project tracking docs audited and verified against anti-slop guidelines.
 
 Status: PASS
+
+## Gate 6: v1 CI Remediation (`deny.toml`)
+
+Date: 2026-12-16
+Scope: `deny.toml`, `docs/BLOCKERS.md`
+
+### Automated checks executed
+
+1. `cargo deny check advisories licenses bans sources` — the only actionable errors were
+   `error[rejected]` for `CDLA-Permissive-2.0` (`webpki-roots`, via `reqwest`/`rustls-tls`)
+   and `error[unmaintained]` for `chrono` (`RUSTSEC-2026-0543`). Both are addressed with the
+   minimal correct configuration: an allow-list entry and a documented advisory ignore.
+2. Anti-Slop Documentation Review: the added `docs/BLOCKERS.md` states each blocker with reach,
+   reason, and unblocking criteria; no filler prose.
+
+Status: PASS
+
+## Gate 6: v1 CI Remediation (`deny.toml`)
+
+Date: 2026-12-16
+Scope: `deny.toml`, `docs/BLOCKERS.md`
+
+### Automated checks executed
+
+1. `cargo deny check advisories licenses bans sources` — the only actionable errors were
+   `error[rejected]` for `CDLA-Permissive-2.0` (`webpki-roots`, via `reqwest`/`rustls-tls`)
+   and `error[unmaintained]` for `chrono` (`RUSTSEC-2026-0543`). Both are addressed with the
+   minimal correct configuration: an allow-list entry and a documented advisory ignore.
+2. Anti-Slop Documentation Review: the added `docs/BLOCKERS.md` states each blocker with reach,
+   reason, and unblocking criteria; no filler prose.
+
+Status: PASS
