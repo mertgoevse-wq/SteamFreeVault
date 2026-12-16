@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.steamfreevault.app</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>SteamFreeVault</name>
+  <summary>Track verified Steam Free-to-Keep games, DLCs, bundles, and giveaways</summary>
+  <summary xml:lang="de">Verifizierte Steam Free-to-Keep Spiele, DLCs, Bundles und Giveaways verfolgen</summary>
+  <description>
+    <p>
+      SteamFreeVault monitors Steam Free-to-Keep promotions, free DLCs, bundles, soundtracks,
+      and verified giveaways while keeping Free-to-Play titles separate and filtering out
+      Free Weekends, Demos, and Playtests by default.
+    </p>
+    <p>
+      All offer tracking, SQLite history storage, and duplicate-free scheduling run locally on
+      your computer with zero telemetry. When Steam account identity or library checks are enabled,
+      SteamFreeVault uses official OpenID 2.0 verification and opens verified store pages in your
+      external system browser instead of scraping browser cookies.
+    </p>
+  </description>
+  <launchable type="desktop-id">steamfreevault.desktop</launchable>
+  <icon type="stock">steamfreevault</icon>
+  <provides>
+    <binary>steamfreevault-desktop</binary>
+    <binary>steamfreevault</binary>
+  </provides>
+  <categories>
+    <category>Game</category>
+    <category>Utility</category>
+  </categories>
+  <url type="homepage">https://github.com/mertgoevse-wq/SteamFreeVault</url>
+  <url type="bugtracker">https://github.com/mertgoevse-wq/SteamFreeVault/issues</url>
+  <url type="vcs-browser">https://github.com/mertgoevse-wq/SteamFreeVault</url>
+  <developer id="com.steamfreevault">
+    <name>SteamFreeVault Contributors</name>
+  </developer>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.0.0" date="2026-12-16">
+      <description>
+        <p>Initial v1.0.0 release for Windows and Linux.</p>
+      </description>
+    </release>
+  </releases>
+</component>

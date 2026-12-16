@@ -1,0 +1,41 @@
+{
+  "310100": {
+    "success": true,
+    "data": {
+      "type": "game",
+      "name": "Harbor Signal",
+      "steam_appid": 310100,
+      "is_free": false,
+      "short_description": "Harbor management simulation.",
+      "developers": ["North Pier Studio"],
+      "publishers": ["North Pier Studio"],
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310100/header.jpg",
+      "price_overview": {
+        "currency": "EUR",
+        "initial": 1499,
+        "final": 0,
+        "discount_percent": 100
+      }
+    }
+  },
+  "245610": {
+    "success": true,
+    "data": {
+      "type": "dlc",
+      "name": "Orbital Vault - Armory Pack",
+      "steam_appid": 245610,
+      "is_free": true,
+      "short_description": "Additional skins and equipment.",
+      "fullgame": {
+        "appid": "245600",
+        "name": "Orbital Vault"
+      },
+      "price_overview": {
+        "currency": "EUR",
+        "initial": 499,
+        "final": 0,
+        "discount_percent": 100
+      }
+    }
+  }
+}

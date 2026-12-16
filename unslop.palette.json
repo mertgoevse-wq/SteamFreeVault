@@ -13,8 +13,14 @@
     "danger": "#f87171",
     "lightGround": "#f4f6f9",
     "lightSurface": "#ffffff",
+    "lightElevated": "#eef2f7",
     "lightInk": "#0f172a",
+    "lightSecondary": "#334155",
     "lightMuted": "#475569",
-    "lightSignal": "#0369a1"
+    "lightSignal": "#0369a1",
+    "lightSignalHover": "#075985",
+    "lightSuccess": "#15803d",
+    "lightWarning": "#b45309",
+    "lightDanger": "#b91c1c"
   }
 }

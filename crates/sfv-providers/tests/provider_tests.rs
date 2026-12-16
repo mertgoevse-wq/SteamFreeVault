@@ -1,0 +1,160 @@
+use std::sync::Arc;
+
+use sfv_core::{OfferCategory, ProviderHealthStatus, VerificationStatus};
+use sfv_providers::{
+    AuthorizedFeedProvider, GamerPowerProvider, ItadProvider, OfferProvider, ProviderError,
+    ProviderRegistry, SteamStoreProvider,
+};
+use sfv_storage::{OfferFilter, VaultStore};
+use wiremock::matchers::{header, method, path};
+use wiremock::{Mock, MockServer, ResponseTemplate};
+
+const GP_FIXTURE: &str = include_str!("../../../tests/fixtures/gamerpower_steam.json");
+const STEAM_FEAT_FIXTURE: &str =
+    include_str!("../../../tests/fixtures/steam_featuredcategories.json");
+const STEAM_APPDETAILS_FIXTURE: &str =
+    include_str!("../../../tests/fixtures/steam_appdetails.json");
+const ITAD_FIXTURE: &str = include_str!("../../../tests/fixtures/itad_giveaways.json");
+const RSS_FIXTURE: &str = include_str!("../../../tests/fixtures/rss_giveaways.xml");
+
+#[test]
+fn parses_gamerpower_and_extracts_steam_ids_and_categories() {
+    let provider = GamerPowerProvider::new(None).unwrap();
+    let offers = provider.parse_payload(GP_FIXTURE).unwrap();
+    assert_eq!(offers.len(), 3);
+
+    assert_eq!(offers[0].steam_app_id, Some(245_600));
+    assert_eq!(offers[0].category, OfferCategory::FreeToKeep);
+    assert_eq!(offers[0].original_price_cents, Some(1999));
+
+    assert_eq!(offers[1].steam_app_id, Some(245_610));
+    assert_eq!(offers[1].category, OfferCategory::FreeDlc);
+
+    assert_eq!(offers[2].category, OfferCategory::Playtest);
+    assert!(offers[2].category.is_excluded_by_default());
+}
+
+#[test]
+fn parses_steam_featured_and_ignores_one_cent_items() {
+    let steam = SteamStoreProvider::new(None).unwrap();
+    let offers = steam.parse_featured_payload(STEAM_FEAT_FIXTURE).unwrap();
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].steam_app_id, Some(310_100));
+    assert_eq!(offers[0].current_price_cents, Some(0));
+}
+
+#[test]
+fn parses_steam_appdetails_with_required_base_game() {
+    let steam = SteamStoreProvider::new(None).unwrap();
+    let dlc = steam
+        .parse_app_details(245_610, STEAM_APPDETAILS_FIXTURE)
+        .unwrap()
+        .unwrap();
+    assert_eq!(dlc.content_type, "dlc");
+    assert_eq!(dlc.required_base_app_id, Some(245_600));
+}
+
+#[test]
+fn parses_itad_and_rss_fixtures_and_reports_unconfigured_state() {
+    let itad_unconf = ItadProvider::new(None, None).unwrap();
+    assert!(!itad_unconf.is_configured());
+
+    let itad_conf = ItadProvider::new(Some("demo-key".to_string()), None).unwrap();
+    let itad_offers = itad_conf.parse_giveaways(ITAD_FIXTURE).unwrap();
+    assert_eq!(itad_offers.len(), 1);
+    assert_eq!(itad_offers[0].steam_app_id, Some(551_200));
+
+    let feed = AuthorizedFeedProvider::new(vec![]).unwrap();
+    assert!(!feed.is_configured());
+    let rss_offers = feed.parse_rss_xml(RSS_FIXTURE).unwrap();
+    assert_eq!(rss_offers.len(), 1);
+    assert_eq!(rss_offers[0].steam_app_id, Some(772_200));
+}
+
+#[tokio::test]
+async fn registry_scans_mock_servers_deduplicates_and_enriches_dlc_base_game() {
+    let server = MockServer::start().await;
+
+    Mock::given(method("GET"))
+        .and(path("/giveaways"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(GP_FIXTURE))
+        .mount(&server)
+        .await;
+
+    Mock::given(method("GET"))
+        .and(path("/api/featuredcategories"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(STEAM_FEAT_FIXTURE))
+        .mount(&server)
+        .await;
+
+    Mock::given(method("GET"))
+        .and(path("/api/appdetails"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(STEAM_APPDETAILS_FIXTURE))
+        .mount(&server)
+        .await;
+
+    Mock::given(method("GET"))
+        .and(path("/giveaways/list/v2"))
+        .and(header("ITAD-API-Key", "test-key"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(ITAD_FIXTURE))
+        .mount(&server)
+        .await;
+
+    let gp = Arc::new(GamerPowerProvider::new(Some(server.uri())).unwrap());
+    let steam = Arc::new(SteamStoreProvider::new(Some(server.uri())).unwrap());
+    let steam_verifier = SteamStoreProvider::new(Some(server.uri())).unwrap();
+    let itad =
+        Arc::new(ItadProvider::new(Some("test-key".to_string()), Some(server.uri())).unwrap());
+    let feeds_unconf = Arc::new(AuthorizedFeedProvider::new(vec![]).unwrap());
+
+    let registry = ProviderRegistry::new(vec![gp, steam, itad, feeds_unconf], Some(steam_verifier));
+    let store = VaultStore::open_in_memory().unwrap();
+
+    let summary = registry.run_scan(&store, "DE", true, None).await.unwrap();
+    assert_eq!(summary.providers_succeeded, 3);
+    assert_eq!(summary.providers_skipped_unconfigured, 1);
+
+    let offers = store
+        .list_offers(&OfferFilter {
+            include_excluded_defaults: false,
+            ..OfferFilter::default()
+        })
+        .unwrap();
+    assert_eq!(offers.len(), 4);
+
+    let dlc = offers
+        .iter()
+        .find(|o| o.steam_app_id == Some(245_610))
+        .unwrap();
+    assert_eq!(dlc.required_base_app_id, Some(245_600));
+    assert_eq!(dlc.verification_status, VerificationStatus::Verified);
+}
+
+#[tokio::test]
+async fn rate_limited_provider_marks_health_and_propagates_retry_after() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/giveaways"))
+        .respond_with(
+            ResponseTemplate::new(429)
+                .insert_header("Retry-After", "45")
+                .set_body_string("rate limit"),
+        )
+        .mount(&server)
+        .await;
+
+    let gp = Arc::new(GamerPowerProvider::new(Some(server.uri())).unwrap());
+    let err = gp.fetch_offers("US").await.unwrap_err();
+    match err {
+        ProviderError::RateLimited { retry_after_secs } => assert_eq!(retry_after_secs, 45),
+        other => panic!("expected RateLimited, got {other:?}"),
+    }
+
+    let registry = ProviderRegistry::new(vec![gp], None);
+    let store = VaultStore::open_in_memory().unwrap();
+    let summary = registry.run_scan(&store, "US", false, None).await.unwrap();
+    assert_eq!(summary.providers_failed, 1);
+
+    let stats = store.list_providers().unwrap();
+    assert_eq!(stats[0].health, ProviderHealthStatus::RateLimited);
+}

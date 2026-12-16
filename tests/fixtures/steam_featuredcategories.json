@@ -1,0 +1,30 @@
+{
+  "specials": {
+    "id": "specials",
+    "name": "Specials",
+    "items": [
+      {
+        "id": 310100,
+        "type": 0,
+        "name": "Harbor Signal",
+        "discounted": true,
+        "discount_percent": 100,
+        "original_price": 1499,
+        "final_price": 0,
+        "currency": "EUR",
+        "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310100/header.jpg"
+      },
+      {
+        "id": 310200,
+        "type": 0,
+        "name": "Paid Sale Game",
+        "discounted": true,
+        "discount_percent": 99,
+        "original_price": 1000,
+        "final_price": 1,
+        "currency": "EUR",
+        "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310200/header.jpg"
+      }
+    ]
+  }
+}

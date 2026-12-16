@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0d1117;
+  --bg-sidebar: #0a0e14;
+  --bg-surface: #151b23;
+  --bg-elevated: #1c2430;
+  --bg-scrim: rgba(13, 17, 23, 0.88);
+
+  --bg-accent-tint: rgba(56, 189, 248, 0.14);
+  --bg-success-tint: rgba(74, 222, 128, 0.12);
+  --bg-warning-tint: rgba(251, 191, 36, 0.12);
+  --bg-danger-tint: rgba(248, 113, 113, 0.14);
+
+  --border-hairline: rgba(226, 232, 240, 0.09);
+  --border-control: rgba(148, 163, 184, 0.32);
+
+  --text-primary: #e6edf3;
+  --text-secondary: #9fb0c3;
+  --text-muted: #8496ab;
+
+  --accent: #38bdf8;
+  --accent-hover: #38bdf8;
+  --accent-ink: #0d1117;
+
+  --status-success: #4ade80;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+
+  --shadow-modal: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', monospace;
+
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 26px;
+
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-modal: 14px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --sidebar-width: 248px;
+  --sidebar-width-collapsed: 64px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-canvas: #f4f6f9;
+  --bg-sidebar: #eaeff5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef2f7;
+  --bg-scrim: rgba(244, 246, 249, 0.92);
+
+  --bg-accent-tint: rgba(3, 105, 161, 0.10);
+  --bg-success-tint: rgba(21, 128, 61, 0.10);
+  --bg-warning-tint: rgba(180, 83, 9, 0.10);
+  --bg-danger-tint: rgba(185, 28, 28, 0.10);
+
+  --border-hairline: rgba(15, 23, 42, 0.10);
+  --border-control: rgba(51, 65, 85, 0.34);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --accent-ink: #ffffff;
+
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-danger: #b91c1c;
+
+  --shadow-modal: 0 10px 28px rgba(15, 23, 42, 0.16);
+}

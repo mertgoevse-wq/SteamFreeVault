@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=SteamFreeVault
+GenericName=Steam Free Offer Tracker
+Comment=Track verified Steam Free-to-Keep games, DLCs, bundles, and giveaways
+Comment[de]=Verifizierte Steam Free-to-Keep Spiele, DLCs, Bundles und Giveaways verfolgen
+Exec=steamfreevault-desktop
+Icon=steamfreevault
+Terminal=false
+Categories=Game;Utility;
+Keywords=Steam;Free;Games;Giveaway;DLC;Tracker;
+StartupNotify=true
+StartupWMClass=steamfreevault-desktop
+X-GNOME-UsesNotifications=true

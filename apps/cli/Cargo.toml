@@ -1,0 +1,31 @@
+[package]
+name = "steamfreevault"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "steamfreevault"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sfv-auth = { path = "../../crates/sfv-auth" }
+sfv-claims = { path = "../../crates/sfv-claims" }
+sfv-core = { path = "../../crates/sfv-core" }
+sfv-providers = { path = "../../crates/sfv-providers" }
+sfv-scheduler = { path = "../../crates/sfv-scheduler" }
+sfv-storage = { path = "../../crates/sfv-storage" }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

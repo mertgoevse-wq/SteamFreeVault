@@ -1,0 +1,356 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional Git tag name for release publication (for example v1.0.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows:
+    name: Build Windows x64
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: meta
+        shell: pwsh
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $raw = if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $env:GITHUB_REF_NAME
+          } elseif (-not [string]::IsNullOrWhiteSpace($env:INPUT_RELEASE_TAG)) {
+            $env:INPUT_RELEASE_TAG
+          } else {
+            $cargo = Get-Content -LiteralPath Cargo.toml -Raw
+            if ($cargo -match '(?ms)\[workspace\.package\].*?^\s*version\s*=\s*"([^"]+)"') { $Matches[1] } else { "1.0.0" }
+          }
+          $ver = $raw.TrimStart("v")
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            apps/desktop/src-tauri
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+
+      - name: Install desktop frontend dependencies
+        run: pnpm --dir apps/desktop install --frozen-lockfile
+
+      - name: Build release CLI binary
+        run: cargo build --release --bin steamfreevault
+
+      - name: Build Tauri desktop application and Windows installers
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            Write-Output "Signing updater artifacts with configured TAURI_SIGNING_PRIVATE_KEY."
+            pnpm --dir apps/desktop tauri build
+          } else {
+            Write-Output "TAURI_SIGNING_PRIVATE_KEY not configured; building bundles without updater signatures."
+            $overridePath = Join-Path $env:RUNNER_TEMP "tauri-no-updater.json"
+            '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content -LiteralPath $overridePath -Encoding UTF8
+            pnpm --dir apps/desktop tauri build --config $overridePath
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble Windows release artifacts
+        shell: pwsh
+        run: pwsh -File scripts/package_windows.ps1 -SkipBuild -RequireDesktopBundles -Version "${{ steps.meta.outputs.version }}"
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows-x64
+          path: dist/windows/*
+          if-no-files-found: error
+
+  build-linux-x64:
+    name: Build Linux x86_64
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: meta
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            RAW="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_RELEASE_TAG:-}" ]; then
+            RAW="${INPUT_RELEASE_TAG}"
+          else
+            RAW="$(awk '/^\[workspace\.package\]/{in_ws=1;next}/^\[/{in_ws=0}in_ws && /^[[:space:]]*version[[:space:]]*=/{gsub(/"/,"",$3);print $3;exit}' Cargo.toml)"
+          fi
+          echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux Tauri and RPM build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libsecret-1-dev \
+            rpm \
+            pkg-config
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            apps/desktop/src-tauri
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+
+      - name: Install desktop frontend dependencies
+        run: pnpm --dir apps/desktop install --frozen-lockfile
+
+      - name: Build release CLI binary
+        run: cargo build --release --bin steamfreevault
+
+      - name: Build Tauri desktop application and Linux bundles
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            echo "Signing updater artifacts with configured TAURI_SIGNING_PRIVATE_KEY."
+            pnpm --dir apps/desktop tauri build
+          else
+            echo "TAURI_SIGNING_PRIVATE_KEY not configured; building bundles without updater signatures."
+            OVERRIDE_PATH="${RUNNER_TEMP}/tauri-no-updater.json"
+            printf '{"bundle":{"createUpdaterArtifacts":false}}\n' > "$OVERRIDE_PATH"
+            pnpm --dir apps/desktop tauri build --config "$OVERRIDE_PATH"
+          fi
+
+      - name: Assemble Linux x86_64 release artifacts
+        run: bash scripts/package_linux.sh --skip-build --require-bundles --arch x86_64 --version "${{ steps.meta.outputs.version }}"
+
+      - name: Upload Linux x86_64 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: dist/linux/*
+          if-no-files-found: error
+
+  build-linux-arm64:
+    name: Build Linux ARM64 (Optional)
+    runs-on: ubuntu-24.04-arm
+    continue-on-error: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: meta
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            RAW="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_RELEASE_TAG:-}" ]; then
+            RAW="${INPUT_RELEASE_TAG}"
+          else
+            RAW="$(awk '/^\[workspace\.package\]/{in_ws=1;next}/^\[/{in_ws=0}in_ws && /^[[:space:]]*version[[:space:]]*=/{gsub(/"/,"",$3);print $3;exit}' Cargo.toml)"
+          fi
+          echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux ARM64 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libsecret-1-dev \
+            pkg-config
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            apps/desktop/src-tauri
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+
+      - name: Install desktop frontend dependencies
+        run: pnpm --dir apps/desktop install --frozen-lockfile
+
+      - name: Build release CLI binary (ARM64)
+        run: cargo build --release --bin steamfreevault
+
+      - name: Build optional Tauri ARM64 deb bundle
+        continue-on-error: true
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            pnpm --dir apps/desktop tauri build --bundles deb
+          else
+            OVERRIDE_PATH="${RUNNER_TEMP}/tauri-no-updater.json"
+            printf '{"bundle":{"createUpdaterArtifacts":false}}\n' > "$OVERRIDE_PATH"
+            pnpm --dir apps/desktop tauri build --bundles deb --config "$OVERRIDE_PATH"
+          fi
+
+      - name: Assemble Linux ARM64 artifacts
+        run: bash scripts/package_linux.sh --skip-build --arch arm64 --version "${{ steps.meta.outputs.version }}"
+
+      - name: Upload Linux ARM64 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-arm64
+          path: dist/linux/*
+          if-no-files-found: warn
+
+  sbom:
+    name: Generate CycloneDX SBOM
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate CycloneDX JSON SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/sbom/SteamFreeVault-SBOM.cdx.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-sbom
+          path: dist/sbom/SteamFreeVault-SBOM.cdx.json
+          if-no-files-found: error
+
+  publish-release:
+    name: Checksums & GitHub Release
+    needs: [build-windows, build-linux-x64, build-linux-arm64, sbom]
+    if: >-
+      always() &&
+      needs.build-windows.result == 'success' &&
+      needs.build-linux-x64.result == 'success' &&
+      needs.sbom.result == 'success'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-windows-x64
+          path: release-assets
+
+      - name: Download Linux x86_64 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: release-assets
+
+      - name: Download optional Linux ARM64 artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: release-linux-arm64
+          path: release-assets
+
+      - name: Download SBOM artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-sbom
+          path: release-assets
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          find . -maxdepth 1 -type f ! -name "SHA256SUMS.txt" -printf "%f\n" | sort | xargs sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload combined release artifact bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SteamFreeVault-release-assets
+          path: release-assets/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+          name: SteamFreeVault ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+          generate_release_notes: true
+          files: release-assets/*

@@ -1,0 +1,25 @@
+[package]
+name = "sfv-scheduler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+fs2.workspace = true
+rand.workspace = true
+serde.workspace = true
+sfv-core = { path = "../sfv-core" }
+sfv-providers = { path = "../sfv-providers" }
+sfv-storage = { path = "../sfv-storage" }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+wiremock.workspace = true

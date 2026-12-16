@@ -1,0 +1,109 @@
+import { expect, test } from '@playwright/test';
+
+const VIEWPORTS = [
+  { name: 'laptop-1280', width: 1280, height: 720 },
+  { name: 'laptop-1366', width: 1366, height: 768 },
+  { name: 'desktop-1920', width: 1920, height: 1080 },
+  { name: 'ultrawide-2560', width: 2560, height: 1440 },
+] as const;
+
+test.describe('SteamFreeVault desktop UI', () => {
+  for (const vp of VIEWPORTS) {
+    test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height}) without overflow`, async ({
+      page,
+    }) => {
+      const pageErrors: string[] = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/?harness=1');
+
+      await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
+      await expect(page.getByText('Steam account capabilities')).toBeVisible();
+      await expect(page.getByText('Unavailable (no authorized Valve third-party API)')).toBeVisible();
+
+      const hasHorizontalOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasHorizontalOverflow).toBe(false);
+      expect(pageErrors).toEqual([]);
+    });
+  }
+
+  test('supports Discover view, long titles, broken cover fallback, and GamerPower attribution', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/?harness=1');
+
+    await page.getByRole('button', { name: 'Discover', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Discover offers' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'gamerpower.com' })).toHaveAttribute(
+      'href',
+      'https://www.gamerpower.com',
+    );
+
+    await expect(
+      page.getByText(
+        'Harbor Signal: Extended Maritime Logistics Collector Archive Edition (Steam 100% Giveaway)',
+      ),
+    ).toBeVisible();
+
+    await expect(page.getByTestId('cover-fallback').first()).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+
+  test('switches between Dark and Light themes and EN and DE languages', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/?harness=1');
+
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Light' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.getByLabel('9. Language').selectOption('de');
+    await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Dunkel' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('renders mobile drawer below 960px without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?harness=1');
+
+    await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Providers', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Discovery providers' })).toBeVisible();
+    await expect(page.getByText('Not configured').first()).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
+
+  test('displays empty state, error state, and browser runtime notice cleanly', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    await page.goto('/');
+    await expect(page.getByText('Native desktop runtime required')).toBeVisible();
+
+    await page.goto('/?harness=1&fixture=empty');
+    await page.getByRole('button', { name: 'Discover', exact: true }).click();
+    await expect(page.getByText('No matching offers found')).toBeVisible();
+
+    await page.goto('/?harness=1&fixture=error');
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByText('Action failed')).toBeVisible();
+  });
+});

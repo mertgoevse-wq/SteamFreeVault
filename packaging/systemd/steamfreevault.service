@@ -1,0 +1,20 @@
+# Install to: %h/.config/systemd/user/steamfreevault.service
+# Enable with: systemctl --user daemon-reload && systemctl --user enable --now steamfreevault.timer
+
+[Unit]
+Description=SteamFreeVault periodic Steam free offer scan
+Documentation=https://github.com/mertgoevse-wq/SteamFreeVault
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/steamfreevault scan --notify
+NoNewPrivileges=yes
+PrivateTmp=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=steamfreevault
+
+[Install]
+WantedBy=default.target
