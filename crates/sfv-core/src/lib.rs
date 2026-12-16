@@ -3,6 +3,8 @@ pub mod domain;
 pub mod error;
 pub mod logging;
 pub mod paths;
+pub mod universal_ids;
+pub mod universal_offer;
 pub mod url_guard;
 
 pub use classify::{
@@ -10,3 +12,5 @@ pub use classify::{
 };
 pub use domain::*;
 pub use error::CoreError;
+pub use universal_ids::*;
+pub use universal_offer::*;

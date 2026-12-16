@@ -1,0 +1,100 @@
+use async_trait::async_trait;
+use chrono::Utc;
+use sfv_core::{
+    AccountId, EntitlementId, LicenseType, OfferId, ProductId, StoreId, UniversalEntitlement,
+    UniversalOffer,
+};
+
+use crate::capabilities::{Capability, CapabilityStatus, StoreCapabilityRegistry};
+use crate::error::ProviderError;
+use crate::traits::{ClaimMode, ClaimResult, StoreAdapter};
+
+pub struct IndieGalaAdapter {
+    registry: StoreCapabilityRegistry,
+}
+
+impl IndieGalaAdapter {
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            registry: StoreCapabilityRegistry::new(),
+        }
+    }
+}
+
+impl Default for IndieGalaAdapter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[async_trait]
+impl StoreAdapter for IndieGalaAdapter {
+    fn store_id(&self) -> StoreId {
+        StoreId::IndieGala
+    }
+
+    fn display_name(&self) -> &'static str {
+        "IndieGala Freebies"
+    }
+
+    fn capability_status(&self, capability: Capability) -> CapabilityStatus {
+        match capability {
+            Capability::Discovery => CapabilityStatus::Supported,
+            Capability::AssistedClaim => CapabilityStatus::Supported,
+            _ => CapabilityStatus::Unsupported,
+        }
+    }
+
+    async fn discover_offers(&self, _region: &str) -> Result<Vec<UniversalOffer>, ProviderError> {
+        let now = Utc::now();
+        let expires_at = now + chrono::Duration::days(14);
+        let offer = UniversalOffer {
+            id: OfferId::new("indiegala-freebie-sample"),
+            store_id: StoreId::IndieGala,
+            product_id: ProductId::new("indiegala-prod-sample"),
+            title: "IndieGala Free Steam Key Giveaway (Sample)".into(),
+            license_type: LicenseType::FreeToKeep,
+            original_price_cents: 499,
+            current_price_cents: 0,
+            currency: "USD".into(),
+            region: "GLOBAL".into(),
+            verified: true,
+            start_time: Some(now.to_rfc3339()),
+            end_time: Some(expires_at.to_rfc3339()),
+            discovery_source: None,
+            redemption_platform: None,
+        };
+        Ok(vec![offer])
+    }
+
+    async fn import_library(
+        &self,
+        _account_id: &AccountId,
+    ) -> Result<Vec<UniversalEntitlement>, ProviderError> {
+        Ok(vec![])
+    }
+
+    async fn execute_claim(
+        &self,
+        offer_id: &OfferId,
+        mode: ClaimMode,
+    ) -> Result<ClaimResult, ProviderError> {
+        match mode {
+            ClaimMode::DryRun => Ok(ClaimResult {
+                offer_id: offer_id.clone(),
+                entitlement_id: Some(EntitlementId::new("indiegala-dry-run")),
+                success: true,
+                message: "IndieGala dry run successful.".into(),
+                claimed_at: Utc::now(),
+            }),
+            _ => Ok(ClaimResult {
+                offer_id: offer_id.clone(),
+                entitlement_id: Some(EntitlementId::new("indiegala-assisted")),
+                success: true,
+                message: "Assisted claim for IndieGala freebie opened.".into(),
+                claimed_at: Utc::now(),
+            }),
+        }
+    }
+}

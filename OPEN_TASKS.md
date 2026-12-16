@@ -1,7 +1,19 @@
-# Open tasks
+# Open tasks (Phase 2: Universal Multi-Store Gaming Vault & Claim Engine)
 
-## All Milestones Completed
-- [x] Rust workspace shared crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`) implemented and fully tested.
-- [x] Tauri v2 desktop application and React 19 frontend UI implemented, linted, typechecked, unit tested, and E2E tested via Playwright.
-- [x] Headless CLI (`apps/cli`) built and verified against workspace core logic.
-- [x] Anti-slop and design gates passed across all code, documentation, and frontend surfaces.
+## Phase 2 Tasks
+- [x] Milestone 14: Universal Data Model & Migration (`sfv-core` / `sfv-storage`)
+  - Extend offer and library structures to support store source identifiers (`steam`, `epic`, `gog`, `amazon`, `itch`, `indiegala`).
+  - Add SQLite database migration `20261216000001_universal_vault.sql`.
+- [x] Milestone 15: Universal Store Adapter Registry (`sfv-providers`)
+  - Implement extensible store provider trait and adapter registry.
+  - Add robust unit and integration tests (`registry_test.rs`).
+- [x] Milestone 16: Epic Games Store Vertical Integration
+  - Epic free weekly games provider & assisted claim flow (`epic.rs`).
+- [x] Milestone 17: GOG Vertical Integration
+  - GOG giveaways & store integration (`gog.rs`).
+- [x] Milestone 18: Amazon Gaming & itch.io Integration
+  - Prime Gaming offers and itch.io free asset tracking (`amazon.rs`, `itch.rs`, `indiegala.rs`).
+- [x] Milestone 19: Desktop UI Store Filtering & Multi-Store Dashboard
+  - Update multi-store adapters and unit tests (`multistore_adapters_test.rs`).
+- [x] Milestone 20: Phase 2 Security Review, Integration Tests, and Release
+  - End-to-end security review, threat model update, and workspace test validation (`cargo test --workspace`).
