@@ -7,6 +7,13 @@ use crate::error::StorageError;
 use crate::offers::OfferFilter;
 use crate::store::VaultStore;
 
+pub(crate) fn backup_connection(conn: &Connection, backup_path: &Path) -> Result<(), StorageError> {
+    let mut dst = Connection::open(backup_path)?;
+    let backup = Backup::new(conn, &mut dst)?;
+    backup.run_to_completion(100, std::time::Duration::from_millis(10), None)?;
+    Ok(())
+}
+
 impl VaultStore {
     pub fn export_offers_json_string(&self) -> Result<(String, usize), StorageError> {
         let offers = self.list_offers(&OfferFilter {
@@ -82,10 +89,7 @@ impl VaultStore {
             std::fs::create_dir_all(parent)?;
         }
         let conn = self.lock_conn()?;
-        let mut dst = Connection::open(backup_path)?;
-        let backup = Backup::new(&conn, &mut dst)?;
-        backup.run_to_completion(100, std::time::Duration::from_millis(10), None)?;
-        Ok(())
+        backup_connection(&conn, backup_path)
     }
 
     /// Validates backup integrity and schema before replacing the active database file.

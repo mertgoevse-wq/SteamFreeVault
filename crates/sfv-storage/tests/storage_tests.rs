@@ -44,7 +44,7 @@ fn sample_offer(id: &str, app_id: Option<u32>, cat: OfferCategory, provider: &st
 #[test]
 fn migrations_dedup_and_preserve_claimed_status() {
     let store = VaultStore::open_in_memory().unwrap();
-    assert_eq!(store.schema_version().unwrap(), 1);
+    assert_eq!(store.schema_version().unwrap(), 20_261_216_000_002);
     assert_eq!(store.check_integrity().unwrap().to_lowercase(), "ok");
 
     let first = sample_offer("gp-1", Some(12345), OfferCategory::FreeToKeep, "gamerpower");

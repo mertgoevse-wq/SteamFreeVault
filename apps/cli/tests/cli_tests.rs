@@ -80,7 +80,7 @@ fn cli_version_and_doctor_json() {
     assert!(doc_out.status.success());
     let doc_json: Value = serde_json::from_slice(&doc_out.stdout).unwrap();
     assert_eq!(doc_json["db_integrity"], "ok");
-    assert_eq!(doc_json["schema_version"], 1);
+    assert_eq!(doc_json["schema_version"], 20_261_216_000_002_i64);
     assert_eq!(doc_json["auto_claim_supported"], false);
 }
 
