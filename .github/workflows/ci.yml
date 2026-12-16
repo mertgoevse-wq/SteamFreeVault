@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 concurrency:
@@ -49,15 +49,19 @@ jobs:
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            apps/desktop/src-tauri -> target
 
       - name: Check Rust formatting
         run: cargo fmt --all -- --check
 
       - name: Run Clippy lints
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Run Rust workspace tests
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -82,6 +86,18 @@ jobs:
 
       - name: Test desktop frontend
         run: pnpm --dir apps/desktop test
+
+      - name: Build desktop frontend
+        run: pnpm --dir apps/desktop build
+
+      - name: Check Tauri formatting
+        run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --all -- --check
+
+      - name: Run Tauri Clippy lints
+        run: cargo clippy --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Run Tauri tests
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
 
       - name: Validate packaging scripts and metadata (Linux)
         if: runner.os == 'Linux'
@@ -128,8 +144,11 @@ jobs:
         with:
           tool: cargo-audit,cargo-deny
 
-      - name: Run cargo audit
-        run: cargo audit
+      - name: Run cargo audit (workspace)
+        run: cargo audit --file Cargo.lock
+
+      - name: Run cargo audit (Tauri)
+        run: cargo audit --file apps/desktop/src-tauri/Cargo.lock
 
       - name: Run cargo deny check
         run: cargo deny check
