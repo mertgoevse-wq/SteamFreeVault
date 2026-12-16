@@ -1,3 +1,10 @@
+// Tauri command signatures require `State`, `AppHandle`, and deserialized payload
+// types by value: the framework deserializes IPC arguments into owned values and
+// hands them to the generated wrapper, so borrowed parameters are not expressible
+// in `#[tauri::command]` signatures. Every firing of `needless_pass_by_value` in
+// this module is therefore a false positive.
+#![allow(clippy::needless_pass_by_value)]
+
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -517,7 +524,7 @@ pub fn update_settings(
         .store
         .save_settings(&sanitized)
         .map_err(|e| e.to_string())?;
-    state.apply_autostart(&app, sanitized.autostart_enabled);
+    AppState::apply_autostart(&app, sanitized.autostart_enabled);
     state.store.load_settings().map_err(|e| e.to_string())
 }
 
@@ -631,7 +638,7 @@ pub fn reset_application(
         .disconnect_and_purge(&state.store)
         .map_err(|e| e.to_string())?;
     state.store.reset_all_data().map_err(|e| e.to_string())?;
-    state.apply_autostart(&app, false);
+    AppState::apply_autostart(&app, false);
     let registry = state.build_registry()?;
     registry
         .sync_provider_metadata(&state.store)

@@ -80,8 +80,7 @@ pub fn run() {
                 let keep_running = state
                     .store
                     .load_settings()
-                    .map(|s| s.background_mode_enabled)
-                    .unwrap_or(true);
+                    .map_or(true, |s| s.background_mode_enabled);
                 if keep_running {
                     api.prevent_close();
                     let _ = window.hide();

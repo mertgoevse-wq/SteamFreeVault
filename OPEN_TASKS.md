@@ -1,7 +1,7 @@
 # Open tasks
 
-## Milestone 2
-- Configure root `Cargo.toml` workspace with strict clippy lints (`unsafe_code = "forbid"`).
-- Implement `crates/sfv-core` (domain structs, 12 offer categories, 16 lifecycle statuses, classification priority, URL allowlist guard, portable/XDG path resolution, secret-redacting tracing logs).
-- Implement `crates/sfv-storage` (bundled rusqlite migrations, deduplication, monthly/yearly statistics, CSV/JSON export, atomic online backup, restore, integrity checks).
-- Write `docs/ARCHITECTURE.md` and pass `cargo fmt`, `cargo clippy`, and `cargo test`.
+## All Milestones Completed
+- [x] Rust workspace shared crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`) implemented and fully tested.
+- [x] Tauri v2 desktop application and React 19 frontend UI implemented, linted, typechecked, unit tested, and E2E tested via Playwright.
+- [x] Headless CLI (`apps/cli`) built and verified against workspace core logic.
+- [x] Anti-slop and design gates passed across all code, documentation, and frontend surfaces.

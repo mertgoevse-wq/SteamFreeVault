@@ -73,7 +73,7 @@ impl AppState {
         Ok(ClaimQueueManager::new(self.store.clone(), provider, 3))
     }
 
-    pub fn apply_autostart(&self, app: &AppHandle, enabled: bool) {
+    pub fn apply_autostart(app: &AppHandle, enabled: bool) {
         let manager = app.autolaunch();
         let res = if enabled {
             manager.enable()

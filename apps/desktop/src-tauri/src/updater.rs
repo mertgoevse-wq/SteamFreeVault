@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use chrono::Utc;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -24,13 +26,19 @@ struct GithubReleaseDto {
 }
 
 /// Verifies a downloaded update payload SHA-256 hex digest using exact case-insensitive match.
+#[allow(dead_code)]
 pub fn verify_update_sha256(payload: &[u8], expected_hex: &str) -> Result<(), String> {
     let trimmed = expected_hex.trim();
     if trimmed.len() != 64 || !trimmed.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err("expected SHA-256 digest must be 64 hex characters".to_string());
     }
     let actual_bytes = Sha256::digest(payload);
-    let actual_hex: String = actual_bytes.iter().map(|b| format!("{b:02x}")).collect();
+    // Hex-encoding through `fmt::Write` is infallible: `String`'s writer never
+    // returns an error, so discarding the result loses nothing.
+    let mut actual_hex = String::with_capacity(actual_bytes.len() * 2);
+    for byte in &actual_bytes {
+        let _ = write!(actual_hex, "{byte:02x}");
+    }
     if !actual_hex.eq_ignore_ascii_case(trimmed) {
         return Err(format!(
             "update integrity mismatch: expected {trimmed}, got {actual_hex}"
@@ -141,7 +149,10 @@ mod tests {
     fn rejects_tampered_update_payload_digest() {
         let valid_bytes = b"SteamFreeVault-1.0.1-signed-bundle";
         let actual = Sha256::digest(valid_bytes);
-        let expected: String = actual.iter().map(|b| format!("{b:02x}")).collect();
+        let mut expected = String::with_capacity(actual.len() * 2);
+        for byte in &actual {
+            let _ = write!(expected, "{byte:02x}");
+        }
         assert!(verify_update_sha256(valid_bytes, &expected).is_ok());
 
         let tampered = b"SteamFreeVault-1.0.1-tampered-bundle";

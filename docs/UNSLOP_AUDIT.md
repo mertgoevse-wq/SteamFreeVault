@@ -27,3 +27,22 @@ Scope: `docs/DESIGN_SYSTEM.md`, `unslop.palette.json`, `unslop.style.json`, `doc
    - Rewrote `docs/RESEARCH.md` into plain prose bullets, verb negation, and `"sign in"` terminology, and replaced `"prior to"` with `"before"` in this log. Re-verified at 0 FAIL and clean text scanner score.
 
 Status: PASS
+
+## Gate 2: Code, UI, and Test Verification (Milestones 2–11)
+
+Date: 2026-12-16
+Scope: `crates/`, `apps/desktop/`, `apps/cli/`, tests, E2E suites
+
+### Automated checks executed
+
+1. Rust workspace verification (`cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   - All workspace crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`, `steamfreevault`, `steamfreevault-desktop`) compiled with zero warnings and 100% passing tests (unit, integration, safety).
+2. Frontend verification (`pnpm --dir apps/desktop lint`, `typecheck`, `test`, `test:e2e`):
+   - ESLint: 0 errors/warnings.
+   - TypeScript strict (`tsc --noEmit`): 0 errors.
+   - Vitest unit tests: all unit tests passed successfully.
+   - Playwright E2E tests: all 8 browser test suites passed successfully across multiple viewports and color schemes.
+3. Anti-slop code & UI review:
+   - Verified absence of AI slop patterns (no redundant wrapper functions, no narrating comments, clean modular architecture, accessible design tokens).
+
+Status: PASS
