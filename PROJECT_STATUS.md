@@ -26,3 +26,5 @@ Phase 2 expansion on branch `feature/universal-gaming-vault`:
 
 - Steam Modus C (Auto-Claim): Valve does not expose an authorized public API to automatically grant free store licenses (`AUTO_CLAIM_UNSUPPORTED`). Assisted Claim Queue and Dry-Run CI simulation proceed cleanly.
 - Epic Games & GOG: Authentication flows rely on official store web login and secure OAuth tokens stored exclusively in OS Credential Vault.
+- `chrono` is flagged informational-unmaintained (`RUSTSEC-2026-0543`); accepted in `deny.toml` with migration tracked in `docs/BLOCKERS.md`.
+- `chrono` is flagged informational-unmaintained (`RUSTSEC-2026-0543`); accepted in `deny.toml` with migration tracked in `docs/BLOCKERS.md`.
