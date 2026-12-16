@@ -118,15 +118,19 @@ function triggerBrowserDownload(filename: string, content: string, mime: string)
   if (typeof document === 'undefined' || typeof URL.createObjectURL !== 'function') {
     return;
   }
-  const blob = new Blob([content], { type: mime });
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = objectUrl;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(objectUrl);
+  try {
+    const blob = new Blob([content], { type: mime });
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(objectUrl);
+  } catch {
+    // Downloads are best-effort: an unavailable object URL must not discard the export result.
+  }
 }
 
 export function createHarnessClient(initialState?: HarnessState): VaultClient {
