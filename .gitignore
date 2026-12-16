@@ -1,0 +1,40 @@
+# Build artifacts and dependencies
+target/
+**/target/
+node_modules/
+**/node_modules/
+dist/
+apps/desktop/dist/
+.turbo/
+.vite/
+
+# Local runtime data, logs, and databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+data/
+logs/
+backups/
+
+# Secrets, environment files, and signing keys
+.env
+.env.*
+*.pem
+*.key
+*.sig.key
+tauri-updater.key
+!*.pub.key
+
+# Test and audit temporary outputs
+coverage/
+playwright-report/
+test-results/
+.unslop/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*.log
