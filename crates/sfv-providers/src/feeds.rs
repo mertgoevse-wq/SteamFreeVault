@@ -55,7 +55,7 @@ impl AuthorizedFeedProvider {
         loop {
             match reader.read_event() {
                 Ok(Event::Start(e)) => {
-                    let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
+                    let name = e.name().as_ref().to_string();
                     if name.eq_ignore_ascii_case("item") || name.eq_ignore_ascii_case("entry") {
                         in_item = true;
                         title.clear();
@@ -67,45 +67,43 @@ impl AuthorizedFeedProvider {
                 }
                 Ok(Event::Text(ref t)) => {
                     if in_item {
-                        if let Ok(cow) = t.xml10_content() {
-                            let decoded = cow.into_owned();
-                            match current_tag.as_str() {
-                                "title" => title.push_str(&decoded),
-                                "link" => link.push_str(&decoded),
-                                "description" | "summary" => desc.push_str(&decoded),
-                                _ => {}
-                            }
+                        let decoded = t.xml10_content();
+                        match current_tag.as_str() {
+                            "title" => title.push_str(&decoded),
+                            "link" => link.push_str(&decoded),
+                            "description" | "summary" => desc.push_str(&decoded),
+                            _ => {}
                         }
                     }
                 }
                 Ok(Event::CData(e)) => {
                     if in_item {
-                        let text = String::from_utf8_lossy(e.as_ref()).to_string();
+                        let text = e.as_ref();
                         match current_tag.as_str() {
-                            "title" => title.push_str(&text),
-                            "link" => link.push_str(&text),
-                            "description" | "summary" => desc.push_str(&text),
+                            "title" => title.push_str(text),
+                            "link" => link.push_str(text),
+                            "description" | "summary" => desc.push_str(text),
                             _ => {}
                         }
                     }
                 }
                 Ok(Event::Empty(e)) => {
-                    if in_item && e.name().as_ref().eq_ignore_ascii_case(b"link") {
+                    if in_item && e.name().as_ref().eq_ignore_ascii_case("link") {
                         for attr in e.attributes().flatten() {
-                            if attr.key.as_ref().eq_ignore_ascii_case(b"href") {
+                            if attr.key.as_ref().eq_ignore_ascii_case("href") {
                                 if let Ok(val) =
                                     attr.normalized_value(quick_xml::XmlVersion::Explicit1_0)
                                 {
                                     link = val.into_owned();
                                 } else {
-                                    link = String::from_utf8_lossy(&attr.value).to_string();
+                                    link = attr.value.to_string();
                                 }
                             }
                         }
                     }
                 }
                 Ok(Event::End(e)) => {
-                    let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
+                    let name = e.name().as_ref().to_string();
                     if name.eq_ignore_ascii_case("item") || name.eq_ignore_ascii_case("entry") {
                         in_item = false;
                         if let Some(offer) = build_feed_offer(self.id(), &title, &link, &desc, now)
