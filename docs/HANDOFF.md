@@ -1,6 +1,15 @@
 # Übergabe an Claude Code
 
-Stand: 2026-12-16. Die Implementierung wurde auf Wunsch des Users angehalten, damit ein neuer Chat hier weiterarbeiten kann. Dieses Dokument ersetzt die historische Übergabe an freebuff. Deren Testzahlen und damalige Tauri-Befunde sind kein Nachweis für den aktuellen Arbeitsbaum.
+Stand: 2026-12-17. Dieses Dokument beschreibt die Recovery-Phase vom 2026-12-16 und ist seither überholt. Der Arbeitsbaum wurde inzwischen auf `main` konsolidiert, der Feedparser ist repariert, und die Quality-Gates laufen grün. Vor jeder weiteren Arbeit die Abschnitte "Aktueller Gitstand" und "Self-verified gate results" in `docs/AUTONOMOUS_TASKS.md` lesen; die historischen Befunde unten gelten für den damaligen Commit, nicht für heutige Commits.
+
+## Aktueller Stand (2026-12-17)
+
+- Branch: `main`, ein einziger Worktree unter `C:\Users\Win11 Pro\Desktop\SteamFreeVault`.
+- Alle Feature-Branches wurden squash-/rebase-frei sequenziell in `main` gemerged (Commit `c8e76be`).
+- Feedparser (`crates/sfv-providers/src/feeds.rs`) kompiliert mit quick-xml 0.41, alle drei Regressionstests sind grün.
+- Gemessene Gates auf `c8e76be` plus Dokumentkorrekturen: `cargo fmt --all -- --check` Exit 0, `cargo clippy --workspace --all-targets -- -D warnings` Exit 0, `cargo test --workspace` 99 Tests / 0 Fehler, `pnpm --dir apps/desktop lint|typecheck|test` Exit 0 / 16 Vitest-Tests.
+- Security: `cargo deny check advisories licenses bans sources` Exit 0, `pnpm --dir apps/desktop audit --audit-level=moderate` "No known vulnerabilities found", Tauri-Lockfile synchron (`cargo check --locked`), CI-Run `49932998673` grün.
+- Die Abschnitte "Offener Buildblocker: Feedparser" bis "Vorbereitete CI- und Dependencyänderungen" sind historisch und beschreiben den Stand vor der Konsolidierung.
 
 ## Sofortiger Einstieg
 
@@ -16,9 +25,7 @@ Der vorige Chat hat zum Abschluss nur den Gitstand geprüft und diese Übergabe 
 
 - Arbeitsverzeichnis: `C:\Users\Win11 Pro\Desktop\SteamFreeVault`
 - Repository: https://github.com/mertgoevse-wq/SteamFreeVault
-- Branch: `feature/universal-gaming-vault`
-- HEAD: `25111016630618d0374d86be8e80e73b2e9df5f5`
-- Bekannter Main-Stand aus der Untersuchung: `a5a09aef003dd2719f14a619b8a477e3c365fa47`. Remotezustand vor einer Integration neu prüfen.
+- Dieser Abschnitt ist historisch: Er beschreibt den Stand vor der Branch-Konsolidierung. Aktueller Branch ist `main`; der aktuelle HEAD ist über `git rev-parse HEAD` zu ermitteln. Ausgangscommit der Aurora-Arbeit war `c8e76bed55883e113c97c83e61bde603852b0bca`.
 - Windows 11 Pro, PowerShell als primäre Shell, Bash zusätzlich verfügbar.
 - In dieser Recoveryphase wurde noch nichts committet oder gepusht. Es wurde kein Worktree erstellt.
 - Die zuletzt abgefragten Agenten waren nicht mehr erreichbar. Nicht auf Ergebnisse vermeintlich weiterlaufender Agenten warten.
@@ -201,7 +208,7 @@ Diese Befunde stammen aus früherer Codelektüre. Vor Änderungen aktuelle Aufru
 1. Feedparser reparieren und die drei vorhandenen Regressionen grün bekommen.
 2. Provider-, Storage- und CI-Diffs prüfen, offene Fehler mit TDD beheben und aktuelle Gates ausführen.
 3. Claim-/Core-Sicherheit mit Tests sanieren: fehlende Verifikation, falsche Öffnungsbehauptungen, Fehlerzustände und Reconciliation, Accountbindung, Preis, Zeit, Region und DLC-Basisbesitz.
-4. Realitätstracking aktualisieren. Geplant, aber noch nicht als fertige neue Dokumente angelegt: `docs/REALITY_AUDIT.md`, `docs/RECOVERY_ROADMAP.md`, `docs/FEATURE_EVIDENCE_MATRIX.md`, `docs/AUTONOMOUS_TASKS.md` und `docs/BLOCKERS.md`. Vor Neuanlage auf vorhandene Dateien prüfen.
+4. Realitätstracking aktualisieren. Inzwischen angelegt: `docs/FEATURE_EVIDENCE_MATRIX.md`, `docs/AUTONOMOUS_TASKS.md`, `docs/AURORA_ROADMAP.md`, `docs/PRODUCT_VISION.md` und `docs/BLOCKERS.md`. Die Tracking-Dokumente `PROJECT_STATUS.md`, `ROADMAP.md`, `OPEN_TASKS.md`, `CHANGELOG.md` wurden am 2026-12-17 auf den belegten Stand gebracht.
 5. Vor einem Meilensteincommit `PROJECT_STATUS.md`, `ROADMAP.md`, `OPEN_TASKS.md`, `CHANGELOG.md` und `docs/UNSLOP_AUDIT.md` auf den belegten Stand bringen. Unverifizierte Stores eindeutig als Unsupported/Blocked kennzeichnen.
 6. Verifizierte Änderungen in kleinen Conventional Commits pushen. Kein Force-Push. PR gegen main erst mit ehrlichem Prüfstatus. Keine Branch-Schutzumgehung und kein unsicheres Stable-Release.
 7. Danach echte Multistorefunktionen, Accountintegration und übrige Produktziele schrittweise implementieren. Keine neuen Fakes als Ersatz für nicht verfügbare Schnittstellen.
@@ -277,6 +284,4 @@ Zuletzt gemeldete MCP-Verbindungsfehler betrafen decepticon, soundforge, plugin:
 
 ## Starttext für den neuen Chat
 
-```text
-Arbeite in C:\Users\Win11 Pro\Desktop\SteamFreeVault weiter. Lies zuerst CLAUDE.md und docs/HANDOFF.md. Übernimm den vorhandenen Arbeitsbaum auf feature/universal-gaming-vault unverändert und prüfe Gitstatus sowie Diffs. Setze die Recovery des Universal Gaming Vault fort, statt einen neuen Ansatz oder neue Mockfunktionen anzulegen. Beginne mit dem quick-xml-0.41-Feedparserfix; Regressionstests und Verhaltens-RED sind bereits dokumentiert. Reviewe danach die offenen Provider-, Storage- und CI-Änderungen und führe aktuelle Gates aus. Beachte alle Sicherheitsgrenzen, Tests zuerst und die Unslop-Regeln. Unterscheide selbst geprüfte Ergebnisse, Agentenberichte und offene Prüfungen. Aktualisiere das Projekttracking vor Meilensteincommits und committe/pushe nur verifizierte Änderungen. Kein Reset, kein Force-Push, keine echten Erwerbstests ohne ausdrückliche Autorisierung und kein unzureichend geprüftes Stable-Release. Arbeite ohne unnötige Rückfragen weiter; echte Anmeldungen, 2FA und fehlende Berechtigungen bleiben Benutzeraktionen.
-```
+Dieser historische Starttext ist überholt. Für die Fortsetzung gilt `docs/AURORA_ROADMAP.md` und `docs/AUTONOMOUS_TASKS.md`: Arbeit ausschließlich auf `main` in einem Worktree, nächste offene Wave aus `AUTONOMOUS_TASKS.md` (zuletzt: Wave M, brag-output-Korrektur), Quality-Gates vor jedem Commit.

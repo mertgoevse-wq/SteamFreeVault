@@ -1,16 +1,33 @@
 # SteamFreeVault project status
 
-Current milestone: Milestone 16–20 completed (Universal Multi-Store Expansion & Adapters)
-Target version: v2.0.0-phase2
+Current milestone: Milestone 15 complete; Milestone 16–20 are adapter skeletons, not
+live integrations. Target version: v2.0.0.
 
 ## Summary
 
-Phase 2 expansion on `main`:
-- **Universal Multi-Store Core**: `sfv-core`, `sfv-storage`, and `sfv-providers` successfully extended to support Steam, Epic Games Store, GOG, Amazon Gaming, itch.io, and IndieGala.
-- **Store Adapters Implemented**: Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala freebie adapters fully implemented with capability reporting, discovery, library import, and safe dry-run/assisted claim execution.
-- **Strict Invariants Preserved**: Automatic claiming remains strictly disabled for Steam (`AUTO_CLAIM_UNSUPPORTED`), all URL navigations pass `sfv_core::url_guard::validate_external_url`, and credentials remain secured in the OS Credential Vault.
-- **Testing**: All 51+ workspace tests passing successfully (`cargo test --workspace`).
-- **Anti-Slop & Design**: Applied unslop and design-craft guidelines across all new components and documentation.
+Phase 2 work on `main`, stated at the level the code actually reaches:
+
+- **Universal data model**: `sfv-core` and `sfv-storage` carry store source identifiers
+  for `steam`, `epic`, `gog`, `amazon`, `itch`, and `indiegala`, with migration
+  `20261216000001_universal_vault.sql`.
+- **Capability reporting is truthful**: `StoreCapabilityRegistry` seeds only
+  `StoreId::Steam`; every missing entry resolves to `CapabilityStatus::Unsupported`
+  (`crates/sfv-providers/src/capabilities.rs:51-93`). The UI reports that state as it is.
+- **Non-Steam adapters are skeletons**: `epic`, `gog`, `amazon`, `itch`, and
+  `indiegala` return `ProviderError::Unsupported` from all three trait methods. They
+  compile, are covered by tests, and do not claim to work.
+- **What is live**: Steam Store discovery, IsThereAnyDeal v2, and GamerPower (Steam
+  platform only). `AuthorizedFeedProvider` is constructed with an empty feed list and
+  therefore discovers nothing until feeds are configured.
+- **Strict invariants preserved**: `ClaimMode::AutoClaim` stays disabled
+  (`AUTO_CLAIM_UNSUPPORTED`), all URL navigations pass
+  `sfv_core::url_guard::validate_external_url`, and credentials live only in the OS
+  credential vault or an in-memory headless vault.
+- **Testing**: 99 workspace tests pass with `cargo test --workspace` (0 failed, run
+  2026-12-17 against `c8e76be`).
+- **Security**: `cargo deny check advisories licenses bans sources` and
+  `pnpm audit` both exit 0; the Tauri lockfile is in sync; CI run `49932998673` on
+  `main` is green. See `docs/AUTONOMOUS_TASKS.md`, Wave B.
 
 ## Completed milestones
 
@@ -19,11 +36,27 @@ Phase 2 expansion on `main`:
 - Milestone 13: Universal Open Source Research & Unslop Audit Suite.
 - Milestone 14: Universal Data Model & Migration (`sfv-core` / `sfv-storage`).
 - Milestone 15: Universal Store Adapter Registry & Capability Verification (`sfv-providers`).
-- Milestone 16–18: Epic Games Store, GOG, Amazon Gaming, itch.io, and IndieGala Vertical Integrations (`crates/sfv-providers/src/*.rs`).
-- Milestone 19–20: Multi-Store Adapters Integration Tests and Security Verification (`cargo test --workspace`).
+
+## Not complete
+
+- Milestone 16–18 (Epic, GOG, Amazon, itch.io, IndieGala): trait skeletons and tests
+  only. No store API is called and no library import works. Tracked in
+  `docs/BLOCKERS.md`.
+- Milestone 19 (multi-store dashboard): the Dashboard and Store Filtering UI exist, but
+  the non-Steam store rows report `Unsupported` because they must.
+- Milestone 20 (Phase 2 release): not released. Security review is green; the
+  integrations it would need are not implemented.
 
 ## Known blockers
 
-- Steam Modus C (Auto-Claim): Valve does not expose an authorized public API to automatically grant free store licenses (`AUTO_CLAIM_UNSUPPORTED`). Assisted Claim Queue and Dry-Run CI simulation proceed cleanly.
-- Epic Games & GOG: Authentication flows rely on official store web login and secure OAuth tokens stored exclusively in OS Credential Vault.
-- `chrono` is flagged informational-unmaintained (`RUSTSEC-2026-0543`); accepted in `deny.toml` with migration tracked in `docs/BLOCKERS.md`.
+- Steam Modus C (Auto-Claim): Valve does not expose an authorized public API to
+  automatically grant free store licenses (`AUTO_CLAIM_UNSUPPORTED`). Assisted Claim
+  Queue and Dry-Run simulation proceed cleanly.
+- Epic Games & GOG: the adapters are unimplemented. There is no OAuth flow and no token
+  storage path in use for them yet. `PROJECT_STATUS.md` previously described these as
+  working; that was wrong.
+- `chrono` is flagged informational-unmaintained (`RUSTSEC-2026-0543`); accepted in
+  `deny.toml` with migration tracked in `docs/BLOCKERS.md`.
+
+For the file-and-line evidence behind every claim above, see
+`docs/FEATURE_EVIDENCE_MATRIX.md`.

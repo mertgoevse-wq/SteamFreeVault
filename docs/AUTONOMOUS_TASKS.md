@@ -1,0 +1,67 @@
+# Autonomous Task Log
+
+Working log for the Aurora pass. Newest activity first. A task moves to "Done" only
+after its change is committed and its gates run against the real tree.
+
+## In progress
+
+- Wave M — brag-output correction. Claims still overstate integration state; the
+  composition needs editing before any render.
+
+## Done
+
+### 2026-12-17 — Tracking-document correction
+
+- `PROJECT_STATUS.md` rewritten: non-Steam stores are described as
+  `Unsupported` skeletons with file:line evidence, not working integrations. The
+  "51+ tests" claim replaced with the measured 99.
+- `ROADMAP.md`: Milestone 16–18 marked `[~]`, Milestone 20 `[ ]`, with a section
+  explaining why they stay open.
+- `OPEN_TASKS.md` rewritten with the same status legend, plus two new concrete open
+  items (GamerPower platform scope, `AuthorizedFeedProvider` configuration).
+- `CHANGELOG.md`: removed a duplicated `### Changed` block, removed the "Vertical store
+  integrations" claim, corrected the "Tailwind CSS" claim for v1.0.0, added a security
+  entry for the Wave B results.
+- Ran `cargo test --workspace`: 99 tests, 0 failed.
+
+
+
+Every item below was run by me against the working tree at `c8e76be`, not reported by
+an agent.
+
+- `cargo deny check advisories licenses bans sources` → exit 0,
+  `advisories ok, bans ok, licenses ok, sources ok`. Non-blocking only: three
+  `license-not-encountered` notices (BSD-2-Clause, CC0-1.0, Unicode-DFS-2016) and
+  `duplicate` version warnings (base64, cpufeatures, getrandom, syn, windows-*).
+- `pnpm --dir apps/desktop audit --audit-level=moderate` → exit 0,
+  `No known vulnerabilities found`.
+- `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --locked` → exit 0;
+  the separate Tauri lockfile is in sync.
+- `gh run list --limit 5` → run `49932998673` on `c8e76be` (`main`) is `success`.
+  The two `cancelled` entries are superseded push runs from the dependency-bump
+  merges, not failures.
+- Cause of the repeated HTTP 400 in the security-review background task identified:
+  it comes from the `plugin:github:github` MCP server (`Authorization header is badly
+  formatted`), not from project code or CI. `gh` CLI access was used instead.
+- Findings from the security audit that I did not re-run myself are marked as
+  subagent-reported and will be re-checked by hand in Wave T.
+
+### 2026-12-17 — Wave A Reality Check
+
+- Verified all five non-Steam store adapters are `Unsupported` stubs
+  (`epic.rs:43,53,68`; `gog.rs`; `amazon.rs`; `itch.rs`; `indiegala.rs`).
+- Verified GamerPower is Steam-only (`gamerpower.rs:89,215,226`).
+- Verified Desktop, CLI, and Scheduler wire only four providers, none of them the
+  universal adapters (`state.rs:53-59`, `commands.rs:146-159,183-186`).
+- Verified `AuthorizedFeedProvider::new(Vec::new())` means the feed provider is skipped.
+- Read `brag-output/`; confirmed no rendered media and unsupported integration claims.
+- Wrote `docs/FEATURE_EVIDENCE_MATRIX.md`, `docs/PRODUCT_VISION.md`,
+  `docs/AURORA_ROADMAP.md`, this log.
+
+## Queued
+
+- Correct `PROJECT_STATUS.md` and `ROADMAP.md` to stop calling Milestone 16–20 "live
+  integrations".
+- Correct `brag-output/` claims before any render (in progress, Wave M).
+- Decide whether distinct productive discovery for Epic/GOG/Amazon is feasible with
+  public, authorized feeds; otherwise keep them `Unsupported` and say so in the UI.

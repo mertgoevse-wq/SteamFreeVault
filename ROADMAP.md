@@ -1,6 +1,9 @@
 # SteamFreeVault roadmap
 
-Target release: `v2.0.0-phase2` (Universal Multi-Store Gaming Vault & Claim Engine)
+Target release: `v2.0.0` (Universal Gaming Vault & Claim Engine)
+
+Status legend: `[x]` shipped and verified against the tree, `[~]` skeleton or partial,
+`[ ]` not started.
 
 ## Milestones
 
@@ -20,8 +23,24 @@ Target release: `v2.0.0-phase2` (Universal Multi-Store Gaming Vault & Claim Engi
 - [x] Milestone 13: Universal Open Source Research & Unslop Audit Suite
 - [x] Milestone 14: Universal Data Model & Migration (`sfv-core` / `sfv-storage`)
 - [x] Milestone 15: Universal Store Adapter Registry (`sfv-providers`)
-- [x] Milestone 16: Epic Games Store Vertical Integration
-- [x] Milestone 17: GOG Vertical Integration
-- [x] Milestone 18: Amazon Gaming & itch.io Integration
-- [x] Milestone 19: Desktop UI Store Filtering & Multi-Store Dashboard
-- [x] Milestone 20: Phase 2 Security Review, Integration Tests, and Release
+- [~] Milestone 16: Epic Games Store adapter — skeleton returning
+  `ProviderError::Unsupported` (`crates/sfv-providers/src/epic.rs:43,53,68`)
+- [~] Milestone 17: GOG adapter — skeleton returning `Unsupported`
+  (`crates/sfv-providers/src/gog.rs:43,53,68`)
+- [~] Milestone 18: Amazon Gaming, itch.io, IndieGala — skeletons returning `Unsupported`
+  (`amazon.rs:45,55,70`, `itch.rs:43,53,68`, `indiegala.rs:45,55,70`)
+- [~] Milestone 19: Desktop UI store filtering — the filter UI ships; non-Steam store
+  rows correctly render `Unsupported` from `StoreCapabilityRegistry`
+- [ ] Milestone 20: Phase 2 release — blocked on Milestone 16–18. Not released.
+
+## Why 16–18 stay open
+
+Each store would need a public, authorized feed and (for library import) a user-authorized
+OAuth flow. Neither exists in the code today. The project rule is that a capability is
+reported as supported only when the backing call works, so these milestones stay `[~]`
+rather than being ticked on the strength of compiling stubs. See
+`docs/FEATURE_EVIDENCE_MATRIX.md` and `docs/BLOCKERS.md`.
+
+## Aurora pass
+
+The Aurora waves (A–U) are tracked separately in `docs/AURORA_ROADMAP.md`.

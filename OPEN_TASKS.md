@@ -1,22 +1,40 @@
-# Open tasks (Phase 2: Universal Multi-Store Gaming Vault & Claim Engine)
+# Open tasks
 
-## Phase 2 Tasks
+Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
+
+## Phase 2 (Universal Multi-Store)
+
 - [x] Milestone 14: Universal Data Model & Migration (`sfv-core` / `sfv-storage`)
-  - Extend offer and library structures to support store source identifiers (`steam`, `epic`, `gog`, `amazon`, `itch`, `indiegala`).
-  - Add SQLite database migration `20261216000001_universal_vault.sql`.
+  - Store source identifiers for `steam`, `epic`, `gog`, `amazon`, `itch`, `indiegala`.
+  - SQLite migration `20261216000001_universal_vault.sql`.
 - [x] Milestone 15: Universal Store Adapter Registry (`sfv-providers`)
-  - Implement extensible store provider trait and adapter registry.
-  - Add robust unit and integration tests (`registry_test.rs`).
-- [x] Milestone 16: Epic Games Store Vertical Integration
-  - Epic free weekly games provider & assisted claim flow (`epic.rs`).
-- [x] Milestone 17: GOG Vertical Integration
-  - GOG giveaways & store integration (`gog.rs`).
-- [x] Milestone 18: Amazon Gaming & itch.io Integration
-  - Prime Gaming offers and itch.io free asset tracking (`amazon.rs`, `itch.rs`, `indiegala.rs`).
-- [x] Milestone 19: Desktop UI Store Filtering & Multi-Store Dashboard
-  - Update multi-store adapters and unit tests (`multistore_adapters_test.rs`).
-- [x] Milestone 20: Phase 2 Security Review, Integration Tests, and Release
-  - End-to-end security review, threat model update, and workspace test validation (`cargo test --workspace`).
+  - `StoreAdapter` trait, `StoreCapabilityRegistry`, registry tests (`registry_test.rs`).
+- [~] Milestone 16–18: Non-Steam adapters
+  - `epic.rs`, `gog.rs`, `amazon.rs`, `itch.rs`, `indiegala.rs` exist and are tested, but
+    every trait method returns `ProviderError::Unsupported`. They must stay that way
+    until an authorized feed or store API exists.
+  - Remaining work, per store: an authorized discovery source, a library import path, and
+    capability entries in `StoreCapabilityRegistry` that flip to `Supported` only when the
+    calls return real data.
+- [~] Milestone 19: Store filtering UI
+  - The Dashboard and store filters ship. Non-Steam rows render `Unsupported` honestly.
+- [ ] Milestone 20: Phase 2 release
+  - Blocked on Milestone 16–18.
+- [ ] Widen GamerPower beyond Steam — the provider filters to Steam at
+  `gamerpower.rs:89` and requests `platform=steam` at `:215,226`. A platform-parameter
+  refactor with tests is needed.
+- [ ] Make `AuthorizedFeedProvider` configurable — it is constructed with
+  `Vec::new()` at `apps/desktop/src-tauri/src/state.rs:56`, so it discovers nothing.
+
+## Tracking-document corrections
+
+- [x] `PROJECT_STATUS.md` no longer claims working Epic/GOG/Amazon/itch/IndieGala
+  integrations; it states the skeleton status and cites the lines that prove it.
+- [x] `ROADMAP.md` marks Milestone 16–18 `[~]` and Milestone 20 `[ ]`.
+- [x] Test count corrected from "51+" to the measured 99 workspace tests.
+- [x] `docs/HANDOFF.md` no longer presents the old `feature/universal-gaming-vault` branch or
+  stale HEAD as current; it now carries a dated section that points to `main` and the
+  Aurora tracking documents.
 
 ## Maintenance (v1 CI remediation)
 
@@ -26,3 +44,8 @@
 - [x] Merge open Dependabot PRs into `main` and remove the merged branches.
   - 13 Dependabot PRs merged on 2026-12-17; three major bumps needed code fixes (quick-xml 0.42, rand 0.10, rusqlite 0.44) and the Tauri lockfile was refreshed twice.
   - `vitest` 5.1.2 landed through replacement PR #14 after Dependabot closed PR #10 (unparseable `pnpm-lock.yaml`).
+
+## Aurora pass
+
+Wave-level work is tracked in `docs/AURORA_ROADMAP.md`; the running log is
+`docs/AUTONOMOUS_TASKS.md`.

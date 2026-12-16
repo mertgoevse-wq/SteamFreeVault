@@ -1,0 +1,82 @@
+# Aurora Roadmap
+
+Waves from the Project Aurora brief, mapped to the actual state of the working tree at
+`c8e76be`. Status is updated at the end of each wave. A wave is `done` only when its
+change is committed, pushed, and its gates have been run against the real tree.
+
+| Wave | Scope | Status |
+| --- | --- | --- |
+| A | Reality Check: inventory of what exists vs. what is claimed | done |
+| B | Security Recovery: audits, lockfile sync, CI truth | done |
+| C | Asset pipeline (brand assets, screenshots) | pending |
+| D | Aurora UI: design tokens, 8 themes, sidebar, command palette, reduced motion | pending |
+| E | Vault Radar (discovery surface) | pending |
+| F | DLC Guardian (base-game ownership checks) | pending |
+| G | Vault Passport (portable library export/import) | pending |
+| H | Game Cinema (media gallery) | pending |
+| I | Claim Sentinel (claim state reconciliation) | pending |
+| J | Smart Features (recommendations, dedup) | pending |
+| K | Cross-platform build verification | pending |
+| L | README suite (11 languages) | pending |
+| M | brag-output correction + real render | in progress |
+| N | Real screenshots | pending |
+| O | BRAG product video with FFprobe verification | pending |
+| P | GitHub Pages website | pending |
+| Q | Community files | pending |
+| R | Unslop audit across code, UI, docs | pending |
+| S | Performance measurement (100 / 1000 / 5000 / 10000 games) | pending |
+| T | Quality gates | pending |
+| U | Packaging / release | pending |
+
+## Wave A — Reality Check (done)
+
+Findings, each backed by file and line in `docs/FEATURE_EVIDENCE_MATRIX.md`:
+
+1. All five non-Steam `StoreAdapter`s (`epic`, `gog`, `amazon`, `itch`, `indiegala`)
+   return `ProviderError::Unsupported` from all three trait methods. They are honest
+   skeletons, not integrations.
+2. GamerPower is live but filters to Steam only (`gamerpower.rs:89,215,226`).
+3. No adapter is wired into a productive call path. Desktop (`state.rs:53-59`), CLI
+   (`commands.rs:146-159`), and Scheduler all register only GamerPower, Steam, ITAD,
+   and an unconfigured `AuthorizedFeedProvider`.
+4. `brag-output/` contains no rendered media and makes integration claims the code
+   does not support.
+
+Consequence: `PROJECT_STATUS.md` and `ROADMAP.md` overstate Milestone 16–20. They are
+corrected in this wave.
+
+## Wave B — Security Recovery (done)
+
+All four items were executed against the tree at `c8e76be`:
+
+- `cargo deny check advisories licenses bans sources` → exit 0 (cargo-audit is not
+  installed; `cargo deny` uses the same RustSec database). Only non-blocking
+  `license-not-encountered` and `duplicate` notices.
+- `pnpm --dir apps/desktop audit --audit-level=moderate` → `No known vulnerabilities found`.
+- `cargo check --locked --manifest-path apps/desktop/src-tauri/Cargo.toml` → exit 0;
+  the separate Tauri lockfile is in sync.
+- `gh run list --limit 5` → CI run `49932998673` on `c8e76be` is green. The two
+  `cancelled` runs are superseded dependency-bump pushes.
+- The repeated HTTP 400 in the security-review background task is a broken
+  `plugin:github:github` MCP credential, not a project defect; the `gh` CLI was used
+  for the same checks.
+
+The security-audit subagent additionally reported (not yet re-verified by me) that
+Tauri capabilities stay least-privilege, `AUTO_CLAIM_UNSUPPORTED` is enforced at every
+claim call site, all three URL openers pass `sfv_core::url_guard`, credentials live only
+in the OS keyring or an in-memory headless vault, no process spawning exists, and
+`ci.yml` / `release.yml` were not weakened. Each of these is re-checked by hand in
+Wave T before it is cited as fact.
+
+## Wave M — brag-output correction
+
+The existing composition is preserved but its claims are replaced with the true state:
+Steam discovery live, ITAD live, GamerPower live (Steam scope), other stores honest
+skeletons. Version label corrected to v2.0.0. Rendering only after the claims match
+the code. Existing files are edited, not deleted.
+
+## Out of scope for this pass
+
+- Live multi-store integrations require official store APIs and credentials. They are
+  documented as `Unsupported` and are not faked.
+- Automatic claiming remains disabled by policy.
