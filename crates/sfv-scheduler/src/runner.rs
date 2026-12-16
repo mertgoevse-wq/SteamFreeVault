@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
-use rand::Rng;
+use rand::RngExt;
 use sfv_providers::{ProviderRegistry, ScanSummary};
 use sfv_storage::{OfferFilter, VaultStore};
 use tokio::sync::watch;
@@ -84,7 +84,7 @@ pub fn compute_jitter_secs(max_jitter_secs: u64) -> u64 {
     if max_jitter_secs == 0 {
         return 0;
     }
-    rand::thread_rng().gen_range(0..=max_jitter_secs)
+    rand::rng().random_range(0..=max_jitter_secs)
 }
 
 #[derive(Debug, Clone)]
