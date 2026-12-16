@@ -1,0 +1,1 @@
+{"app-capability":{"identifier":"app-capability","description":"Least-privilege capability set for SteamFreeVault desktop UI","local":true,"windows":["main"],"permissions":["core:default","notification:default","dialog:allow-open","dialog:allow-save","autostart:allow-enable","autostart:allow-disable","autostart:allow-is-enabled","updater:default"]}}

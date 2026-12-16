@@ -68,9 +68,7 @@
 .sidebar-subtitle {
   font-size: var(--fs-xs);
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
 }
 
 .sidebar-nav {
@@ -224,20 +222,20 @@
 }
 
 @media (max-width: 959px) {
-  .mobile-menu-button {
-    display: inline-flex;
-  }
-
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
     z-index: 90;
+    visibility: hidden;
+    pointer-events: none;
     transform: translateX(-100%);
   }
 
   .sidebar-mobile-open {
+    visibility: visible;
+    pointer-events: auto;
     transform: translateX(0);
   }
 

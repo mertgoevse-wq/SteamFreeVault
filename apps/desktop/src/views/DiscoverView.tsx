@@ -206,7 +206,7 @@ export function DiscoverView({
           <input
             id="discover-search"
             type="search"
-            className="input"
+            className="input search-input"
             value={search}
             onChange={(e) => { setSearch(e.target.value); }}
             placeholder={t.discover.searchPlaceholder}
