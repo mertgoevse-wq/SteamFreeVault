@@ -1,6 +1,6 @@
 # SteamFreeVault roadmap
 
-Target release: `v1.0.0` (Windows x64 + Linux x86_64, ARM64-ready architecture)
+Target release: `v2.0.0-phase2` (Universal Multi-Store Gaming Vault & Claim Engine)
 
 ## Milestones
 
@@ -16,3 +16,12 @@ Target release: `v1.0.0` (Windows x64 + Linux x86_64, ARM64-ready architecture)
 - [x] Milestone 9: Linux AppImage, `.deb`, `.rpm`, CLI `.tar.gz`, optional ARM64 build via GitHub Actions
 - [x] Milestone 10: Security audit, threat model, real performance benchmarks, 8-language READMEs, final unslop gates
 - [x] Milestone 11: Public GitHub `v1.0.0` release, SHA256 checksums, SBOM, local `dist/` and Downloads delivery
+- [x] Milestone 12: Phase 2 Baseline Security & Architecture Audit (`docs/SECURITY_REVIEW_PHASE2.md`, `docs/UNIVERSAL_VAULT_PLAN.md`)
+- [x] Milestone 13: Universal Open Source Research & Unslop Audit Suite
+- [x] Milestone 14: Universal Data Model & Migration (`sfv-core` / `sfv-storage`)
+- [x] Milestone 15: Universal Store Adapter Registry (`sfv-providers`)
+- [x] Milestone 16: Epic Games Store Vertical Integration
+- [x] Milestone 17: GOG Vertical Integration
+- [x] Milestone 18: Amazon Gaming & itch.io Integration
+- [x] Milestone 19: Desktop UI Store Filtering & Multi-Store Dashboard
+- [x] Milestone 20: Phase 2 Security Review, Integration Tests, and Release

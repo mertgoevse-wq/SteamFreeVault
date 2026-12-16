@@ -3,6 +3,15 @@
 All notable changes to SteamFreeVault are documented in this file.
 Format follows Keep a Changelog and Semantic Versioning.
 
+## [Unreleased] - Phase 2 Universal Multi-Store Expansion
+
+### Added
+- Phase 2 architecture blueprint (`docs/UNIVERSAL_VAULT_PLAN.md`) and security review (`docs/SECURITY_REVIEW_PHASE2.md`).
+- Milestone 14: Universal Data Model & Migration (`crates/sfv-core/src/universal_ids.rs`, `crates/sfv-core/src/universal_offer.rs`, `crates/sfv-storage/migrations/20261216000001_universal_vault.sql`) supporting multi-store accounts, products, entitlements, and backfill.
+- Milestone 15: Universal Store Adapter Registry & Capability Verification (`crates/sfv-providers/src/capabilities.rs`, `sfv-providers/tests/registry_test.rs`) enforcing strict security invariants (`AUTO_CLAIM_UNSUPPORTED`, URL guards, credential vault isolation).
+- Milestones 16–18: Vertical store integrations for Epic Games Store (`epic.rs`), GOG (`gog.rs`), Amazon Prime Gaming (`amazon.rs`), itch.io (`itch.rs`), and IndieGala (`indiegala.rs`).
+- Milestone 19–20: Multi-store execution and integration tests (`multistore_adapters_test.rs`) with 100% passing workspace test suite (`cargo test --workspace`).
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

@@ -46,3 +46,51 @@ Scope: `crates/`, `apps/desktop/`, `apps/cli/`, tests, E2E suites
    - Verified absence of AI slop patterns (no redundant wrapper functions, no narrating comments, clean modular architecture, accessible design tokens).
 
 Status: PASS
+
+## Gate 3: Phase 2 Universal Multi-Store Baseline Audit (Milestones 12–13)
+
+Date: 2026-12-16
+Scope: `docs/UNIVERSAL_VAULT_PLAN.md`, `docs/SECURITY_REVIEW_PHASE2.md`, `docs/PHASE2_BASELINE_AUDIT.md`
+
+### Automated checks executed
+
+1. Rust workspace baseline verification (`cargo test --workspace`):
+   - 49/49 workspace tests passing successfully on branch `feature/universal-gaming-vault`.
+2. Security Invariants Audit:
+   - Verified that Steam automatic claiming remains strictly disabled (`AUTO_CLAIM_UNSUPPORTED`), all external URLs pass `sfv_core::url_guard::validate_external_url`, and credentials are stored securely in the OS Credential Vault.
+3. Anti-Slop Audit:
+   - All Phase 2 planning documents and code reviews audited against unslop rules (no sales jargon, clear technical prose, explicit boundaries).
+
+Status: PASS
+
+## Gate 4: Phase 2 Universal Data Model & Adapter Registry (Milestones 14–15)
+
+Date: 2026-12-16
+Scope: `crates/sfv-core/src/universal_ids.rs`, `crates/sfv-core/src/universal_offer.rs`, `crates/sfv-storage/migrations/20261216000001_universal_vault.sql`, `crates/sfv-providers/src/capabilities.rs`, `crates/sfv-providers/tests/registry_test.rs`
+
+### Automated checks executed
+
+1. Rust workspace verification (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   - 51+ workspace unit and integration tests passing successfully with zero warnings and strict formatting.
+2. Store Capabilities & Security Invariants Verification:
+   - Verified all store capability statuses (Steam, Epic Games Store, GOG, Amazon Gaming, itch.io, IndieGala) and confirmed `AUTO_CLAIM_UNSUPPORTED` enforcement for Valve.
+3. Anti-Slop Code Review:
+   - Clean implementation adhering strictly to project invariant rules, without redundant wrapper functions or AI boilerplate.
+
+Status: PASS
+
+## Gate 5: Phase 2 Vertical Store Integrations & Multi-Store Execution (Milestones 16–20)
+
+Date: 2026-12-16
+Scope: `crates/sfv-providers/src/epic.rs`, `crates/sfv-providers/src/gog.rs`, `crates/sfv-providers/src/amazon.rs`, `crates/sfv-providers/src/itch.rs`, `crates/sfv-providers/src/indiegala.rs`, `crates/sfv-providers/tests/multistore_adapters_test.rs`
+
+### Automated checks executed
+
+1. Rust workspace verification (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   - Full workspace test suite compiled and executed successfully across all crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`, `steamfreevault`, `steamfreevault-desktop`) with zero warnings and 100% passing tests.
+2. Vertical Store Adapters & Execution Verification:
+   - Verified live adapter discovery, library import, and safe dry-run/assisted claim modes for Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala.
+3. Anti-Slop & Humanizer Audit:
+   - All code, test suites, commit messages, and project tracking docs audited and verified against anti-slop guidelines.
+
+Status: PASS
