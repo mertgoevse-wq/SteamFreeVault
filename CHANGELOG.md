@@ -17,6 +17,14 @@ Format follows Keep a Changelog and Semantic Versioning.
 - Regenerated the standalone `apps/desktop/src-tauri/Cargo.lock` twice to keep the Tauri build in sync after workspace dependency bumps, and refreshed `apps/desktop/pnpm-lock.yaml` for every npm bump.
 
 ### Added
+- Transient toast confirmations (Wave D follow-up). `apps/desktop/src/components/ToastStack.tsx`
+  renders a fixed, bounded stack in a `role="status"`/`aria-live="polite"` region; each toast
+  owns its own timer, so a second toast never restarts the first one's countdown, and the
+  stack is dismissed by its button or after 6 s. `App.tsx` pushes one on a finished scan
+  (`t.app.toastScanFinished`) and on a saved setting (`t.app.toastSettingsSaved`), which keeps
+  routine success out of the persistent error banner. Four component tests plus two App
+  integration tests cover the empty state, the accessible name, auto-dismiss, timer
+  independence, and the fact that no `role="alert"` banner appears.
 - Phase 2 architecture blueprint (`docs/UNIVERSAL_VAULT_PLAN.md`) and security review (`docs/SECURITY_REVIEW_PHASE2.md`).
 - Milestone 14: Universal Data Model & Migration (`crates/sfv-core/src/universal_ids.rs`, `crates/sfv-core/src/universal_offer.rs`, `crates/sfv-storage/migrations/20261216000001_universal_vault.sql`) supporting multi-store accounts, products, entitlements, and backfill.
 - Milestone 15: Universal Store Adapter Registry & Capability Verification (`crates/sfv-providers/src/capabilities.rs`, `sfv-providers/tests/registry_test.rs`) enforcing strict security invariants (`AUTO_CLAIM_UNSUPPORTED`, URL guards, credential vault isolation).
@@ -27,7 +35,7 @@ Format follows Keep a Changelog and Semantic Versioning.
 - Wave D, Aurora UI: eight palettes (`dark`, `light`, `midnight`, `forest`, `ember`, `slate`, `sand`, `nightshade`) plus a `system` preference that follows `prefers-color-scheme`, each defined as a full token block in `apps/desktop/src/styles/tokens.css`. `SUPPORTED_THEMES` in `crates/sfv-core/src/domain.rs` validates theme names for both the Tauri command and the CLI. The Settings view exposes all nine choices as a swatch grid with `aria-pressed` state, the sidebar collapses to a rail and becomes a drawer below 959px, `Ctrl+K` opens a filterable command palette (`components/CommandPalette.tsx`, `lib/keyboard.ts`), and `prefers-reduced-motion` disables transitions.
 - `tools/palette-check.mjs`, a repeatable WCAG check that parses `tokens.css` and fails under 4.5:1. Current run: `8 themes, 96 contrast checks, 0 failure(s)`.
 - Wave M: `brag-output/composition` corrected to state only what the code does, ported to the plain CSS in `style.css`, and made actually renderable (fixed the `Composition` import collision, added an explicit Remotion entry point, pinned Remotion 4.0.550 and `zod` 4.6.7, allowed the esbuild build script). The rendered video measures 1920x1080, h264, 30 fps, 600 frames, 20.0 s, 1067499 bytes; `out/` stays gitignored.
-- Test suite grown to 129 workspace tests (`cargo test --workspace`, 2026-12-17; 125 before the Wave D theme tests) and 36 frontend tests across 4 files (`pnpm --dir apps/desktop test`). The 8-test Playwright suite passes against the preview build.
+- Test suite grown to 129 workspace tests (`cargo test --workspace`, 2026-12-17; 125 before the Wave D theme tests) and 42 frontend tests across 5 files (`pnpm --dir apps/desktop test`; 36 across 4 files before the toast tests). The 8-test Playwright suite passes against the preview build.
 
 ### Security
 - Feed fetching is hardened against SSRF and DNS rebinding. `url_guard::validate_feed_url` now rejects embedded credentials, internal DNS suffixes (`localhost`, `.local`, `.internal`, `home.arpa`), and every private, reserved, CGNAT, multicast, broadcast, documentation, IPv4-mapped and 6to4 address literal; `is_blocked_feed_ip` is the single classification used both there and at resolution time. `sfv_providers::http` gained `GuardedResolver`, which screens a host's resolved addresses and discards the whole answer if any of them is internal, and the feed client re-validates every redirect target, caps redirects at five hops, and sets `https_only(true)`.

@@ -33,6 +33,8 @@ export const de: TranslationCatalog = {
     themeNightshade: 'Nachtschatten',
     languageEn: 'English',
     languageDe: 'Deutsch',
+    toastScanFinished: 'Scan abgeschlossen',
+    toastSettingsSaved: 'Einstellungen gespeichert',
   },
   nav: {
     groupVault: 'Tresor',

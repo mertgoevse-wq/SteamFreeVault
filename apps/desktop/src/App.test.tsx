@@ -290,6 +290,40 @@ describe('SteamFreeVault Desktop UI', () => {
     expect(options[0]).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('confirms a completed scan with a transient toast that does not replace the error banner', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await screen.findByRole('heading', { name: 'Vault overview' });
+    // The overview repeats the scan action in its masthead, so the test targets
+    // the persistent top bar instead of relying on document order.
+    const topbar = screen.getByRole('banner');
+    await user.click(within(topbar).getByRole('button', { name: 'Scan now' }));
+
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent('Scan finished');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.click(within(toast).getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+  });
+
+  it('confirms a saved setting with a toast and keeps the success message out of the error banner', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Light' }));
+
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent('Settings saved');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps the incomplete onboarding dialog open on Escape', async () => {
     const user = userEvent.setup();
     const client = createHarnessClient(createHarnessState({ onboardingIncomplete: true }));

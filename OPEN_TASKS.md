@@ -56,6 +56,10 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
   after the settings-validation and configurable-feeds work, then to 122 after the
   feed SSRF hardening, then to 125 after the proxy and IPv6 follow-up fixes, then to 129
   after the Wave D theme work.
+- [x] Frontend test count recorded as 42 tests across 5 files after the toast work
+  (was 36 across 4 files); e2e stays at 8.
+- [x] Frontend test count recorded as 42 tests across 5 files after the toast work
+  (was 36 across 4 files); e2e stays at 8.
 - [x] Duplicated Gate 9 section in `docs/UNSLOP_AUDIT.md` and a duplicated "Work landed
   before Wave C" block in `docs/AURORA_ROADMAP.md` merged into one section each; the new
   work is recorded as Gate 10.
@@ -76,3 +80,23 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
 
 Wave-level work is tracked in `docs/AURORA_ROADMAP.md`; the running log is
 `docs/AUTONOMOUS_TASKS.md`.
+
+- [x] Toast confirmations (`components/ToastStack.tsx`): a finished scan and a saved
+  setting report through a polite `role="status"` stack instead of the persistent error
+  banner. Each toast owns its timer; 4 component tests plus 2 App integration tests.
+- [ ] Skeleton loaders: the initial load still renders a single `role="status"` card
+  rather than shaped placeholders that match the final layout.
+- [ ] Responsive breakpoints beyond the existing `959px` rule, so intermediate widths
+  between the phone drawer and the desktop layout get a deliberate treatment.
+- [ ] Frontend e2e coverage for the settings feed/platform section (moved here from
+  Phase 2 because it is the same Playwright suite).
+
+- [x] Toast confirmations (`components/ToastStack.tsx`): a finished scan and a saved
+  setting report through a polite `role="status"` stack instead of the persistent error
+  banner. Each toast owns its timer; 4 component tests plus 2 App integration tests.
+- [ ] Skeleton loaders: the initial load still renders a single `role="status"` card
+  rather than shaped placeholders that match the final layout.
+- [ ] Responsive breakpoints beyond the existing `959px` rule, so intermediate widths
+  between the phone drawer and the desktop layout get a deliberate treatment.
+- [ ] Frontend e2e coverage for the settings feed/platform section (moved here from
+  Phase 2 because it is the same Playwright suite).

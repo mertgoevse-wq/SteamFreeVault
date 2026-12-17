@@ -31,6 +31,8 @@ export const en = {
     themeNightshade: 'Nightshade',
     languageEn: 'English',
     languageDe: 'Deutsch',
+    toastScanFinished: 'Scan finished',
+    toastSettingsSaved: 'Settings saved',
   },
   nav: {
     groupVault: 'Vault',

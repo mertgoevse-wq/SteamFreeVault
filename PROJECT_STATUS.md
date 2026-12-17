@@ -33,12 +33,14 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
   credential vault or an in-memory headless vault.
 - **Testing**: 129 workspace tests pass with `cargo test --workspace` (0 failed, run
   2026-12-17 against this working tree); `cargo test` in `apps/desktop/src-tauri` adds
-  2 more. Frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test` (36/36 across 4 files),
+  2 more. Frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test` (42/42 across 5 files),
   `pnpm build`, and `pnpm test:e2e` (8/8) all pass.
 - **Aurora UI (Wave D)**: eight palettes plus a system-following preference, all
   WCAG-checked by `node tools/palette-check.mjs` (`8 themes, 96 contrast checks, 0
-  failure(s)`); collapsible sidebar, command palette with `Ctrl+K`, and reduced-motion
-  support. Open in this wave: toast system, skeleton loaders, extra breakpoints.
+  failure(s)`); collapsible sidebar, command palette with `Ctrl+K`, reduced-motion
+  support, and transient toast confirmations (`components/ToastStack.tsx`) for scans and
+  saved settings, each with its own timer and a polite `role="status"` region. Open in
+  this wave: skeleton loaders, extra breakpoints.
 - **Security**: user-configured feed URLs are screened lexically by
   `url_guard::validate_feed_url` and again after DNS resolution by
   `sfv_providers::http::GuardedResolver`, which also re-validates redirect targets. The

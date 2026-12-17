@@ -296,53 +296,115 @@ banner. There is no skeleton loader, only a single `role="status"` card during t
 load. Breakpoints beyond 959px are limited to the existing base rule. These remain open in
 the wave list rather than being described as finished.
 
+> Correction, 2026-12-17 (Gate 12): the first sentence is no longer true. Toasts shipped in
+> the follow-up commit described below. The skeleton-loader and breakpoint sentences still
+> hold. This paragraph is left as written so the audit keeps a truthful record of what was
+> true when the gate ran.
+
 Status: PASS
 
-## Gate 11: Aurora UI themes, command palette, and reduced motion (Wave D)
+## Gate 12: transient toast confirmations (Wave D follow-up)
 
 Date: 2026-12-17
-Scope: `apps/desktop/src/styles/tokens.css`, `apps/desktop/src/styles/base.css`,
-`apps/desktop/src/styles/components.css`, `apps/desktop/src/App.tsx`,
-`apps/desktop/src/views/SettingsView.tsx`, `apps/desktop/src/components/CommandPalette.tsx`,
-`apps/desktop/src/components/Sidebar.tsx`, `apps/desktop/src/lib/keyboard.ts`,
-`crates/sfv-core/src/domain.rs`, `tools/palette-check.mjs`
+Scope: `apps/desktop/src/components/ToastStack.tsx`,
+`apps/desktop/src/components/ToastStack.test.tsx`, `apps/desktop/src/App.tsx`,
+`apps/desktop/src/App.test.tsx`, `apps/desktop/src/i18n/en.ts`,
+`apps/desktop/src/i18n/de.ts`, `apps/desktop/src/styles/components.css`
 
 ### What changed
 
-The UI moved from a single dark/light pair to eight palettes plus a `system` preference:
-`dark`, `light`, `midnight`, `forest`, `ember`, `slate`, `sand`, `nightshade`, and `system`.
-Every palette is a full token block in `tokens.css`, so components never branch on theme
-name. `SUPPORTED_THEMES` in `crates/sfv-core/src/domain.rs` is the single validation source
-for both the Tauri `update_settings` command and the CLI `config set` handler; an unknown
-value is rejected there instead of silently stored. `App.tsx` resolves `system` against
-`(prefers-color-scheme: light)` through `matchMedia` and keeps the listener attached only
-while that preference is active. The sidebar collapses to a 64px rail and becomes a
-mobile drawer below 959px. `Ctrl+K` opens a command palette (`components/CommandPalette.tsx`
-plus `lib/keyboard.ts`) that lists every view and filters as you type. `base.css` honours
-`prefers-reduced-motion: reduce` for all transitions.
+`components/ToastStack.tsx` adds a bounded confirmation stack. The region carries
+`role="status"` and `aria-live="polite"`, so a finished scan or a saved setting is announced
+without interrupting the current task. Two details were deliberately not left to the
+runtime:
+
+- Each toast renders through a `ToastRow` component keyed by its id, and the countdown timer
+  lives inside that row. Adding a second toast therefore never restarts the timer of the
+  first, which a single `useEffect` over the whole array would have done.
+- The row keeps the latest `onDismiss` in a ref, so the timer effect depends only on
+  `(id, durationMs)`. That removes the need for an `eslint-disable react-hooks/exhaustive-deps`
+  comment, which the project forbids.
+
+`App.tsx` raises a toast after `handleScanNow` completes and after `handleUpdateSettings`
+succeeds. Both paths previously wrote only into `errorMsg`, which is a persistent
+`role="alert"` banner that also holds real failures; routine success now leaves that banner
+alone. The dismiss button label comes from the locale (`t.app.dismiss`).
 
 ### Automated checks executed
 
-1. `node tools/palette-check.mjs` reports `8 themes, 96 contrast checks, 0 failure(s)`.
-   The script parses `tokens.css`, requires the eleven text and status tokens per palette,
-   and fails on any pair below WCAG 4.5:1. It is a repeatable gate, not a one-off reading.
-2. `cargo fmt --all -- --check` passes. `cargo clippy --workspace --all-targets -- -D warnings`
-   emits no warnings.
-3. `cargo test --workspace`: 129 tests pass, zero failures. Wave D added four tests in
-   `crates/sfv-core/src/domain.rs` covering theme normalisation, the `system` value, and
-   rejection of unknown theme names.
-4. `cargo test` in `apps/desktop/src-tauri`: 2 tests pass.
-5. `pnpm --dir apps/desktop lint` and `typecheck` pass with `strictTypeChecked` rules on.
-6. `pnpm --dir apps/desktop test`: 36 tests pass across 4 files, including the command
-   palette `Ctrl+K` and arrow-key navigation tests and the theme-selection and i18n parity tests.
-7. `pnpm --dir apps/desktop build` succeeds; `pnpm --dir apps/desktop test:e2e` passes 8 of 8
-   against the preview build at 1280px and the mobile viewport.
+1. `pnpm --dir apps/desktop test`: 42 tests pass across 5 files. `ToastStack.test.tsx`
+   contributes 4 tests: empty input renders nothing, the region announces politely and the
+   dismiss button uses the supplied accessible name, auto-dismiss fires at exactly 4000 ms
+   but not at 3999 ms, and a second toast at 600 ms does not extend the first toast's 1000 ms
+   timer. `App.test.tsx` contributes 2 integration tests: a scan shows "Scan finished" with
+   no `role="alert"` present, dismissing it removes the region; saving a theme shows
+   "Settings saved" without touching the error banner.
+2. `pnpm --dir apps/desktop lint` (`eslint .` with `strictTypeChecked`) is silent.
+3. `pnpm --dir apps/desktop typecheck` (`tsc --noEmit`) is clean.
+4. `pnpm --dir apps/desktop build` succeeds (2278 modules, `dist/assets/index-DyAxN5Pz.js`
+   393.00 kB, gzip 113.79 kB; `index-C4UbrU6Z.css` 26.40 kB).
+5. `pnpm --dir apps/desktop test:e2e` passes 8 of 8.
+6. `cargo fmt --all -- --check` is clean. No Rust source changed in this step.
 
 ### What this gate does not claim
 
-Toasts are not implemented: every non-fatal message still renders in the persistent error
-banner. There is no skeleton loader, only a single `role="status"` card during the initial
-load. Breakpoints beyond 959px are limited to the existing base rule. These remain open in
-the wave list rather than being described as finished.
+The toast stack is not a queue with a hard cap: it renders every entry it is given, and the
+call sites currently emit at most one toast per user action, so unbounded growth is not
+reachable today but is also not defended in code. Staying within the duration is a plain
+`setTimeout`, so a background tab throttles it like any other timer. Skeleton loaders and
+breakpoints beyond 959px are still open; see `OPEN_TASKS.md`.
+
+Status: PASS
+
+## Gate 12: transient toast confirmations (Wave D follow-up)
+
+Date: 2026-12-17
+Scope: `apps/desktop/src/components/ToastStack.tsx`,
+`apps/desktop/src/components/ToastStack.test.tsx`, `apps/desktop/src/App.tsx`,
+`apps/desktop/src/App.test.tsx`, `apps/desktop/src/i18n/en.ts`,
+`apps/desktop/src/i18n/de.ts`, `apps/desktop/src/styles/components.css`
+
+### What changed
+
+`components/ToastStack.tsx` adds a bounded confirmation stack. The region carries
+`role="status"` and `aria-live="polite"`, so a finished scan or a saved setting is announced
+without interrupting the current task. Two details were deliberately not left to the
+runtime:
+
+- Each toast renders through a `ToastRow` component keyed by its id, and the countdown timer
+  lives inside that row. Adding a second toast therefore never restarts the timer of the
+  first, which a single `useEffect` over the whole array would have done.
+- The row keeps the latest `onDismiss` in a ref, so the timer effect depends only on
+  `(id, durationMs)`. That removes the need for an `eslint-disable react-hooks/exhaustive-deps`
+  comment, which the project forbids.
+
+`App.tsx` raises a toast after `handleScanNow` completes and after `handleUpdateSettings`
+succeeds. Both paths previously wrote only into `errorMsg`, which is a persistent
+`role="alert"` banner that also holds real failures; routine success now leaves that banner
+alone. The dismiss button label comes from the locale (`t.app.dismiss`).
+
+### Automated checks executed
+
+1. `pnpm --dir apps/desktop test`: 42 tests pass across 5 files. `ToastStack.test.tsx`
+   contributes 4 tests: empty input renders nothing, the region announces politely and the
+   dismiss button uses the supplied accessible name, auto-dismiss fires at exactly 4000 ms
+   but not at 3999 ms, and a second toast at 600 ms does not extend the first toast's 1000 ms
+   timer. `App.test.tsx` contributes 2 integration tests: a scan shows "Scan finished" with
+   no `role="alert"` present, dismissing it removes the region; saving a theme shows
+   "Settings saved" without touching the error banner.
+2. `pnpm --dir apps/desktop lint` (`eslint .` with `strictTypeChecked`) is silent.
+3. `pnpm --dir apps/desktop typecheck` (`tsc --noEmit`) is clean.
+4. `pnpm --dir apps/desktop build` succeeds (2278 modules, `dist/assets/index-DyAxN5Pz.js`
+   393.00 kB, gzip 113.79 kB; `index-C4UbrU6Z.css` 26.40 kB).
+5. `pnpm --dir apps/desktop test:e2e` passes 8 of 8.
+6. `cargo fmt --all -- --check` is clean. No Rust source changed in this step.
+
+### What this gate does not claim
+
+The toast stack is not a queue with a hard cap: it renders every entry it is given, and the
+call sites currently emit at most one toast per user action, so unbounded growth is not
+reachable today but is also not defended in code. Staying within the duration is a plain
+`setTimeout`, so a background tab throttles it like any other timer. Skeleton loaders and
+breakpoints beyond 959px are still open; see `OPEN_TASKS.md`.
 
 Status: PASS

@@ -113,16 +113,21 @@ Delivered against the real tree; every number below was measured, not estimated:
   Escape close, arrow selection).
 - **Reduced motion**: `apps/desktop/src/styles/base.css` disables transitions and
   animations under `prefers-reduced-motion: reduce`.
+- **Toast confirmations** (follow-up commit): `components/ToastStack.tsx` renders a
+  bounded stack inside a `role="status"` / `aria-live="polite"` region. Each toast owns
+  its timer, so adding a second toast does not restart the first countdown. `App.tsx`
+  pushes one after a finished scan (`t.app.toastScanFinished`) and after a saved
+  setting (`t.app.toastSettingsSaved`), which keeps routine success out of the
+  persistent `role="alert"` banner. Covered by `components/ToastStack.test.tsx`
+  (4 tests) and two integration tests in `App.test.tsx`.
 - **Gates at the end of the wave**: `cargo fmt --all -- --check` clean,
   `cargo clippy --workspace --all-targets -- -D warnings` silent,
   `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
   `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
-  `pnpm test` 36 passed across 4 files, `pnpm build` successful, `pnpm test:e2e`
+  `pnpm test` 42 passed across 5 files, `pnpm build` successful, `pnpm test:e2e`
   8 passed.
 
-Two items the brief lists under the UI wave are still open and are tracked in
-`OPEN_TASKS.md`: a toast system (transient success feedback; today every non-fatal
-message lands in the persistent error banner) and skeleton loaders (the initial load
-renders a single `role="status"` card instead of shaped placeholders). Additional
-responsive breakpoints beyond `959px` are also open.
+Still open and tracked in `OPEN_TASKS.md`: skeleton loaders (the initial load renders a
+single `role="status"` card instead of shaped placeholders) and additional responsive
+breakpoints beyond the existing `959px` rule.
 

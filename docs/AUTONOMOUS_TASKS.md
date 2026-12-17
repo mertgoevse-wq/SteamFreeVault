@@ -87,3 +87,37 @@ an agent.
   gitignored, and were not copied anywhere else.
 - Decide whether distinct productive discovery for Epic/GOG/Amazon is feasible with
   public, authorized feeds; otherwise keep them `Unsupported` and say so in the UI.
+
+## 2026-12-17 — Wave D follow-up: toast confirmations
+
+- Wrote `components/ToastStack.test.tsx` first (4 tests: empty stack, polite region and
+  accessible dismiss name, auto-dismiss boundary at 4000 ms, timer independence for two
+  toasts), then `components/ToastStack.tsx`.
+- Wired `pushToast` into `handleScanNow` and `handleUpdateSettings` in `App.tsx`; both paths
+  keep their existing error handling for failures and no longer write routine success into
+  the `role="alert"` banner.
+- Added `toastScanFinished` / `toastSettingsSaved` to `en.ts` and `de.ts` (ASCII transliteration
+  kept in `de.ts`, no exclamation marks, i18n parity test still green).
+- Styled `.toast-region` / `.toast` with existing tokens at `z-index: 110`, below the modal
+  overlay so a dialog is never covered, plus a mobile rule that spans the viewport edge to edge.
+- Added two `App.test.tsx` integration tests; the scan test scopes the button through
+  `getByRole('banner')` because the overview masthead repeats the same action.
+- Gates: 42 frontend tests across 5 files, lint and typecheck silent, build successful,
+  8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 12 in `docs/UNSLOP_AUDIT.md`.
+
+## 2026-12-17 — Wave D follow-up: toast confirmations
+
+- Wrote `components/ToastStack.test.tsx` first (4 tests: empty stack, polite region and
+  accessible dismiss name, auto-dismiss boundary at 4000 ms, timer independence for two
+  toasts), then `components/ToastStack.tsx`.
+- Wired `pushToast` into `handleScanNow` and `handleUpdateSettings` in `App.tsx`; both paths
+  keep their existing error handling for failures and no longer write routine success into
+  the `role="alert"` banner.
+- Added `toastScanFinished` / `toastSettingsSaved` to `en.ts` and `de.ts` (ASCII transliteration
+  kept in `de.ts`, no exclamation marks, i18n parity test still green).
+- Styled `.toast-region` / `.toast` with existing tokens at `z-index: 110`, below the modal
+  overlay so a dialog is never covered, plus a mobile rule that spans the viewport edge to edge.
+- Added two `App.test.tsx` integration tests; the scan test scopes the button through
+  `getByRole('banner')` because the overview masthead repeats the same action.
+- Gates: 42 frontend tests across 5 files, lint and typecheck silent, build successful,
+  8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 12 in `docs/UNSLOP_AUDIT.md`.

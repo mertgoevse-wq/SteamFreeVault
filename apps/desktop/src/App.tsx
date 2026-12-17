@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import logoMark from './assets/logo-mark.png';
 import { CommandPalette } from './components/CommandPalette';
 import { Icon } from './components/Icon';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { Sidebar } from './components/Sidebar';
+import { ToastStack, type ToastItem, type ToastTone } from './components/ToastStack';
 import { getCatalog } from './i18n';
 import { createVaultClient, type VaultClient } from './lib/ipc';
 import { isCommandPaletteShortcut } from './lib/keyboard';
@@ -80,6 +81,8 @@ export function App({ client: providedClient }: AppProps) {
   const [loading, setLoading] = useState(true);
   const [isScanning, setIsScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastIdRef = useRef(0);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -163,12 +166,23 @@ export function App({ client: providedClient }: AppProps) {
 
   const queuedOfferIds = useMemo(() => new Set(queue.map((item) => item.offer_id)), [queue]);
 
+  const pushToast = useCallback((message: string, tone: ToastTone = 'success') => {
+    toastIdRef.current += 1;
+    const id = toastIdRef.current;
+    setToasts((current) => [...current, { id, message, tone }]);
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id));
+  }, []);
+
   const handleScanNow = async () => {
     setIsScanning(true);
     setErrorMsg(null);
     try {
       const scanRes = await client.runManualScan(null);
       await loadAll(includeSimulatedHistory);
+      pushToast(t.app.toastScanFinished);
       return scanRes;
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -246,6 +260,7 @@ export function App({ client: providedClient }: AppProps) {
     try {
       await client.updateSettings(next);
       await loadAll(includeSimulatedHistory);
+      pushToast(t.app.toastSettingsSaved);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     }
@@ -547,6 +562,12 @@ export function App({ client: providedClient }: AppProps) {
           t={t}
         />
       ) : null}
+
+      <ToastStack
+        toasts={toasts}
+        onDismiss={dismissToast}
+        dismissLabel={t.app.dismiss}
+      />
     </div>
   );
 }
