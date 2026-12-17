@@ -141,8 +141,15 @@ pub fn validate_feed_url(raw: &str) -> Result<Url, CoreError> {
 /// Returns `true` for IP addresses a user-configured feed must never reach.
 ///
 /// Covers loopback, private, link-local, carrier-grade NAT, unspecified,
-/// multicast, broadcast, and reserved space, plus IPv6 forms that embed an
-/// IPv4 address (IPv4-mapped `::ffff:a.b.c.d` and 6to4 `2002::/16`).
+/// multicast, broadcast, and reserved IPv4 space. IPv6 is denied by default:
+/// only global unicast space (`2000::/3`) is reachable for a feed, minus the
+/// special-use blocks inside it (Teredo `2001::/32`, benchmarking
+/// `2001:2::/48`, ORCHID `2001:10::/28` and `2001:20::/28`, documentation
+/// `2001:db8::/32`, 6to4 `2002::/16`, documentation `3fff::/20`, and segment
+/// routing `5f00::/16`). Addresses in any transition prefix that embeds an
+/// IPv4 address ([`embedded_ipv4`]) are additionally blocked whenever the
+/// embedded address itself would be blocked, so a NAT64 line to
+/// `169.254.169.254` cannot slip through.
 #[must_use]
 pub fn is_blocked_feed_ip(ip: std::net::IpAddr) -> bool {
     match ip {
@@ -167,29 +174,82 @@ pub fn is_blocked_feed_ip(ip: std::net::IpAddr) -> bool {
                 || octets[0] >= 240
         }
         std::net::IpAddr::V6(v6) => {
-            if let Some(v4) = v6.to_ipv4_mapped() {
-                return is_blocked_feed_ip(std::net::IpAddr::V4(v4));
+            if let Some(v4) = embedded_ipv4(v6) {
+                if is_blocked_feed_ip(std::net::IpAddr::V4(v4)) {
+                    return true;
+                }
             }
             let segments = v6.segments();
-            // 6to4 2002::/16 embeds an IPv4 address in segments 1..3.
-            if segments[0] == 0x2002 {
-                let embedded = std::net::Ipv4Addr::new(
-                    (segments[1] >> 8) as u8,
-                    segments[1] as u8,
-                    (segments[2] >> 8) as u8,
-                    segments[2] as u8,
-                );
-                return is_blocked_feed_ip(std::net::IpAddr::V4(embedded));
+            // Deny by default: only global unicast (2000::/3) may be reached.
+            // This already rejects ::1, ::, fc00::/7, fe80::/10, and ff00::/8.
+            if (segments[0] & 0xe000) != 0x2000 {
+                return true;
             }
-            v6.is_loopback()
-                || v6.is_unspecified()
-                || v6.is_multicast()
-                // fc00::/7 unique local
-                || (segments[0] & 0xfe00) == 0xfc00
-                // fe80::/10 link local
-                || (segments[0] & 0xffc0) == 0xfe80
+            if segments[0] == 0x2001
+                && (
+                    // 2001::/23 IETF protocol assignments, which carries
+                    // Teredo 2001::/32 and benchmarking 2001:2::/48
+                    segments[1] < 0x0200
+                    // 2001:10::/28 and 2001:20::/28 ORCHID
+                    || (segments[1] & 0xfff0) == 0x0010
+                    || (segments[1] & 0xfff0) == 0x0020
+                    // 2001:db8::/32 documentation
+                    || segments[1] == 0x0db8
+                )
+            {
+                return true;
+            }
+            // 3fff::/20 documentation, 5f00::/16 segment routing
+            (segments[0] & 0xfff0) == 0x3ff0 || segments[0] == 0x5f00
         }
     }
+}
+
+/// Extracts the IPv4 address carried by an IPv6 transition or special-use form.
+///
+/// Returns `None` for native IPv6 addresses. Recognised forms:
+///
+/// - `::a.b.c.d` (IPv4-compatible), where the first six segments are zero
+/// - `::ffff:a.b.c.d` (IPv4-mapped)
+/// - `64:ff9b::/96` and `64:ff9b:1::/48` (NAT64), IPv4 in the last two segments
+/// - `2002::/16` (6to4), IPv4 in segments 1 and 2
+fn embedded_ipv4(v6: std::net::Ipv6Addr) -> Option<std::net::Ipv4Addr> {
+    let segments = v6.segments();
+    let octets = v6.octets();
+    let from_last_two = || std::net::Ipv4Addr::new(octets[12], octets[13], octets[14], octets[15]);
+    if segments[0] == 0
+        && segments[1] == 0
+        && segments[2] == 0
+        && segments[3] == 0
+        && segments[4] == 0
+        && (segments[5] == 0 || segments[5] == 0xffff)
+    {
+        return Some(from_last_two());
+    }
+    // 2002::/16 6to4
+    if segments[0] == 0x2002 {
+        return Some(std::net::Ipv4Addr::new(
+            (segments[1] >> 8) as u8,
+            segments[1] as u8,
+            (segments[2] >> 8) as u8,
+            segments[2] as u8,
+        ));
+    }
+    // 64:ff9b::/96 NAT64 well-known prefix
+    if segments[0] == 0x0064
+        && segments[1] == 0xff9b
+        && segments[2] == 0
+        && segments[3] == 0
+        && segments[4] == 0
+        && segments[5] == 0
+    {
+        return Some(from_last_two());
+    }
+    // 64:ff9b:1::/48 local-use NAT64
+    if segments[0] == 0x0064 && segments[1] == 0xff9b && segments[2] == 1 {
+        return Some(from_last_two());
+    }
+    None
 }
 
 #[cfg(test)]
@@ -288,9 +348,64 @@ mod tests {
     }
 
     #[test]
+    fn rejects_ipv6_transition_and_special_use_addresses() {
+        for url in [
+            // NAT64 well-known prefix and local-use NAT64.
+            "https://[64:ff9b::a00:1]/feed.xml",
+            "https://[64:ff9b:1::a00:1]/feed.xml",
+            // IPv4-compatible and IPv4-mapped forms.
+            "https://[::a00:1]/feed.xml",
+            "https://[::ffff:a00:1]/feed.xml",
+            // 6to4 and Teredo transition space.
+            "https://[2002:a00:1::]/feed.xml",
+            "https://[2001::a00:1]/feed.xml",
+            // Special-use prefixes that are not global unicast.
+            "https://[fec0::1]/feed.xml",
+            "https://[100::1]/feed.xml",
+            "https://[2001:db8::1]/feed.xml",
+            "https://[2001:2::1]/feed.xml",
+            "https://[3fff::1]/feed.xml",
+        ] {
+            assert!(validate_feed_url(url).is_err(), "{url} must be rejected");
+        }
+    }
+
+    #[test]
+    fn classifies_ipv6_prefixes_that_embed_blocked_ipv4() {
+        // Each transition prefix family must stay blocked for every embedded
+        // address a cloud metadata service or a LAN service could use.
+        for embedded in ["10.0.0.5", "192.168.1.20", "169.254.169.254", "127.0.0.1"] {
+            let v4: std::net::Ipv4Addr = embedded.parse().expect("test literal must parse");
+            let [a, b, c, d] = v4.octets();
+            let high = u16::from(a) << 8 | u16::from(b);
+            let low = u16::from(c) << 8 | u16::from(d);
+            let forms = [
+                format!("::ffff:{embedded}"),
+                format!("::{high:x}:{low:x}"),
+                format!("64:ff9b::{high:x}:{low:x}"),
+                format!("64:ff9b:1::{high:x}:{low:x}"),
+                format!("2002:{high:x}:{low:x}::"),
+            ];
+            for form in forms {
+                let ip: std::net::IpAddr = form.parse().expect("test literal must parse");
+                assert!(is_blocked_feed_ip(ip), "{form} must be blocked");
+            }
+        }
+    }
+
+    #[test]
     fn accepts_public_feed_addresses() {
         assert!(validate_feed_url("https://93.184.216.34/feed.xml").is_ok());
         assert!(validate_feed_url("https://[2606:4700:4700::1111]/feed.xml").is_ok());
+        for allowed in [
+            "2606:4700:4700::1111",
+            "2001:4860:4860::8888",
+            "2a00:1450:4001:80f::200e",
+            "2a02:26f0:3500:1b::1724:a39e",
+        ] {
+            let ip: std::net::IpAddr = allowed.parse().expect("test literal must parse");
+            assert!(!is_blocked_feed_ip(ip), "{allowed} must be allowed");
+        }
     }
 
     #[test]

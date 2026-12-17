@@ -205,44 +205,44 @@ resolver, and the resolver cannot see a hostname's intent before resolution.
 
 Status: PASS
 
-## Gate 9: feed SSRF and DNS-rebinding hardening
+## Gate 10: follow-up SSRF gaps (proxy bypass, IPv6 classification)
 
 Date: 2026-12-17
-Scope: `crates/sfv-core/src/url_guard.rs`, `crates/sfv-providers/src/http.rs`,
-`crates/sfv-providers/src/feeds.rs`, `crates/sfv-providers/tests/provider_tests.rs`
+Scope: `crates/sfv-core/src/url_guard.rs`, `crates/sfv-providers/src/http.rs`
 
 ### What was found and fixed
 
-An automated review flagged that user-configured `feed_urls` reached `reqwest` with only
-a scheme check, so a feed could point the app at internal services or be redirected into
-the private network. The fix has two independent halves:
+Gate 9 left two holes that a second review pass found:
 
-1. Lexical rejection in `url_guard::validate_feed_url`: https only, no embedded
-   credentials, no `localhost` / `.local` / `.internal` / `home.arpa` suffix, and no IP
-   literal that `is_blocked_feed_ip` classifies as private, loopback, link-local,
-   unspecified, multicast, broadcast, documentation, CGNAT, `198.18/15`, `>= 240`, or an
-   IPv4-mapped / 6to4 / `fc00::/7` / `fe80::/10` IPv6 address.
-2. Resolution-time rejection in `sfv_providers::http`: `GuardedResolver` (a `reqwest::dns::Resolve`)
-   screens every resolved `SocketAddr` with the same `is_blocked_feed_ip` and drops the
-   entire answer set if any address is blocked, which closes DNS rebinding. The feed
-   client also re-validates every redirect target, allows at most five hops, and sets
-   `https_only(true)`.
-
-Both halves are required: hyper-util short-circuits IP literals without consulting the
-resolver, and the resolver cannot see a hostname's intent before resolution.
+1. `reqwest::ClientBuilder` enables `HTTPS_PROXY`/`ALL_PROXY` auto-detection by default.
+   With a proxy configured, hostname resolution moves to the proxy, so `GuardedResolver`
+   never runs and the DNS-rebinding protection is bypassed. `build_feed_client` now
+   calls `no_proxy()`, and the doc comment explains why. The regression test
+   `feed_client_ignores_configured_proxies` points `HTTPS_PROXY` at a wiremock server,
+   proves the unscreened `build_http_client` does send a CONNECT to it, and then asserts
+   the feed client records zero proxy attempts. Removing `no_proxy()` makes the test
+   fail, so it guards the fix rather than merely describing it.
+2. `is_blocked_feed_ip` allowed most IPv6 space that the IPv4 branch blocks, and no
+   transition prefix that embeds an IPv4 address was inspected. The IPv6 branch now
+   denies by default: only `2000::/3` global unicast is reachable, minus Teredo,
+   benchmarking, ORCHID, documentation (`2001:db8::/32`, `3fff::/20`), and segment
+   routing (`5f00::/16`). A new `embedded_ipv4` helper extracts the IPv4 payload of
+   `::a.b.c.d`, `::ffff:a.b.c.d`, `64:ff9b::/96`, `64:ff9b:1::/48`, and `2002::/16`, and
+   the embedded address is passed through the IPv4 classifier, so NAT64 and 6to4 forms
+   cannot reach a metadata service.
 
 ### Automated checks executed
 
 1. `cargo fmt --all -- --check` passes.
 2. `cargo clippy --workspace --all-targets -- -D warnings` passes.
-3. `cargo test --workspace`: 122 tests pass, zero failures, including
-   `feed_provider_refuses_hosts_that_resolve_into_private_space`, which mounts a working
-   wiremock server on `127.0.0.1` and asserts the provider never fetches it.
-4. `cargo test` in `apps/desktop/src-tauri`: 2 tests pass.
-5. Frontend gates unchanged by this fix: 0 lint findings, 0 type errors, 19/19 unit
-   tests, 8/8 e2e tests.
-6. Invariant check: no claim path, no URL opener, and no scheduler code was touched;
-   `ClaimMode::AutoClaim` remains disabled and `validate_external_url` remains the only
-   gate for opened links.
+3. `cargo test --workspace`: 125 tests pass, zero failures. New coverage:
+   `rejects_ipv6_transition_and_special_use_addresses`,
+   `classifies_ipv6_prefixes_that_embed_blocked_ipv4`,
+   `accepts_public_feed_addresses` (extended), and
+   `feed_client_ignores_configured_proxies`.
+4. Mutation check: deleting `.no_proxy()` from `build_feed_client` turns
+   `feed_client_ignores_configured_proxies` red (1 proxy attempt instead of 0); the line
+   was restored before the run recorded above.
+5. Invariant check: no claim path, no URL opener, and no scheduler code was touched.
 
 Status: PASS

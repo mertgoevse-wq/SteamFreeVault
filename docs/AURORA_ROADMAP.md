@@ -40,23 +40,13 @@ Two items were finished before the asset pipeline, because later waves depend on
   `url_guard::validate_feed_url`, resolution-time screening in
   `sfv_providers::http::GuardedResolver`, redirect re-validation with a five-hop cap, and
   `https_only(true)`. See `docs/UNSLOP_AUDIT.md`, Gate 9.
+- Follow-up SSRF gaps closed: the feed client calls `no_proxy()` so a configured
+  `HTTPS_PROXY` cannot take over resolution and bypass `GuardedResolver`, and the IPv6
+  classifier now denies everything outside `2000::/3` plus an `embedded_ipv4` pass over
+  `::/96`, `64:ff9b::/96`, `64:ff9b:1::/48` and `2002::/16`. See `docs/UNSLOP_AUDIT.md`,
+  Gate 10.
 
-Both are committed on `main`; the workspace suite measures 122 passing tests.
-
-## Work landed before Wave C
-
-Two items were finished before the asset pipeline, because later waves depend on them:
-
-- Settings contract and configurable giveaway sources: `AppSettings::sanitized()` is the
-  single validation path for the Tauri command, the CLI `config set` handler, and the
-  React form; `feed_urls` and `gamerpower_platforms` drive `AuthorizedFeedProvider` and
-  `GamerPowerProvider::with_platforms`. See `docs/UNSLOP_AUDIT.md`, Gate 8.
-- Feed SSRF and DNS-rebinding hardening: lexical screening in
-  `url_guard::validate_feed_url`, resolution-time screening in
-  `sfv_providers::http::GuardedResolver`, redirect re-validation with a five-hop cap, and
-  `https_only(true)`. See `docs/UNSLOP_AUDIT.md`, Gate 9.
-
-Both are committed on `main`; the workspace suite measures 122 passing tests.
+All of these are committed on `main`; the workspace suite measures 125 passing tests.
 
 ## Wave A — Reality Check (done)
 

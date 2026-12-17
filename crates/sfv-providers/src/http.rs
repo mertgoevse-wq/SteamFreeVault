@@ -25,6 +25,10 @@ pub fn build_http_client(timeout_secs: u64) -> Result<Client, ProviderError> {
 /// resolved through [`GuardedResolver`] only after [`screen_feed_addrs`] has
 /// accepted the answer, redirects are re-validated with
 /// [`validate_feed_url`], and plain `http://` requests are refused outright.
+///
+/// [`Client::builder`] honours `HTTPS_PROXY`/`ALL_PROXY` by default, which would
+/// hand hostname resolution to the proxy and bypass [`GuardedResolver`]
+/// entirely. Feeds are fetched directly, so proxy auto-detection is disabled.
 pub fn build_feed_client(timeout_secs: u64) -> Result<Client, ProviderError> {
     Client::builder()
         .user_agent(USER_AGENT)
@@ -41,6 +45,7 @@ pub fn build_feed_client(timeout_secs: u64) -> Result<Client, ProviderError> {
             }
         }))
         .https_only(true)
+        .no_proxy()
         .build()
         .map_err(ProviderError::from)
 }
@@ -151,9 +156,106 @@ pub async fn get_with_retry(
 
 #[cfg(test)]
 mod tests {
+    use std::ffi::OsString;
     use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 
-    use super::screen_feed_addrs;
+    use wiremock::matchers::method;
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    use super::{build_feed_client, build_http_client, screen_feed_addrs};
+
+    /// Proxy environment variables are process wide, so the proxy tests must not
+    /// interleave with each other.
+    static PROXY_ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+    /// Sets a proxy environment variable and restores the previous value on drop.
+    struct ProxyEnv {
+        key: &'static str,
+        previous: Option<OsString>,
+    }
+
+    impl ProxyEnv {
+        fn set(key: &'static str, value: &str) -> Self {
+            let previous = std::env::var_os(key);
+            std::env::set_var(key, value);
+            Self { key, previous }
+        }
+    }
+
+    impl Drop for ProxyEnv {
+        fn drop(&mut self) {
+            match self.previous.take() {
+                Some(value) => std::env::set_var(self.key, value),
+                None => std::env::remove_var(self.key),
+            }
+        }
+    }
+
+    /// Waits briefly for a proxy connection attempt to be recorded.
+    async fn proxy_attempts(server: &MockServer) -> usize {
+        for _ in 0..20 {
+            if server
+                .received_requests()
+                .await
+                .is_some_and(|requests| !requests.is_empty())
+            {
+                return server
+                    .received_requests()
+                    .await
+                    .map_or(0, |requests| requests.len());
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+        }
+        0
+    }
+
+    #[tokio::test]
+    async fn feed_client_ignores_configured_proxies() {
+        let _guard = PROXY_ENV_LOCK.lock().await;
+
+        // A wiremock server plays the role of a proxy: if reqwest honoured
+        // HTTPS_PROXY it would send a CONNECT here instead of resolving the
+        // feed host itself, which would bypass GuardedResolver entirely.
+        let proxy_server = MockServer::start().await;
+        Mock::given(method("CONNECT"))
+            .respond_with(ResponseTemplate::new(502))
+            .mount(&proxy_server)
+            .await;
+
+        let _proxy_env = ProxyEnv::set("HTTPS_PROXY", &proxy_server.uri());
+
+        // Control: the unscreened client does route through the proxy, which
+        // proves the mock server observes proxy traffic in this environment.
+        let unscreened = build_http_client(3).expect("client builds");
+        assert!(unscreened
+            .get("https://feed-proxy-control.invalid/feed.xml")
+            .send()
+            .await
+            .is_err());
+        assert!(
+            proxy_attempts(&proxy_server).await > 0,
+            "control client must reach the proxy, otherwise this test proves nothing"
+        );
+
+        let direct_proxy_server = MockServer::start().await;
+        Mock::given(method("CONNECT"))
+            .respond_with(ResponseTemplate::new(502))
+            .mount(&direct_proxy_server)
+            .await;
+        let _direct_proxy_env = ProxyEnv::set("HTTPS_PROXY", &direct_proxy_server.uri());
+
+        let screened = build_feed_client(3).expect("client builds");
+        assert!(screened
+            .get("https://feed-proxy-control.invalid/feed.xml")
+            .send()
+            .await
+            .is_err());
+        assert_eq!(
+            proxy_attempts(&direct_proxy_server).await,
+            0,
+            "feed client must fetch directly and never hand the host to a proxy"
+        );
+    }
 
     fn v4(addr: [u8; 4], port: u16) -> SocketAddr {
         SocketAddr::from((Ipv4Addr::from(addr), port))

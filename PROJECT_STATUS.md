@@ -31,12 +31,18 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
   (`AUTO_CLAIM_UNSUPPORTED`), all URL navigations pass
   `sfv_core::url_guard::validate_external_url`, and credentials live only in the OS
   credential vault or an in-memory headless vault.
-- **Testing**: 122 workspace tests pass with `cargo test --workspace` (0 failed, run
+- **Testing**: 125 workspace tests pass with `cargo test --workspace` (0 failed, run
   2026-12-17 against this working tree). Frontend: `pnpm lint`, `pnpm typecheck`,
   `pnpm test` (19/19), and `pnpm test:e2e` (8/8) all pass.
 - **Security**: user-configured feed URLs are screened lexically by
   `url_guard::validate_feed_url` and again after DNS resolution by
-  `sfv_providers::http::GuardedResolver`, which also re-validates redirect targets.
+  `sfv_providers::http::GuardedResolver`, which also re-validates redirect targets. The
+  feed client calls `.no_proxy()`, so a configured `HTTPS_PROXY` cannot resolve the host
+  on the app's behalf and bypass the resolver, and the IPv6 classifier denies everything
+  outside `2000::/3` except public unicast, unwrapping `::/96`, `64:ff9b::/96`,
+  `64:ff9b:1::/48` and `2002::/16` payloads into the IPv4 classifier. A regression test
+  proves the unscreened client reaches a mock proxy while the feed client records zero
+  attempts.
   `cargo deny check advisories licenses bans sources` and `pnpm audit` both exit 0;
   the Tauri lockfile is in sync; CI run `49932998673` on `main` is green. See
   `docs/AUTONOMOUS_TASKS.md`, Wave B.
