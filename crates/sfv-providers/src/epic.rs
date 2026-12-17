@@ -19,13 +19,24 @@ pub struct EpicStoreAdapter {
 }
 
 impl EpicStoreAdapter {
-    #[must_use]
-    pub fn new() -> Self {
-        Self {
-            client: build_http_client(15).unwrap_or_else(|_| Client::new()),
-            registry: StoreCapabilityRegistry::new(),
+    /// Creates a new Epic Store adapter
+    ///
+    /// # Errors
+    /// Returns error if HTTP client initialization fails (`GuardedResolver` setup)
+    pub fn new() -> Result<Self, ProviderError> {
+        let mut registry = StoreCapabilityRegistry::new();
+        registry.set(
+            StoreId::Epic,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "Epic Games Store free games discovery".into(),
+        );
+        let client = build_http_client(15)?;
+        Ok(Self {
+            client,
+            registry,
             base_url: None,
-        }
+        })
     }
 
     #[must_use]
@@ -92,12 +103,6 @@ impl EpicStoreAdapter {
         }
 
         Ok(offers)
-    }
-}
-
-impl Default for EpicStoreAdapter {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

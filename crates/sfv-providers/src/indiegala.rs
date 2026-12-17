@@ -19,8 +19,11 @@ pub struct IndieGalaAdapter {
 }
 
 impl IndieGalaAdapter {
-    #[must_use]
-    pub fn new() -> Self {
+    /// Creates a new `IndieGala` adapter
+    ///
+    /// # Errors
+    /// Returns error if HTTP client initialization fails (`GuardedResolver` setup)
+    pub fn new() -> Result<Self, ProviderError> {
         let mut registry = StoreCapabilityRegistry::new();
         registry.set(
             StoreId::IndieGala,
@@ -28,11 +31,12 @@ impl IndieGalaAdapter {
             CapabilityStatus::Supported,
             "IndieGala Freebies discovery".into(),
         );
-        Self {
-            client: build_http_client(15).unwrap_or_else(|_| Client::new()),
+        let client = build_http_client(15)?;
+        Ok(Self {
+            client,
             registry,
             base_url: None,
-        }
+        })
     }
 
     #[must_use]
@@ -82,11 +86,6 @@ impl IndieGalaAdapter {
     }
 }
 
-impl Default for IndieGalaAdapter {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 
 #[async_trait]
 impl StoreAdapter for IndieGalaAdapter {

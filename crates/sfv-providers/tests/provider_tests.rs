@@ -289,7 +289,7 @@ async fn rate_limited_provider_marks_health_and_propagates_retry_after() {
 
 #[test]
 fn parses_epic_free_games_payload() {
-    let adapter = sfv_providers::EpicStoreAdapter::new();
+    let adapter = sfv_providers::EpicStoreAdapter::new().unwrap();
     let fixture = r#"{
         "data": {
             "Catalog": {
@@ -323,7 +323,7 @@ fn parses_epic_free_games_payload() {
 
 #[test]
 fn parses_gog_free_games_payload() {
-    let adapter = sfv_providers::GogStoreAdapter::new();
+    let adapter = sfv_providers::GogStoreAdapter::new().unwrap();
     let fixture = r#"{
         "products": [
             {
@@ -347,7 +347,7 @@ fn parses_gog_free_games_payload() {
 
 #[test]
 fn parses_itch_payload() {
-    let adapter = sfv_providers::ItchIoAdapter::new();
+    let adapter = sfv_providers::ItchIoAdapter::new().unwrap();
     let fixture = r#"{
         "games": [
             {
@@ -367,7 +367,7 @@ fn parses_itch_payload() {
 
 #[test]
 fn parses_amazon_payload() {
-    let adapter = sfv_providers::AmazonGamingAdapter::new();
+    let adapter = sfv_providers::AmazonGamingAdapter::new().unwrap();
     let fixture = r#"{
         "items": [
             {
@@ -386,7 +386,7 @@ fn parses_amazon_payload() {
 
 #[test]
 fn parses_indiegala_payload() {
-    let adapter = sfv_providers::IndieGalaAdapter::new();
+    let adapter = sfv_providers::IndieGalaAdapter::new().unwrap();
     let fixture = r#"{
         "freebies": [
             {

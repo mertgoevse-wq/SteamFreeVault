@@ -26,7 +26,8 @@ macro_rules! store_adapter_tests {
 
             #[tokio::test]
             async fn library_import_refuses_to_invent_ownership_or_empty_success() {
-                let result = <$adapter>::new()
+                let adapter = <$adapter>::new().expect("adapter initialization failed");
+                let result = adapter
                     .import_library(&AccountId::new("unverified-account"))
                     .await;
                 assert_unsupported(&result, $store, Capability::LibraryImport);
@@ -34,7 +35,8 @@ macro_rules! store_adapter_tests {
 
             #[tokio::test]
             async fn dry_run_does_not_report_acquisition() {
-                let result = <$adapter>::new()
+                let adapter = <$adapter>::new().expect("adapter initialization failed");
+                let result = adapter
                     .execute_claim(&OfferId::new("unverified-offer"), ClaimMode::DryRun)
                     .await;
                 assert_unsupported(&result, $store, Capability::AutoClaim);
@@ -42,7 +44,8 @@ macro_rules! store_adapter_tests {
 
             #[tokio::test]
             async fn assisted_claim_does_not_report_an_unperformed_action() {
-                let result = <$adapter>::new()
+                let adapter = <$adapter>::new().expect("adapter initialization failed");
+                let result = adapter
                     .execute_claim(&OfferId::new("unverified-offer"), ClaimMode::AssistedClaim)
                     .await;
                 assert_unsupported(&result, $store, Capability::AssistedClaim);
@@ -50,7 +53,8 @@ macro_rules! store_adapter_tests {
 
             #[tokio::test]
             async fn auto_claim_refuses_unsupported_acquisition() {
-                let result = <$adapter>::new()
+                let adapter = <$adapter>::new().expect("adapter initialization failed");
+                let result = adapter
                     .execute_claim(&OfferId::new("unverified-offer"), ClaimMode::AutoClaim)
                     .await;
                 assert_unsupported(&result, $store, Capability::AutoClaim);
@@ -58,7 +62,7 @@ macro_rules! store_adapter_tests {
 
             #[test]
             fn capabilities_are_advertised_correctly() {
-                let adapter = <$adapter>::new();
+                let adapter = <$adapter>::new().expect("adapter initialization failed");
                 assert_eq!(
                     adapter.capability_status(Capability::Discovery),
                     CapabilityStatus::Supported

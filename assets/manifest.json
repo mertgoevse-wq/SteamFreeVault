@@ -1,164 +1,164 @@
 {
   "assets": [
     {
-      "bytes": 754009,
+      "bytes": 138764,
       "height": 630,
       "path": "apps/desktop/public/og-image.png",
-      "sha256": "993b3a4d9e254179a6ce2cc61ed726aa01944b2717029024a89be47322d0a380",
+      "sha256": "4c1d047054c858af5c492ed2f92042a538d8eec3ca1d79df1f6f4e7034d45afd",
       "width": 1200
     },
     {
-      "bytes": 18395,
+      "bytes": 13962,
       "height": 128,
       "path": "apps/desktop/src-tauri/icons/128x128.png",
-      "sha256": "45d136881eab18e90220ecfa08f8900f687f39d72a2b3ace8ecfcfb0a95d396f",
+      "sha256": "6fc6c38f1b7357c8f29417e8f19c78b67441d18be1a2e042fc090a27c33d0dac",
       "width": 128
     },
     {
-      "bytes": 66133,
+      "bytes": 28150,
       "height": 256,
       "path": "apps/desktop/src-tauri/icons/128x128@2x.png",
-      "sha256": "e5fee6e59752eb184e5fddfcac6195742b9ba8edb57f599aa33348b8905698b8",
+      "sha256": "db886fd573cc30361a34a7ec70c9aad3ff26b02be0b74807a2dc69948ec1962e",
       "width": 256
     },
     {
-      "bytes": 1787,
+      "bytes": 2577,
       "height": 32,
       "path": "apps/desktop/src-tauri/icons/32x32.png",
-      "sha256": "f33dfc5dec41ba99f6df75833b9c761348ff31c6629b8ed9edd7e9e7c74624f3",
+      "sha256": "7fa9586ed7d73ac9453bd7a3aab836516bb02fb81de6f94802f5ad357a67a6ce",
       "width": 32
     },
     {
-      "bytes": 13552,
+      "bytes": 11475,
       "height": 107,
       "path": "apps/desktop/src-tauri/icons/Square107x107Logo.png",
-      "sha256": "33180d60585c0bfd89c0a33cabc70caefe0512afd09209a1848a6de989eac163",
+      "sha256": "7b1742d116fa6c56bd9bba6fc35f9d0fba9ee55b8fc4e6621b32ec33ef7d3505",
       "width": 107
     },
     {
-      "bytes": 21945,
+      "bytes": 15498,
       "height": 142,
       "path": "apps/desktop/src-tauri/icons/Square142x142Logo.png",
-      "sha256": "967db7b39d551422f9462c5474779d53ca6b0db58b84c4068c409eaad4036720",
+      "sha256": "32d473a1778c1a06e9ddc57dbf9dc91fb223b8a90b16e4faa2d231320f52375b",
       "width": 142
     },
     {
-      "bytes": 24347,
+      "bytes": 16506,
       "height": 150,
       "path": "apps/desktop/src-tauri/icons/Square150x150Logo.png",
-      "sha256": "f7c1fa04edd13643108792fbe04e6094089ae83975c619f375a76df5fba3ba00",
+      "sha256": "6f7eb9d94db98dcd2f7c6d41790288757c9695e6d2febb2fe5bb536487e1fca5",
       "width": 150
     },
     {
-      "bytes": 81673,
+      "bytes": 34100,
       "height": 284,
       "path": "apps/desktop/src-tauri/icons/Square284x284Logo.png",
-      "sha256": "ba390a42319a39cd0dff2725321f79e61db705ba0953901e36da557324663a93",
+      "sha256": "0388bd05640608619c0bcc82669b64c8ec32559812efbe6ebd4ef7e6825d45cc",
       "width": 284
     },
     {
-      "bytes": 1591,
+      "bytes": 2314,
       "height": 30,
       "path": "apps/desktop/src-tauri/icons/Square30x30Logo.png",
-      "sha256": "0a32b87e05de890817bb66d6b5b5499495d58342976fa46a582f92464180343a",
+      "sha256": "1a1e6448a104e3c3d949c6180ad459220d4c737d3cdda5ebb964d6b5e77a732d",
       "width": 30
     },
     {
-      "bytes": 97146,
+      "bytes": 37663,
       "height": 310,
       "path": "apps/desktop/src-tauri/icons/Square310x310Logo.png",
-      "sha256": "39d23223c3bb18747b2a4d1b0faf332053cb2c132cbfb267fd478472f1a1965d",
+      "sha256": "5a2fbd2234798acf9d23bb8105c4cf7895480aec3950ed49678f08748aa6aaa1",
       "width": 310
     },
     {
-      "bytes": 3011,
+      "bytes": 4010,
       "height": 44,
       "path": "apps/desktop/src-tauri/icons/Square44x44Logo.png",
-      "sha256": "207cd050438f986d023e0a94e4c79006fb97ac1531ac375b86fa3955124bde74",
+      "sha256": "70da4e5e2227a03fadbb0072d36d8d21484f3ca51bcec336117f679c5da0ea73",
       "width": 44
     },
     {
-      "bytes": 6739,
+      "bytes": 7281,
       "height": 71,
       "path": "apps/desktop/src-tauri/icons/Square71x71Logo.png",
-      "sha256": "0050f0e862f50017fa69e8f151b801830a0c736f5761177ee8f92d6508739e38",
+      "sha256": "d81c2e374d147cf8bb4267866b46bc869628721ae5c61f782e2084f3baad85be",
       "width": 71
     },
     {
-      "bytes": 9772,
+      "bytes": 9516,
       "height": 89,
       "path": "apps/desktop/src-tauri/icons/Square89x89Logo.png",
-      "sha256": "7c95c9132203e9fd2a75298cfad0450c76ada61cd49dd209d497264147fc6422",
+      "sha256": "2c519e5544b8a559cddb09b2504afb9d05716ecb3c810b8d8675aa4a48b51132",
       "width": 89
     },
     {
-      "bytes": 3695,
+      "bytes": 4753,
       "height": 50,
       "path": "apps/desktop/src-tauri/icons/StoreLogo.png",
-      "sha256": "177fedb55e13d3b6666a6a6a5a2c4fb54a8f5d4c31ec144953c1f538ff1ed47c",
+      "sha256": "f272db8b2a1aaa7ed22698418eef5fdfa92f0187651d8350302417572ac51fab",
       "width": 50
     },
     {
-      "bytes": 102168,
+      "bytes": 61262,
       "height": 256,
       "path": "apps/desktop/src-tauri/icons/icon.ico",
-      "sha256": "d29128b6f5a0dd5ca610b112cfd226e53561b6a69ec904ae1ce5d5245fab99ce",
+      "sha256": "2afde4c6b90f1a1ba4221f5097104032afd45ac37c6d3fa66a95a1590a9458f1",
       "width": 256
     },
     {
-      "bytes": 250606,
+      "bytes": 49601,
       "height": 512,
       "path": "apps/desktop/src-tauri/icons/icon.png",
-      "sha256": "20d81d70a34fa4a6c83ee49793604ea28eb2ba9660aa49adf2f37ef10f2f8157",
+      "sha256": "8a3309843e5579d48e45df877867616acf769d6361b19c3beacfafc172574962",
       "width": 512
     },
     {
-      "bytes": 1787,
+      "bytes": 2577,
       "height": 32,
       "path": "apps/desktop/src-tauri/icons/tray-icon.png",
-      "sha256": "f33dfc5dec41ba99f6df75833b9c761348ff31c6629b8ed9edd7e9e7c74624f3",
+      "sha256": "7fa9586ed7d73ac9453bd7a3aab836516bb02fb81de6f94802f5ad357a67a6ce",
       "width": 32
     },
     {
-      "bytes": 10718,
+      "bytes": 1606,
       "height": 512,
       "path": "apps/desktop/src/assets/empty-vault-illustration.webp",
-      "sha256": "8409d86b8e7c2e555a858287297580c186e291599cb96029928cbfcc9156aabe",
+      "sha256": "5f387309d341740206d1615ba5845f7a6fa0eb272b8d887b26a73820c42a8d8d",
       "width": 512
     },
     {
-      "bytes": 18395,
+      "bytes": 13962,
       "height": 128,
       "path": "apps/desktop/src/assets/logo-mark.png",
-      "sha256": "45d136881eab18e90220ecfa08f8900f687f39d72a2b3ace8ecfcfb0a95d396f",
+      "sha256": "6fc6c38f1b7357c8f29417e8f19c78b67441d18be1a2e042fc090a27c33d0dac",
       "width": 128
     },
     {
-      "bytes": 11996,
+      "bytes": 3216,
       "height": 432,
       "path": "apps/desktop/src/assets/menu-header-bg.webp",
-      "sha256": "8ae13d7e5fab80ca62d01f8f9b55d7aa04f7b8de1e0b45e6f42e00fe5d90a41e",
+      "sha256": "f2cdc4cc1fe4ab58bb64316d1df2c1a441a8a7407d2b12e111f6f7d55ec8013b",
       "width": 1440
     },
     {
-      "bytes": 7850,
+      "bytes": 2276,
       "height": 720,
       "path": "apps/desktop/src/assets/onboarding-backdrop.webp",
-      "sha256": "400f95b48e5da51cc8367de5fc23f3e1b8d80402ee427c200775bd22eb9fc44b",
+      "sha256": "88542cf0fcaa843081f04c514677b7df34d6079b0e7db53d26652309fd5a5df6",
       "width": 1280
     },
     {
-      "bytes": 752990,
+      "bytes": 33354,
       "height": 1024,
       "path": "assets/brand/logo-master.png",
-      "sha256": "62eee0dec1d4daff3665c8d2132f438c367ee6630385d5ddee0c389e63892aaa",
+      "sha256": "e9793ac27f290b2e746e894aa54a10cb1ab4e2dc9bf08d3c1eb4799ab5886dcb",
       "width": 1024
     },
     {
-      "bytes": 1205781,
+      "bytes": 25499,
       "height": 900,
       "path": "assets/brand/readme-banner.png",
-      "sha256": "5fad76073a79982ea6712015227a510ef53f95266437cf62ce4d89f595e0d1c2",
+      "sha256": "98cfae2bbf9089f1c54c260b2161a0720842aa683d58407d5854951ca879a91a",
       "width": 1600
     },
     {
@@ -190,59 +190,59 @@
       "width": 1440
     },
     {
-      "bytes": 238691,
+      "bytes": 2382,
       "height": 512,
       "path": "assets/ui/empty-vault-illustration.png",
-      "sha256": "436a336eaf918a4284b83f0bade0eb2e96bd5eabf747ef53b5be3ae6cf622ed7",
+      "sha256": "382dd0ab3359474b1971de12c48f3eeb0911e34cadd6ab17d5eae5a118ca174e",
       "width": 512
     },
     {
-      "bytes": 582456,
+      "bytes": 3173,
       "height": 432,
       "path": "assets/ui/menu-header-bg.png",
-      "sha256": "2856936e108f8976a6d6480337a8c88dc2ae78a6f02f3111b190ea57435acc14",
+      "sha256": "927939b7867e92a89f1a8675bfb6ca49f56e54f82b2ef1f455b7ff11e2dbae24",
       "width": 1440
     },
     {
-      "bytes": 689974,
+      "bytes": 3800,
       "height": 720,
       "path": "assets/ui/onboarding-backdrop.png",
-      "sha256": "1922ff8433593a230bcb4b68de262dac2fbb247c56ebe0ab7601b2755b93e977",
+      "sha256": "570a0377165acf26bb561300a33c155a7a93e6efc3bdd5b757e2784756302216",
       "width": 1280
     },
     {
-      "bytes": 18395,
+      "bytes": 13962,
       "height": 128,
       "path": "packaging/linux/icons/steamfreevault-128.png",
-      "sha256": "45d136881eab18e90220ecfa08f8900f687f39d72a2b3ace8ecfcfb0a95d396f",
+      "sha256": "6fc6c38f1b7357c8f29417e8f19c78b67441d18be1a2e042fc090a27c33d0dac",
       "width": 128
     },
     {
-      "bytes": 66133,
+      "bytes": 28150,
       "height": 256,
       "path": "packaging/linux/icons/steamfreevault-256.png",
-      "sha256": "e5fee6e59752eb184e5fddfcac6195742b9ba8edb57f599aa33348b8905698b8",
+      "sha256": "db886fd573cc30361a34a7ec70c9aad3ff26b02be0b74807a2dc69948ec1962e",
       "width": 256
     },
     {
-      "bytes": 1787,
+      "bytes": 2577,
       "height": 32,
       "path": "packaging/linux/icons/steamfreevault-32.png",
-      "sha256": "f33dfc5dec41ba99f6df75833b9c761348ff31c6629b8ed9edd7e9e7c74624f3",
+      "sha256": "7fa9586ed7d73ac9453bd7a3aab836516bb02fb81de6f94802f5ad357a67a6ce",
       "width": 32
     },
     {
-      "bytes": 250606,
+      "bytes": 49601,
       "height": 512,
       "path": "packaging/linux/icons/steamfreevault-512.png",
-      "sha256": "20d81d70a34fa4a6c83ee49793604ea28eb2ba9660aa49adf2f37ef10f2f8157",
+      "sha256": "8a3309843e5579d48e45df877867616acf769d6361b19c3beacfafc172574962",
       "width": 512
     },
     {
-      "bytes": 5628,
+      "bytes": 6488,
       "height": 64,
       "path": "packaging/linux/icons/steamfreevault-64.png",
-      "sha256": "308fa4eca41ad8f4f68807cd706f07be5bfaae33e34bba2177a2e34c9d01efe4",
+      "sha256": "5769e5efa4241019a4f187dbd88d875dd01adb5318a830d2e4e0383269c0623d",
       "width": 64
     }
   ]

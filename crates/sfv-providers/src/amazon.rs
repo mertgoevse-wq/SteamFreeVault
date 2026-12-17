@@ -19,8 +19,11 @@ pub struct AmazonGamingAdapter {
 }
 
 impl AmazonGamingAdapter {
-    #[must_use]
-    pub fn new() -> Self {
+    /// Creates a new Amazon Prime Gaming adapter
+    ///
+    /// # Errors
+    /// Returns error if HTTP client initialization fails (`GuardedResolver` setup)
+    pub fn new() -> Result<Self, ProviderError> {
         let mut registry = StoreCapabilityRegistry::new();
         registry.set(
             StoreId::AmazonGaming,
@@ -28,11 +31,12 @@ impl AmazonGamingAdapter {
             CapabilityStatus::Supported,
             "Amazon Prime Gaming free games discovery".into(),
         );
-        Self {
-            client: build_http_client(15).unwrap_or_else(|_| Client::new()),
+        let client = build_http_client(15)?;
+        Ok(Self {
+            client,
             registry,
             base_url: None,
-        }
+        })
     }
 
     #[must_use]
@@ -81,12 +85,6 @@ impl AmazonGamingAdapter {
         }
 
         Ok(offers)
-    }
-}
-
-impl Default for AmazonGamingAdapter {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
