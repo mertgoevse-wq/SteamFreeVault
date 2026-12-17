@@ -28,6 +28,36 @@ change is committed, pushed, and its gates have been run against the real tree.
 | T | Quality gates | pending |
 | U | Packaging / release | pending |
 
+## Work landed before Wave C
+
+Two items were finished before the asset pipeline, because later waves depend on them:
+
+- Settings contract and configurable giveaway sources: `AppSettings::sanitized()` is the
+  single validation path for the Tauri command, the CLI `config set` handler, and the
+  React form; `feed_urls` and `gamerpower_platforms` drive `AuthorizedFeedProvider` and
+  `GamerPowerProvider::with_platforms`. See `docs/UNSLOP_AUDIT.md`, Gate 8.
+- Feed SSRF and DNS-rebinding hardening: lexical screening in
+  `url_guard::validate_feed_url`, resolution-time screening in
+  `sfv_providers::http::GuardedResolver`, redirect re-validation with a five-hop cap, and
+  `https_only(true)`. See `docs/UNSLOP_AUDIT.md`, Gate 9.
+
+Both are committed on `main`; the workspace suite measures 122 passing tests.
+
+## Work landed before Wave C
+
+Two items were finished before the asset pipeline, because later waves depend on them:
+
+- Settings contract and configurable giveaway sources: `AppSettings::sanitized()` is the
+  single validation path for the Tauri command, the CLI `config set` handler, and the
+  React form; `feed_urls` and `gamerpower_platforms` drive `AuthorizedFeedProvider` and
+  `GamerPowerProvider::with_platforms`. See `docs/UNSLOP_AUDIT.md`, Gate 8.
+- Feed SSRF and DNS-rebinding hardening: lexical screening in
+  `url_guard::validate_feed_url`, resolution-time screening in
+  `sfv_providers::http::GuardedResolver`, redirect re-validation with a five-hop cap, and
+  `https_only(true)`. See `docs/UNSLOP_AUDIT.md`, Gate 9.
+
+Both are committed on `main`; the workspace suite measures 122 passing tests.
+
 ## Wave A — Reality Check (done)
 
 Findings, each backed by file and line in `docs/FEATURE_EVIDENCE_MATRIX.md`:

@@ -130,7 +130,7 @@ Scope: `brag-output/brag-plan.md`, `brag-output/composition/Root.tsx`, `index.ts
 
 Status: PASS
 
-## Gate 8: Wave D configurable giveaway sources and settings contract
+## Gate 8: configurable giveaway sources and settings contract
 
 Date: 2026-12-17
 Scope: `crates/sfv-core/src/domain.rs`, `crates/sfv-core/src/url_guard.rs`,
@@ -160,5 +160,89 @@ Scope: `crates/sfv-core/src/domain.rs`, `crates/sfv-core/src/url_guard.rs`,
    em dash, no typographic quotes and no exclamation marks; `de.ts` stays ASCII transliterated.
 6. Anti-Slop Humanizer Review: no filler prose, no invented capability claims, and the
    new settings section documents exactly what the providers do today.
+
+Status: PASS
+
+## Gate 9: feed SSRF and DNS-rebinding hardening
+
+Date: 2026-12-17
+Scope: `crates/sfv-core/src/url_guard.rs`, `crates/sfv-providers/src/http.rs`,
+`crates/sfv-providers/src/feeds.rs`, `crates/sfv-providers/tests/provider_tests.rs`
+
+### What was found and fixed
+
+An automated review flagged that user-configured `feed_urls` reached `reqwest` with only
+a scheme check, so a feed could point the app at internal services or be redirected into
+the private network. The fix has two independent halves:
+
+1. Lexical rejection in `url_guard::validate_feed_url`: https only, no embedded
+   credentials, no `localhost` / `.local` / `.internal` / `home.arpa` suffix, and no IP
+   literal that `is_blocked_feed_ip` classifies as private, loopback, link-local,
+   unspecified, multicast, broadcast, documentation, CGNAT, `198.18/15`, `>= 240`, or an
+   IPv4-mapped / 6to4 / `fc00::/7` / `fe80::/10` IPv6 address.
+2. Resolution-time rejection in `sfv_providers::http`: `GuardedResolver` (a `reqwest::dns::Resolve`)
+   screens every resolved `SocketAddr` with the same `is_blocked_feed_ip` and drops the
+   entire answer set if any address is blocked, which closes DNS rebinding. The feed
+   client also re-validates every redirect target, allows at most five hops, and sets
+   `https_only(true)`.
+
+Both halves are required: hyper-util short-circuits IP literals without consulting the
+resolver, and the resolver cannot see a hostname's intent before resolution.
+
+### Automated checks executed
+
+1. `cargo fmt --all -- --check` passes.
+2. `cargo clippy --workspace --all-targets -- -D warnings` passes.
+3. `cargo test --workspace`: 122 tests pass, zero failures, including
+   `feed_provider_refuses_hosts_that_resolve_into_private_space`, which mounts a working
+   wiremock server on `127.0.0.1` and asserts the provider never fetches it.
+4. `cargo test` in `apps/desktop/src-tauri`: 2 tests pass.
+5. Frontend gates unchanged by this fix: 0 lint findings, 0 type errors, 19/19 unit
+   tests, 8/8 e2e tests.
+6. Invariant check: no claim path, no URL opener, and no scheduler code was touched;
+   `ClaimMode::AutoClaim` remains disabled and `validate_external_url` remains the only
+   gate for opened links.
+
+Status: PASS
+
+## Gate 9: feed SSRF and DNS-rebinding hardening
+
+Date: 2026-12-17
+Scope: `crates/sfv-core/src/url_guard.rs`, `crates/sfv-providers/src/http.rs`,
+`crates/sfv-providers/src/feeds.rs`, `crates/sfv-providers/tests/provider_tests.rs`
+
+### What was found and fixed
+
+An automated review flagged that user-configured `feed_urls` reached `reqwest` with only
+a scheme check, so a feed could point the app at internal services or be redirected into
+the private network. The fix has two independent halves:
+
+1. Lexical rejection in `url_guard::validate_feed_url`: https only, no embedded
+   credentials, no `localhost` / `.local` / `.internal` / `home.arpa` suffix, and no IP
+   literal that `is_blocked_feed_ip` classifies as private, loopback, link-local,
+   unspecified, multicast, broadcast, documentation, CGNAT, `198.18/15`, `>= 240`, or an
+   IPv4-mapped / 6to4 / `fc00::/7` / `fe80::/10` IPv6 address.
+2. Resolution-time rejection in `sfv_providers::http`: `GuardedResolver` (a `reqwest::dns::Resolve`)
+   screens every resolved `SocketAddr` with the same `is_blocked_feed_ip` and drops the
+   entire answer set if any address is blocked, which closes DNS rebinding. The feed
+   client also re-validates every redirect target, allows at most five hops, and sets
+   `https_only(true)`.
+
+Both halves are required: hyper-util short-circuits IP literals without consulting the
+resolver, and the resolver cannot see a hostname's intent before resolution.
+
+### Automated checks executed
+
+1. `cargo fmt --all -- --check` passes.
+2. `cargo clippy --workspace --all-targets -- -D warnings` passes.
+3. `cargo test --workspace`: 122 tests pass, zero failures, including
+   `feed_provider_refuses_hosts_that_resolve_into_private_space`, which mounts a working
+   wiremock server on `127.0.0.1` and asserts the provider never fetches it.
+4. `cargo test` in `apps/desktop/src-tauri`: 2 tests pass.
+5. Frontend gates unchanged by this fix: 0 lint findings, 0 type errors, 19/19 unit
+   tests, 8/8 e2e tests.
+6. Invariant check: no claim path, no URL opener, and no scheduler code was touched;
+   `ClaimMode::AutoClaim` remains disabled and `validate_external_url` remains the only
+   gate for opened links.
 
 Status: PASS

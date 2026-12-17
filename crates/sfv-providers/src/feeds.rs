@@ -13,7 +13,7 @@ use sfv_core::{
 };
 
 use crate::error::ProviderError;
-use crate::http::{build_http_client, get_with_retry};
+use crate::http::{build_feed_client, get_with_retry};
 use crate::traits::{OfferProvider, ProviderHealthReport};
 
 static FEED_APP_RE: OnceLock<Option<Regex>> = OnceLock::new();
@@ -33,7 +33,7 @@ pub struct AuthorizedFeedProvider {
 impl AuthorizedFeedProvider {
     pub fn new(feed_urls: Vec<String>) -> Result<Self, ProviderError> {
         Ok(Self {
-            client: build_http_client(15)?,
+            client: build_feed_client(15)?,
             feed_urls,
         })
     }

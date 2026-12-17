@@ -53,14 +53,8 @@ The Aurora waves (A–U) are tracked separately in `docs/AURORA_ROADMAP.md`.
 
 ## Measured baseline
 
-At `c8e76be` the workspace ran 99 tests. After the Wave D settings work the same command
-reports 115 passing tests, and all frontend gates pass (`lint`, `typecheck`, `test` 19/19,
-`build`, `test:e2e` 8/8). Settings validation lives in `AppSettings::sanitized()` and is
-shared by the Tauri command, the CLI `config set` handler, and the React settings form.
-
-## Measured baseline
-
-At `c8e76be` the workspace ran 99 tests. After the Wave D settings work the same command
-reports 115 passing tests, and all frontend gates pass (`lint`, `typecheck`, `test` 19/19,
-`build`, `test:e2e` 8/8). Settings validation lives in `AppSettings::sanitized()` and is
-shared by the Tauri command, the CLI `config set` handler, and the React settings form.
+At `c8e76be` the workspace ran 99 tests. After the configurable-feeds work and the
+SSRF hardening of feed fetching the same command reports 122 passing tests, and all
+frontend gates pass (`lint`, `typecheck`, `test` 19/19, `build`, `test:e2e` 8/8). Settings validation lives in
+`AppSettings::sanitized()` and is shared by the Tauri command, the CLI `config set`
+handler, and the React settings form.

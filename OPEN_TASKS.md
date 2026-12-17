@@ -53,7 +53,8 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
   integrations; it states the skeleton status and cites the lines that prove it.
 - [x] `ROADMAP.md` marks Milestone 16–18 `[~]` and Milestone 20 `[ ]`.
 - [x] Test count corrected from "51+" to the measured 99 workspace tests, then to 115
-  after the Wave D settings-validation work.
+  after the settings-validation and configurable-feeds work, then to 122 after the
+  feed SSRF hardening.
 - [x] `docs/HANDOFF.md` no longer presents the old `feature/universal-gaming-vault` branch or
   stale HEAD as current; it now carries a dated section that points to `main` and the
   Aurora tracking documents.

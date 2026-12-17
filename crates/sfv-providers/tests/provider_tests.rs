@@ -54,6 +54,32 @@ fn parses_steam_appdetails_with_required_base_game() {
     assert_eq!(dlc.required_base_app_id, Some(245_600));
 }
 
+#[tokio::test]
+async fn feed_provider_refuses_hosts_that_resolve_into_private_space() {
+    // wiremock answers on http://127.0.0.1:<port>, exactly the shape of a feed
+    // URL that points at an internal service. The hardened feed client must
+    // never fetch it, even though the mock would answer happily.
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/feed.xml"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(RSS_FIXTURE))
+        .mount(&server)
+        .await;
+
+    let provider = AuthorizedFeedProvider::new(vec![format!("{}/feed.xml", server.uri())])
+        .expect("client builds");
+    let err = provider.fetch_offers("DE").await.unwrap_err();
+    assert!(
+        matches!(err, ProviderError::Core(_)),
+        "http:// feed URL must be rejected before any request, got {err:?}"
+    );
+
+    let https_loopback =
+        AuthorizedFeedProvider::new(vec!["https://127.0.0.1/feed.xml".to_string()]).unwrap();
+    assert!(https_loopback.fetch_offers("DE").await.is_err());
+    assert!(https_loopback.health_check("DE").await.is_err());
+}
+
 #[test]
 fn parses_itad_and_rss_fixtures_and_reports_unconfigured_state() {
     let itad_unconf = ItadProvider::new(None, None).unwrap();
