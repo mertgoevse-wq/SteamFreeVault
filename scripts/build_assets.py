@@ -1,18 +1,78 @@
-"""Convert Nano Banana visual assets into repository and Tauri icon targets."""
+"""Convert the original artwork into repository and Tauri icon targets.
 
+Three modes:
+
+``python scripts/build_assets.py``
+    Re-encode everything from the source artwork. The sources are large and
+    machine-specific, so they are not committed; point ``SFV_ASSET_SOURCE_DIR``
+    at the directory that holds them. This mode is the only one that needs the
+    sources.
+
+``python scripts/build_assets.py --social-card``
+    Derive ``apps/desktop/public/og-image.png`` from the committed banner. Needs
+    no sources, so a fresh clone can rebuild the social card.
+
+``python scripts/build_assets.py --report``
+    Rewrite ``assets/manifest.json`` from the files already on disk. Needs no
+    sources. ``tools/asset-check.mjs`` reads the manifest to prove that no
+    committed image has drifted from its recorded size and checksum.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
 from pathlib import Path
+
 from PIL import Image, ImageDraw
 
-ARTIFACT_DIR = Path(
-    r"C:\Users\Win11 Pro\.gemini\antigravity\brain\efaf8b34-fbe9-4f1b-a247-2afe028a9dc3"
-)
 ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "assets" / "manifest.json"
 
-SRC_LOGO = ARTIFACT_DIR / "logo_master_v2_1797436450011.jpg"
-SRC_BANNER = ARTIFACT_DIR / "readme_banner_v2_1797436451902.jpg"
-SRC_ONBOARDING = ARTIFACT_DIR / "onboarding_backdrop_1797436431595.jpg"
-SRC_MENU_BG = ARTIFACT_DIR / "menu_header_bg_1797436429636.jpg"
-SRC_EMPTY = ARTIFACT_DIR / "empty_vault_illustration_1797436433499.jpg"
+# Directories whose images ship with the repository or the installers.
+MANIFEST_DIRS = (
+    "assets/brand",
+    "assets/screenshots",
+    "assets/ui",
+    "apps/desktop/public",
+    "apps/desktop/src/assets",
+    "apps/desktop/src-tauri/icons",
+    "packaging/linux/icons",
+)
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".ico", ".gif", ".svg"}
+
+SOURCE_FILES = {
+    "logo": "logo_master_v2_1797436450011.jpg",
+    "banner": "readme_banner_v2_1797436451902.jpg",
+    "onboarding": "onboarding_backdrop_1797436431595.jpg",
+    "menu": "menu_header_bg_1797436429636.jpg",
+    "empty": "empty_vault_illustration_1797436433499.jpg",
+}
+
+
+def source_dir() -> Path | None:
+    """The directory holding the source artwork, from ``SFV_ASSET_SOURCE_DIR``."""
+    raw = os.environ.get("SFV_ASSET_SOURCE_DIR", "").strip()
+    return Path(raw) if raw else None
+
+
+def require_sources() -> dict[str, Path]:
+    directory = source_dir()
+    if directory is None:
+        raise SystemExit(
+            "SFV_ASSET_SOURCE_DIR is not set. The source artwork is not committed.\n"
+            "Point SFV_ASSET_SOURCE_DIR at the directory holding the original JPGs,\n"
+            "or run --report / --social-card, which work from the committed images."
+        )
+    missing = [name for name in SOURCE_FILES.values() if not (directory / name).is_file()]
+    if missing:
+        raise SystemExit(
+            f"{directory} is missing {len(missing)} source file(s): "
+            + ", ".join(sorted(missing))
+        )
+    return {key: directory / name for key, name in SOURCE_FILES.items()}
 
 
 def rounded_icon(img: Image.Image, size: int) -> Image.Image:
@@ -26,7 +86,64 @@ def rounded_icon(img: Image.Image, size: int) -> Image.Image:
     return out
 
 
-def main() -> None:
+def write_social_card() -> Path:
+    """Cut the 1200x630 Open Graph card out of the committed README banner."""
+    banner_path = ROOT / "assets" / "brand" / "readme-banner.png"
+    if not banner_path.is_file():
+        raise SystemExit(f"{banner_path} is missing; run the full build first.")
+    target_dir = ROOT / "apps" / "desktop" / "public"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / "og-image.png"
+
+    banner = Image.open(banner_path).convert("RGB")
+    width, height = banner.size
+    crop_height = round(width * 630 / 1200)
+    top = max(0, (height - crop_height) // 2)
+    card = banner.crop((0, top, width, top + crop_height)).resize(
+        (1200, 630), Image.Resampling.LANCZOS
+    )
+    card.save(target, format="PNG", optimize=True)
+    print(f"Wrote {target.relative_to(ROOT)}")
+    return target
+
+
+def describe(path: Path) -> dict[str, object]:
+    data = path.read_bytes()
+    with Image.open(path) as img:
+        width, height = img.size
+    return {
+        "path": path.relative_to(ROOT).as_posix(),
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "width": width,
+        "height": height,
+    }
+
+
+def write_manifest() -> Path:
+    entries: list[dict[str, object]] = []
+    for relative in MANIFEST_DIRS:
+        directory = ROOT / relative
+        if not directory.is_dir():
+            raise SystemExit(f"{relative} is missing; the tree is incomplete.")
+        for path in sorted(directory.rglob("*")):
+            if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file():
+                entries.append(describe(path))
+    if not entries:
+        raise SystemExit("No images found; refusing to write an empty manifest.")
+    entries.sort(key=lambda entry: str(entry["path"]))
+    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST.write_text(
+        json.dumps({"assets": entries}, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Wrote assets/manifest.json with {len(entries)} assets.")
+    return MANIFEST
+
+
+def encode() -> None:
+    sources = require_sources()
+
     brand_dir = ROOT / "assets" / "brand"
     ui_dir = ROOT / "assets" / "ui"
     tauri_icons = ROOT / "apps" / "desktop" / "src-tauri" / "icons"
@@ -36,7 +153,7 @@ def main() -> None:
     for d in (brand_dir, ui_dir, tauri_icons, desktop_assets, linux_icons):
         d.mkdir(parents=True, exist_ok=True)
 
-    logo = Image.open(SRC_LOGO).convert("RGBA")
+    logo = Image.open(sources["logo"]).convert("RGBA")
     logo.resize((1024, 1024), Image.Resampling.LANCZOS).save(
         brand_dir / "logo-master.png", format="PNG", optimize=True
     )
@@ -76,18 +193,18 @@ def main() -> None:
             linux_icons / f"steamfreevault-{sz}.png", format="PNG", optimize=True
         )
 
-    banner = Image.open(SRC_BANNER).convert("RGB")
+    banner = Image.open(sources["banner"]).convert("RGB")
     banner.resize((1600, 900), Image.Resampling.LANCZOS).save(
         brand_dir / "readme-banner.png", format="PNG", optimize=True
     )
 
-    onboarding = Image.open(SRC_ONBOARDING).convert("RGB").resize(
+    onboarding = Image.open(sources["onboarding"]).convert("RGB").resize(
         (1280, 720), Image.Resampling.LANCZOS
     )
     onboarding.save(ui_dir / "onboarding-backdrop.png", format="PNG", optimize=True)
     onboarding.save(desktop_assets / "onboarding-backdrop.webp", format="WEBP", quality=86)
 
-    menu_raw = Image.open(SRC_MENU_BG).convert("RGB")
+    menu_raw = Image.open(sources["menu"]).convert("RGB")
     w, h = menu_raw.size
     crop_h = round(w * 0.30)
     top = max(0, (h - crop_h) // 2)
@@ -97,13 +214,39 @@ def main() -> None:
     menu_crop.save(ui_dir / "menu-header-bg.png", format="PNG", optimize=True)
     menu_crop.save(desktop_assets / "menu-header-bg.webp", format="WEBP", quality=86)
 
-    empty_img = Image.open(SRC_EMPTY).convert("RGB").resize(
+    empty_img = Image.open(sources["empty"]).convert("RGB").resize(
         (512, 512), Image.Resampling.LANCZOS
     )
     empty_img.save(ui_dir / "empty-vault-illustration.png", format="PNG", optimize=True)
     empty_img.save(desktop_assets / "empty-vault-illustration.webp", format="WEBP", quality=88)
 
+    write_social_card()
+    write_manifest()
     print("Assets and Tauri icons generated cleanly.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--report",
+        action="store_true",
+        help="rewrite assets/manifest.json from the committed images",
+    )
+    mode.add_argument(
+        "--social-card",
+        action="store_true",
+        help="rebuild the Open Graph card from the committed banner",
+    )
+    args = parser.parse_args()
+
+    if args.report:
+        write_manifest()
+    elif args.social_card:
+        write_social_card()
+        write_manifest()
+    else:
+        encode()
 
 
 if __name__ == "__main__":

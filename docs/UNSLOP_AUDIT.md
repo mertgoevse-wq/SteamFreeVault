@@ -600,73 +600,73 @@ rounding and would also hide a 2px asymmetry.
 
 Status: PASS
 
-
-## Gate 16: widened canvas above 1440px
+## Gate 17: asset pipeline and manifest
 
 Date: 2026-12-17
-Scope: `apps/desktop/src/styles/layout.css`, `apps/desktop/src/styles/components.css`,
-`apps/desktop/e2e/app.spec.ts`
+Scope: `scripts/build_assets.py`, `tools/asset-check.mjs`, `assets/manifest.json`,
+`apps/desktop/index.html`, `apps/desktop/public/og-image.png`, `.github/workflows/ci.yml`
 
 ### What changed
 
-Above 1440px the layout used to strand every spare pixel on the right: a 2560px display
-measured `.main-column` at 2312px, `.page-main` at 1440px, `leftGap` 0 and `rightGap` 872.
-The reading-column cap is right for a laptop, where long lines hurt, but past it the column
-has to centre and use the room.
+Wave C turns the artwork that already ships into something a build can check.
 
-- `layout.css` gains a `@media (min-width: 1441px)` band that sets `max-width: 1800px`,
-  `margin-inline: auto`, and horizontal padding `--space-8`, leaving the 1440px base cap and
-  the `960-1199px` and `959px` bands untouched. The cap still exists on purpose: an uncapped
-  column would stretch the three-column grids into unreadable 400px-wide invites.
-- `components.css` gains the matching band: card and masthead padding `--space-6`,
-  `surface-card-compact` `--space-5`, masthead `min-height: 176px`. `auto-fit` still decides
-  the column count, so the extra width becomes breathing room rather than a new column.
+- `scripts/build_assets.py` gained three modes. No argument re-encodes the full matrix
+  (Tauri icon set, `.ico`, Linux icons, banner, onboarding, menu crop, empty illustration).
+  `--report` and `--social-card` need no source artwork, so a fresh clone can run them.
+  The original JPGs are not in the repo; every mode that touches them reads
+  `SFV_ASSET_SOURCE_DIR` and stops with a message that names the variable instead of
+  silently producing nothing.
+- `--social-card` crops 1200x630 out of `assets/brand/readme-banner.png` into
+  `apps/desktop/public/og-image.png`. `index.html` now points `og:image` at `/og-image.png`
+  and states `og:image:width` 1200, `og:image:height` 630, `og:title` and `og:type`.
+- `--report` writes `assets/manifest.json`: 35 entries with `path`, `bytes`, `sha256`,
+  `width` and `height`, sorted by path. Total 6014113 bytes across
+  `apps/desktop/src-tauri/icons` (16), `packaging/linux/icons` (5),
+  `apps/desktop/src/assets` (4), `assets/screenshots` (4), `assets/ui` (3),
+  `assets/brand` (2), `apps/desktop/public` (1).
+- `tools/asset-check.mjs` is a dependency-free Node ESM script. It parses PNG `IHDR`,
+  WebP `VP8X`/`VP8 `/`VP8L` and ICO directory entries itself, so it needs no packages.
+- CI runs the script after the frontend build (`Verify shipped image assets`), next to the
+  existing `Verify theme contrast` step.
 
 ### Tests were written first
 
-Two Playwright cases (`grows the content band and centres it at ultrawide-1920` and
-`ultrawide-2560`) assert `.page-main` width above 1440px, `leftGap` and `rightGap` symmetric
-within a 2px tolerance for the flex column's sub-pixel rounding, and no horizontal overflow.
-The first run failed with the recorded defect:
+The script is the test. It was written against the real files and its failures were treated
+as defects:
 
-```
-Expected: > 1440
-Received:   1440
-```
-
-An earlier edit had also pasted the `ULTRAWIDE_VIEWPORTS` declaration and its test block
-twice, which broke collection with `SyntaxError: Identifier 'ULTRAWIDE_VIEWPORTS' has
-already been declared. (20:6)` and `Error: No tests found.`. The second copy was deleted
-before any result was recorded.
-
-### Build artefact note
-
-A first attempt with the correct source CSS still reported `Received: 1440`. `vite preview`
-serves `dist/`, and the Playwright `reuseExistingServer` path kept the preview server on the
-stale build. `grep -o "min-width: 1441px" dist/assets/*.css` returned nothing. After
-`pnpm build` (28.73 kB CSS) both cases passed. Any CSS change in this repo needs a build
-before `playwright test` means anything.
+1. The first run failed twice: `assets/manifest.json` did not exist, and `og:image`
+   pointed at `/og-image.png`, which did not exist. Both were fixed by the
+   `--social-card` mode and the `index.html` edit, not by relaxing the check.
+2. The ICO check then failed because the parser read only the first directory entry, so a
+   256px `icon.ico` reported 16x16. The check now takes the maximum over all entries and
+   reports `icon.ico exposes 7 sizes, largest 256px`.
+3. Every local image reference, every local Markdown link, every frontend import and every
+   Tauri bundle icon is resolved from the files on disk. The script therefore fails when a
+   referenced file is deleted, not just when a manifest hash drifts.
 
 ### Automated checks executed
 
-1. `pnpm --dir apps/desktop exec playwright test e2e/app.spec.ts -g "grows the content band"`:
-   2 failed before the CSS (`Expected: > 1440`, `Received: 1440`), 2 passed in 2.6 s after
-   the build.
-2. `pnpm --dir apps/desktop test:e2e`: 14 of 14 pass in 11.6 s (4 viewport, 2 tablet, 2
-   ultrawide, Discover, theme/language, feed URLs, platforms, mobile drawer, empty/error).
-3. `pnpm --dir apps/desktop lint` exits 0 with no output.
-4. `pnpm --dir apps/desktop typecheck` exits 0 with no output.
-5. `pnpm --dir apps/desktop test`: 46 tests across 6 files pass in 11.6 s. No unit test was
-   added, because the changed surface is CSS geometry that only a real layout engine shows.
-6. `node tools/palette-check.mjs`: `8 themes, 96 contrast checks, 0 failure(s)`. No colour
-   token changed, so this is a guard against accidental drift.
+1. `node tools/asset-check.mjs` exits 0 with six `ok` lines and no failures:
+   35 manifest assets match size, sha256 and dimensions; 42 local image references in
+   docs/i18n resolve; 49 local Markdown links in README and docs/i18n resolve;
+   4 frontend assets are each imported by a source file; 5 Tauri bundle icons resolve;
+   `og:image /og-image.png` resolves through `apps/desktop/public`.
+2. `python -I scripts/build_assets.py --help` exits 0 and lists `--report` and `--social-card`
+   as mutually exclusive options.
+3. `pnpm --dir apps/desktop build`: 2279 modules, `built in 4.28s`. `dist/og-image.png` is
+   copied from `apps/desktop/public`.
+4. `pnpm --dir apps/desktop lint` exits 0; `pnpm --dir apps/desktop typecheck` exits 0.
+5. `pnpm --dir apps/desktop test`: 46 tests across 6 files pass.
+6. `pnpm --dir apps/desktop test:e2e`: 14 of 14 pass in 11.8 s.
 7. No Rust source changed, so no cargo gate was re-run in this step.
 
 ### What this gate does not claim
 
-The assertions read the harness build in `vite preview`, not the Tauri webview, and they
-cover two fixed viewports rather than a sweep. They do not prove that a 3440px ultrawide or
-a fractional DPI setting behaves identically. The 2px tolerance deliberately hides sub-pixel
-rounding and would also hide a 2px asymmetry.
+The source artwork is not in the repository, so no gate here proves that a full re-encode
+produces byte-identical output on another machine. Only `--report` and `--social-card` were
+executed; the JPG-derived icons, WebP files and screenshots in the manifest are the ones
+already on disk. `og-image.png` was verified through `vite preview`, not inside a packaged
+Tauri build. The manifest records what ships today; it does not prove that every recorded
+image is displayed anywhere.
 
 Status: PASS

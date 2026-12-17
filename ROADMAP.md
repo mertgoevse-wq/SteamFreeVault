@@ -48,6 +48,12 @@ rather than being ticked on the strength of compiling stubs. See
 
 The Aurora waves (A–U) are tracked separately in `docs/AURORA_ROADMAP.md`.
 
+Waves A, B, C, D, M and O are done. Wave C added the reproducible asset pipeline
+(`scripts/build_assets.py` with `--report` / `--social-card`), the frozen
+`assets/manifest.json` (35 assets), and `tools/asset-check.mjs`, which CI runs after the
+frontend build. The source artwork is not committed; the pipeline reads it from
+`SFV_ASSET_SOURCE_DIR`.
+
 ## Measured baseline
 
 At `c8e76be` the workspace ran 99 tests. After the configurable-feeds work, the

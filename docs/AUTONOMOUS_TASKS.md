@@ -168,22 +168,31 @@ after its change is committed and its gates run against the real tree.
 - No production code changed, so every claim in this entry is about test coverage, not about
   a new feature.
 
-### 2026-12-17 - Settings giveaway e2e coverage (test-first)
+### 2026-12-17 - Wave C — asset pipeline
 
-- Wrote both Playwright cases before touching any product code. The first run failed
-  collection with two `duplicate test title` errors, because an earlier edit had inserted the
-  same two blocks twice. Removed the duplicate range and re-ran.
-- `validates, adds, and removes giveaway feed URLs in settings` drives the URL field through
-  a rejected `ftp` scheme, a rejected loopback address, an accepted public https feed, and
-  removal. Asserts the disabled submit button, the inline `role="alert"`, the normalised list
-  entry, and the cleared draft.
-- `keeps at least one GamerPower platform enabled` proves the grid cannot be emptied:
-  unchecking the last box leaves `steam` checked, because `normalizeGamerpowerPlatforms`
-  falls back to `['steam']`.
-- Gates: `pnpm test:e2e` 12 passed (8.9 s), `pnpm lint` 0, `pnpm typecheck` 0,
-  `pnpm test` 46 passed across 6 files. No Rust change, so no cargo gate re-run.
-- No production code changed, so every claim in this entry is about test coverage, not about
-  a new feature.
+- Wrote `tools/asset-check.mjs` first, then the pipeline it checks. The checker is
+  dependency-free Node ESM and parses PNG IHDR, WebP (`VP8X` / `VP8 ` / `VP8L`) and ICO
+  headers itself, so CI needs no extra install.
+- `scripts/build_assets.py` was rewritten around three modes. The default encodes the icon
+  matrix, `icon.ico`, the five Linux sizes, the banner, the onboarding art, the menu crop and
+  the empty-state illustration from JPGs that stay outside the repo. `--report` rewrites
+  `assets/manifest.json` (35 assets, 6014113 bytes) and `--social-card` crops
+  `apps/desktop/public/og-image.png` at 1200x630 from the README banner. Every mode that needs
+  the source reads `SFV_ASSET_SOURCE_DIR` and stops with a message naming the variable.
+- The manifest freezes 35 assets by byte count, SHA-256 and dimensions (31 PNG, 3 WebP,
+  1 ICO; spread over the Tauri icons 16, Linux icons 5, frontend assets 4, screenshots 4,
+  UI art 3, brand 2, public 1). `apps/desktop/index.html` now points `og:image` at
+  `/og-image.png` with matching width and height.
+- CI runs `node tools/asset-check.mjs` right after the frontend build, next to
+  `tools/palette-check.mjs`.
+- Gates: `node tools/asset-check.mjs` 6 passed / 0 failed (manifest fidelity, 42 local image
+  references, 49 local Markdown links, 4 imported frontend assets, 5 Tauri bundle icons,
+  `og:image` path). `python -I scripts/build_assets.py --help` exits 0. `pnpm lint`,
+  `pnpm typecheck` clean, `pnpm test` 46 passed across 6 files, `pnpm build` 2279 modules,
+  and `pnpm test:e2e` 14 passed against the fresh `dist/`. `palette-check` stays at 8 themes /
+  96 checks / 0 failures.
+- No source artwork was deleted, moved or overwritten. No Rust code changed, so no cargo gate
+  was re-run.
 
 ## Queued
 

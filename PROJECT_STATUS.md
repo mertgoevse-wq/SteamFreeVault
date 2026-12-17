@@ -50,6 +50,18 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
   reading-column cap relaxes to `1800px` and centres, so wide displays get symmetric
   margins instead of one dead strip; the extra width goes into padding and a taller
   masthead, and two Playwright cases cover 1920x1080 and 2560x1440.
+- **Asset pipeline (Wave C)**: `scripts/build_assets.py` re-encodes the icon set, banner,
+  onboarding still, menu crop and empty-state illustration from the original artwork and
+  has two source-free modes: `--report` rewrites `assets/manifest.json` and `--social-card`
+  crops `apps/desktop/public/og-image.png` (1200x630) out of
+  `assets/brand/readme-banner.png`. The source JPGs are not committed; every mode that
+  needs them reads `SFV_ASSET_SOURCE_DIR` and fails loudly when it is unset. The manifest
+  freezes 35 assets by bytes, SHA-256 and dimensions (6014113 bytes in total).
+  `tools/asset-check.mjs` is a dependency-free Node script that parses PNG, WebP and ICO
+  headers itself and checks manifest fidelity, 42 local image references, 49 local
+  Markdown links, 4 imported frontend assets, 5 Tauri bundle icons and the `og:image`
+  path; it reports 6 checks passed, 0 failed. CI runs it and `tools/palette-check.mjs`
+  after the frontend build.
 - **Security**: user-configured feed URLs are screened lexically by
   `url_guard::validate_feed_url` and again after DNS resolution by
   `sfv_providers::http::GuardedResolver`, which also re-validates redirect targets. The

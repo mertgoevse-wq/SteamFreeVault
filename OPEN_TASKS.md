@@ -33,9 +33,9 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
 - [x] Settings validation lives in one place — `AppSettings::sanitized()` replaced the
   per-surface copies in the Tauri command and the CLI; `sanitize_settings` in
   `apps/desktop/src-tauri/src/commands.rs` is now a thin wrapper.
-- [ ] Frontend e2e coverage for the new settings section — the feed/platform UI is
-  covered by `SettingsView` unit tests and the Playwright language test, but no e2e test
-  drives feed entry yet.
+- [x] Frontend e2e coverage for the new settings section — closed by two Playwright cases
+  in `e2e/app.spec.ts`; details under "Quality gates" below and `docs/UNSLOP_AUDIT.md`,
+  Gate 15.
 
 ## Brag output (Waves M and O)
 
@@ -56,10 +56,8 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
   after the settings-validation and configurable-feeds work, then to 122 after the
   feed SSRF hardening, then to 125 after the proxy and IPv6 follow-up fixes, then to 129
   after the Wave D theme work.
-- [x] Frontend test count recorded as 42 tests across 5 files after the toast work
-  (was 36 across 4 files); e2e stays at 8.
-- [x] Frontend test count recorded as 42 tests across 5 files after the toast work
-  (was 36 across 4 files); e2e stays at 8.
+- [x] Frontend test count recorded as 46 tests across 6 files and 14 e2e cases at the
+  end of Wave D (was 42 across 5 files with 8 e2e cases after the toast work).
 - [x] Duplicated Gate 9 section in `docs/UNSLOP_AUDIT.md` and a duplicated "Work landed
   before Wave C" block in `docs/AURORA_ROADMAP.md` merged into one section each; the new
   work is recorded as Gate 10.
@@ -99,6 +97,16 @@ Wave-level work is tracked in `docs/AURORA_ROADMAP.md`; the running log is
   non-https scheme and a loopback address, accepts a public https feed, renders it back
   normalised, clears the draft, and removes it again; the platform grid never empties,
   because `normalizeGamerpowerPlatforms` falls back to `steam`. Suite is 14 passing.
+- [x] Asset pipeline (Wave C). `scripts/build_assets.py` re-encodes the shipped artwork
+  from JPGs that stay outside the repo and offers two source-free modes: `--report`
+  rewrites `assets/manifest.json` and `--social-card` crops
+  `apps/desktop/public/og-image.png` (1200x630). Every mode that needs the source reads
+  `SFV_ASSET_SOURCE_DIR` and fails with a message naming it instead of silently doing
+  nothing. The manifest freezes 35 assets by bytes, SHA-256 and dimensions (6014113 bytes).
+  `tools/asset-check.mjs` is dependency-free Node ESM and checks manifest fidelity, 42
+  local image references, 49 local Markdown links, 4 imported frontend assets, 5 Tauri
+  bundle icons and the `og:image` path: 6 passed, 0 failed. CI runs it next to
+  `tools/palette-check.mjs` after the frontend build (`docs/UNSLOP_AUDIT.md`, Gate 17).
 - [x] Widened-canvas band above `1440px`. Above `1440px` the reading-column cap relaxes
   to `1800px` and centres with `margin-inline: auto`, so a 2560px display gets symmetrical
   side margins instead of one dead strip. The extra width goes into the horizontal page

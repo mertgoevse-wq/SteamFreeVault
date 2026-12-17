@@ -28,6 +28,21 @@ Format follows Keep a Changelog and Semantic Versioning.
   column is removed, and nothing below 960 px changes.
 
 ### Added
+- Asset pipeline (Wave C). `scripts/build_assets.py` now has three modes: the default
+  re-encodes the icon set, banner, onboarding still, menu crop and empty-state illustration
+  from the original JPGs; `--report` rewrites `assets/manifest.json`; `--social-card` crops
+  `apps/desktop/public/og-image.png` (1200x630) out of `assets/brand/readme-banner.png`.
+  The source artwork stays outside the repo and is located through `SFV_ASSET_SOURCE_DIR`,
+  so the two source-free modes run on a fresh clone and the others fail with a message
+  naming the variable. The manifest records 35 shipped assets by path, bytes, SHA-256,
+  width and height (6014113 bytes in total).
+- `tools/asset-check.mjs`, a dependency-free Node ESM script that parses PNG, WebP and ICO
+  headers itself. It verifies manifest fidelity, 42 local image references in docs and
+  i18n, 49 local Markdown links, 4 imported frontend assets, 5 Tauri bundle icons and the
+  `og:image` path: 6 checks passed, 0 failed. CI runs it and `tools/palette-check.mjs`
+  after the frontend build.
+- Social card metadata in `apps/desktop/index.html`: `og:image` points at the generated
+  `/og-image.png`, with `og:image:width`, `og:image:height`, `og:title` and `og:type`.
 - Playwright coverage for the settings giveaway section. `validates, adds, and removes
   giveaway feed URLs in settings` drives the URL field through three states (non-https
   scheme, loopback address, public https feed), asserting the disabled submit button, the

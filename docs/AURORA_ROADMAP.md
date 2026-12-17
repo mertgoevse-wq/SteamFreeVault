@@ -8,7 +8,7 @@ change is committed, pushed, and its gates have been run against the real tree.
 | --- | --- | --- |
 | A | Reality Check: inventory of what exists vs. what is claimed | done |
 | B | Security Recovery: audits, lockfile sync, CI truth | done |
-| C | Asset pipeline (brand assets, screenshots) | pending |
+| C | Asset pipeline (brand assets, screenshots) | done |
 | D | Aurora UI: design tokens, 8 themes, sidebar, command palette, reduced motion | done |
 | E | Vault Radar (discovery surface) | pending |
 | F | DLC Guardian (base-game ownership checks) | pending |
@@ -88,6 +88,44 @@ claim call site, all three URL openers pass `sfv_core::url_guard`, credentials l
 in the OS keyring or an in-memory headless vault, no process spawning exists, and
 `ci.yml` / `release.yml` were not weakened. Each of these is re-checked by hand in
 Wave T before it is cited as fact.
+
+## Wave C — Asset pipeline (done)
+
+The pipeline produces the shipped artwork and, more importantly, lets a build refuse to
+pass when a referenced image is missing.
+
+- **`scripts/build_assets.py`** has three modes. The default re-encodes the full matrix
+  from the original JPGs: Tauri icon set (32/128/256/512 plus the Windows Store and macOS
+  sizes), a 7-size `icon.ico`, 5 Linux icons, a 1600x900 banner, a 1280x720 onboarding
+  still, a 1440x432 menu crop, and a 512x512 empty-state illustration. `--report` rewrites
+  `assets/manifest.json`. `--social-card` crops 1200x630 out of
+  `assets/brand/readme-banner.png` into `apps/desktop/public/og-image.png`.
+- **Source artwork stays out of the repo.** The JPGs live outside the tree; anything that
+  needs them reads `SFV_ASSET_SOURCE_DIR` and stops with a message naming the variable.
+  `--report` and `--social-card` run on a fresh clone with no source directory.
+- **`assets/manifest.json`** freezes 35 assets: path, bytes, SHA-256, width, height,
+  6014113 bytes in total. Distribution: 16 under `apps/desktop/src-tauri/icons`, 5 under
+  `packaging/linux/icons`, 4 under `apps/desktop/src/assets`, 4 under
+  `assets/screenshots`, 3 under `assets/ui`, 2 under `assets/brand`, 1 under
+  `apps/desktop/public`.
+- **`tools/asset-check.mjs`** is dependency-free Node ESM and parses PNG, WebP and ICO
+  headers itself. Six checks: manifest fidelity, 42 local image references in docs and
+  i18n, 49 local Markdown links, 4 imported frontend assets, 5 Tauri bundle icons, and
+  `og:image` resolving through `apps/desktop/public`.
+- **`apps/desktop/index.html`** now serves a real social card: `og:image` points at
+  `/og-image.png` with `og:image:width` 1200, `og:image:height` 630, `og:title` and
+  `og:type`.
+- **CI** runs `node tools/asset-check.mjs` and `node tools/palette-check.mjs` after the
+  frontend build, so a broken image reference or a contrast regression fails the job
+  instead of shipping.
+- **Gates**: `node tools/asset-check.mjs` 6 passed / 0 failed,
+  `python -I scripts/build_assets.py --help` exit 0, `pnpm lint` and `pnpm typecheck`
+  clean, `pnpm test` 46 passed across 6 files, `pnpm build` successful,
+  `pnpm test:e2e` 14 passed, `node tools/palette-check.mjs` 8 themes / 96 checks /
+  0 failures. Recorded in `docs/UNSLOP_AUDIT.md`, Gate 17.
+
+Wave N stays separate: the manifest lists the screenshots that already exist, it does not
+produce new ones.
 
 ## Wave D — Aurora UI (done)
 
