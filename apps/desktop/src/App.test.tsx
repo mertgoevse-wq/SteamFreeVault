@@ -142,6 +142,36 @@ describe('SteamFreeVault Desktop UI', () => {
     const lightBtn = screen.getByRole('button', { name: 'Hell' });
     await user.click(lightBtn);
     expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
+
+    const midnightBtn = screen.getByRole('button', { name: 'Mitternacht' });
+    await user.click(midnightBtn);
+    expect(document.documentElement.dataset['theme']).toBe('midnight');
+    expect(midnightBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(lightBtn).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('exposes every supported theme as a selectable option', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    const group = await screen.findByRole('group', { name: '11. Appearance theme' });
+    const labels = within(group)
+      .getAllByRole('button')
+      .map((button) => button.textContent.trim());
+    expect(labels).toEqual([
+      'Dark',
+      'Light',
+      'SystemFollows your operating system',
+      'Midnight',
+      'Forest',
+      'Ember',
+      'Slate',
+      'Sand',
+      'Nightshade',
+    ]);
   });
 
   it('steps through all 12 Onboarding Wizard screens when onboarding is incomplete', async () => {
@@ -173,5 +203,102 @@ describe('SteamFreeVault Desktop UI', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Discover' }));
     expect(await screen.findByText('No matching offers found')).toBeInTheDocument();
+  });
+
+  it('closes the provider key dialog on Escape and restores focus to the trigger', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Providers' }));
+    const trigger = await screen.findByRole('button', { name: 'Configure API key' });
+    await user.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes the reset confirmation dialog on Escape without resetting data', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Reset application data' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('opens the command palette with Ctrl+K, filters views, navigates on Enter, and closes on Escape', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await screen.findByRole('heading', { name: 'Vault overview' });
+    const discoverTrigger = screen.getByRole('button', { name: 'Discover' });
+    discoverTrigger.focus();
+
+    await user.keyboard('{Control>}k{/Control}');
+    const palette = await screen.findByRole('dialog', { name: 'Command palette' });
+    expect(palette.contains(document.activeElement)).toBe(true);
+
+    const search = within(palette).getByRole('textbox', { name: 'Search views' });
+    await user.type(search, 'stat');
+    const options = within(palette).getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Statistics');
+
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('heading', { name: 'Vault statistics' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.keyboard('{Control>}k{/Control}');
+    await screen.findByRole('dialog', { name: 'Command palette' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('supports arrow key selection inside the command palette', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient();
+    render(<App client={client} />);
+
+    await screen.findByRole('heading', { name: 'Vault overview' });
+    await user.keyboard('{Control>}k{/Control}');
+    const palette = await screen.findByRole('dialog', { name: 'Command palette' });
+
+    const search = within(palette).getByRole('textbox', { name: 'Search views' });
+    await user.type(search, 'free');
+    const options = within(palette).getAllByRole('option');
+    expect(options.length).toBe(2);
+
+    await user.keyboard('{ArrowDown}');
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowUp}');
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('keeps the incomplete onboarding dialog open on Escape', async () => {
+    const user = userEvent.setup();
+    const client = createHarnessClient(createHarnessState({ onboardingIncomplete: true }));
+    render(<App client={client} />);
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Welcome to SteamFreeVault')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

@@ -13,9 +13,6 @@ Status legend: `[x]` shipped and verified against the tree, `[~]` skeleton or pa
 - [x] Milestone 3: Discovery engine (`sfv-providers`) with GamerPower, Steam Store, ITAD v2, and authorized feeds.
   GamerPower now scans a user-configurable platform scope (default `steam`) and
   `AuthorizedFeedProvider` reads its feed list from the persisted `feed_urls` setting,
-  validated through `url_guard::validate_feed_url` before any request..
-  GamerPower now scans a user-configurable platform scope (default `steam`) and
-  `AuthorizedFeedProvider` reads its feed list from the persisted `feed_urls` setting,
   validated through `url_guard::validate_feed_url` before any request.
 - [x] Milestone 4: Steam OpenID identity, OS credential vault (`sfv-auth`), and Assisted Claim queue (`sfv-claims`)
 - [x] Milestone 5: Tauri v2 + React desktop UI, i18n (EN/DE), 12-step onboarding, visual QA

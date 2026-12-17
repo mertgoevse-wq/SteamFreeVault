@@ -160,7 +160,7 @@ export function Sidebar({
           )}
         </div>
 
-        <nav className="sidebar-nav" aria-label="Primary navigation">
+        <nav className="sidebar-nav" aria-label={t.nav.primaryNavigation}>
           {groups.map((group) => (
             <div key={group.title} className="nav-group">
               {!collapsed ? <div className="nav-group-title">{group.title}</div> : null}

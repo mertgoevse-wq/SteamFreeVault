@@ -54,7 +54,8 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
 - [x] `ROADMAP.md` marks Milestone 16–18 `[~]` and Milestone 20 `[ ]`.
 - [x] Test count corrected from "51+" to the measured 99 workspace tests, then to 115
   after the settings-validation and configurable-feeds work, then to 122 after the
-  feed SSRF hardening, then to 125 after the proxy and IPv6 follow-up fixes.
+  feed SSRF hardening, then to 125 after the proxy and IPv6 follow-up fixes, then to 129
+  after the Wave D theme work.
 - [x] Duplicated Gate 9 section in `docs/UNSLOP_AUDIT.md` and a duplicated "Work landed
   before Wave C" block in `docs/AURORA_ROADMAP.md` merged into one section each; the new
   work is recorded as Gate 10.

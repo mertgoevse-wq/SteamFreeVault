@@ -373,6 +373,24 @@ pub struct AppSettings {
 /// Supported scan interval values in minutes.
 pub const SUPPORTED_SCAN_INTERVAL_MINUTES: [u32; 8] = [15, 30, 60, 120, 240, 360, 720, 1440];
 
+/// Selectable appearance themes. `system` follows the OS preference; the eight
+/// concrete palettes map 1:1 to a `:root[data-theme='…']` block in the desktop
+/// stylesheet.
+pub const SUPPORTED_THEMES: [&str; 9] = [
+    "dark",
+    "light",
+    "system",
+    "midnight",
+    "forest",
+    "ember",
+    "slate",
+    "sand",
+    "nightshade",
+];
+
+/// Theme used when the stored value is blank or cannot be resolved.
+pub const DEFAULT_THEME: &str = "dark";
+
 /// `GamerPower` platform slugs the settings UI may configure.
 pub const SUPPORTED_GAMERPOWER_PLATFORMS: [&str; 13] = [
     "steam",
@@ -455,6 +473,21 @@ impl AppSettings {
             platforms = default_gamerpower_platforms();
         }
 
+        let theme = self.theme.trim().to_ascii_lowercase();
+        let theme = if theme.is_empty() {
+            DEFAULT_THEME.to_string()
+        } else if SUPPORTED_THEMES.contains(&theme.as_str()) {
+            theme
+        } else {
+            return Err(crate::CoreError::InvalidConfig {
+                key: "theme".to_string(),
+                reason: format!(
+                    "unknown theme '{theme}' (expected one of: {})",
+                    SUPPORTED_THEMES.join(", ")
+                ),
+            });
+        };
+
         Ok(Self {
             operating_mode: if self.operating_mode == ClaimMode::AutoClaim {
                 ClaimMode::AssistedClaim
@@ -466,7 +499,7 @@ impl AppSettings {
             background_mode_enabled: self.background_mode_enabled,
             region_code: self.region_code,
             language: self.language,
-            theme: self.theme,
+            theme,
             onboarding_completed: self.onboarding_completed,
             quiet_hours_enabled: self.quiet_hours_enabled,
             quiet_hours_start: self.quiet_hours_start,
@@ -490,7 +523,7 @@ impl Default for AppSettings {
             background_mode_enabled: true,
             region_code: "DE".to_string(),
             language: "en".to_string(),
-            theme: "dark".to_string(),
+            theme: DEFAULT_THEME.to_string(),
             onboarding_completed: false,
             quiet_hours_enabled: false,
             quiet_hours_start: "23:00".to_string(),
@@ -539,6 +572,51 @@ mod tests {
             err,
             crate::CoreError::InvalidConfig { ref key, .. } if key == "scan_interval_minutes"
         ));
+    }
+
+    #[test]
+    fn sanitize_accepts_every_supported_theme() {
+        for theme in SUPPORTED_THEMES {
+            let settings = AppSettings {
+                theme: (*theme).to_string(),
+                ..AppSettings::default()
+            };
+            let sanitized = settings.sanitized().unwrap();
+            assert_eq!(sanitized.theme, *theme);
+        }
+    }
+
+    #[test]
+    fn sanitize_normalizes_theme_case_and_whitespace() {
+        let settings = AppSettings {
+            theme: "  Midnight ".to_string(),
+            ..AppSettings::default()
+        };
+        let sanitized = settings.sanitized().unwrap();
+        assert_eq!(sanitized.theme, "midnight");
+    }
+
+    #[test]
+    fn sanitize_rejects_unknown_theme() {
+        let settings = AppSettings {
+            theme: "solarpunk".to_string(),
+            ..AppSettings::default()
+        };
+        let err = settings.sanitized().unwrap_err();
+        assert!(matches!(
+            err,
+            crate::CoreError::InvalidConfig { ref key, .. } if key == "theme"
+        ));
+    }
+
+    #[test]
+    fn sanitize_falls_back_to_dark_for_empty_theme() {
+        let settings = AppSettings {
+            theme: "   ".to_string(),
+            ..AppSettings::default()
+        };
+        let sanitized = settings.sanitized().unwrap();
+        assert_eq!(sanitized.theme, "dark");
     }
 
     #[test]

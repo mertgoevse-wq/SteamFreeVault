@@ -72,6 +72,12 @@ test.describe('SteamFreeVault desktop UI', () => {
 
     await page.getByRole('button', { name: 'Dunkel' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    await page.getByRole('button', { name: 'Mitternacht' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
+
+    await page.getByRole('button', { name: 'Hell' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('renders mobile drawer below 960px without horizontal overflow', async ({ page }) => {

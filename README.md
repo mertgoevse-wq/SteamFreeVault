@@ -45,7 +45,7 @@ Engineered with a high-performance **Rust workspace** backend and a blazing-fast
 - **Assisted Claim Queue (`sfv-claims`)**: Manages claim lifecycles with strict safety guards. Note: As Valve does not provide an authorized automatic store license claim API, automatic claiming (`AutoClaim`) remains permanently disabled (`AUTO_CLAIM_UNSUPPORTED`), operating via a bulletproof Assisted Claim Queue with dry-run CI simulation and URL allowlisting (`sfv_core::url_guard`).
 - **Background Scheduler & System Tray (`sfv-scheduler`)**: Automated periodic scanning with exponential backoff, quiet hours configuration, system tray integration, autostart management, and native OS notifications.
 - **Headless CLI (`apps/cli`)**: Full-featured command-line interface sharing the exact same core business logic as the desktop app for headless servers, scripts, and automation.
-- **Tauri v2 Desktop UI (`apps/desktop`)**: 11 immersive views, 12-step onboarding wizard, full English and German localization (with extensible i18n architecture), Dark/Light theme switching, and WCAG AA contrast compliance.
+- **Tauri v2 Desktop UI (`apps/desktop`)**: 11 immersive views, 12-step onboarding wizard, full English and German localization (with extensible i18n architecture), eight color palettes plus a system-following preference, a command palette, and WCAG AA contrast compliance verified per palette by `node tools/palette-check.mjs`.
 
 ---
 

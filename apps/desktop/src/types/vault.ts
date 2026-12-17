@@ -197,7 +197,16 @@ export interface AuthCapabilities {
   storage_backend: string;
 }
 
-export type ThemePreference = 'dark' | 'light' | 'system';
+export type ThemePreference =
+  | 'dark'
+  | 'light'
+  | 'system'
+  | 'midnight'
+  | 'forest'
+  | 'ember'
+  | 'slate'
+  | 'sand'
+  | 'nightshade';
 
 export type LanguageCode = 'en' | 'de';
 

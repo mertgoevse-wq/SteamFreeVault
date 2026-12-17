@@ -32,7 +32,8 @@ performs an unauthenticated purchase on the user's behalf.
 5. **One core, many surfaces.** Desktop and CLI link the same crates. Discovery,
    classification, validation, and claim eligibility are never duplicated in a handler.
 6. **Calm, legible interface.** The Aurora redesign targets a usable, professional
-   desktop app across light and dark themes, with reduced-motion support.
+   desktop app across eight palettes (dark, light, midnight, forest, ember, slate,
+   sand, nightshade) plus a system-following preference, with reduced-motion support.
 
 ## Audience
 

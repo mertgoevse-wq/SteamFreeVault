@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { ProviderHealthBadge } from '../components/StatusBadge';
 import type { TranslationCatalog } from '../i18n';
 import { formatMessage } from '../i18n';
 import { formatDateTime } from '../lib/format';
+import { activateFocusTrap } from '../lib/keyboard';
 import type { ProviderStat, ProviderTestResult } from '../types/vault';
 
 interface ProvidersViewProps {
@@ -27,16 +28,14 @@ export function ProvidersView({
   const [testMessages, setTestMessages] = useState<Record<string, string>>({});
   const [keyModalTarget, setKeyModalTarget] = useState<{ id: string; label: string } | null>(null);
   const [apiKeyInput, setApiKeyInput] = useState('');
+  const modalRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
-    if (!keyModalTarget) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setKeyModalTarget(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => { window.removeEventListener('keydown', onKeyDown); };
+    const modal = modalRef.current;
+    if (!modal) return;
+    return activateFocusTrap(modal, {
+      onEscape: () => { setKeyModalTarget(null); },
+    });
   }, [keyModalTarget]);
 
   const handleTest = async (providerId: string) => {
@@ -177,7 +176,7 @@ export function ProvidersView({
 
       {keyModalTarget ? (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
-          <form className="modal-panel" onSubmit={(e) => void handleSaveKey(e)}>
+          <form ref={modalRef} className="modal-panel" onSubmit={(e) => void handleSaveKey(e)}>
             <div className="toolbar">
               <h2 id="key-modal-title">{t.providers.keyModalTitle}</h2>
               <button

@@ -13,7 +13,9 @@ Scope: `docs/DESIGN_SYSTEM.md`, `unslop.palette.json`, `unslop.style.json`, `doc
    - `#e6edf3` on `#0d1117`: `16.02:1` (PASS >= 4.5:1)
    - `#9fb0c3` on `#151b23`: `7.81:1` (PASS >= 4.5:1)
    - `#8496ab` on `#151b23`: `5.71:1` (PASS >= 4.5:1)
-   - `#081018` on `#38bdf8` (dark solid accent button): `8.93:1` (PASS >= 4.5:1)
+   - `#0d1117` on `#38bdf8` (dark solid accent button): `8.83:1` (PASS >= 4.5:1). This line
+     originally recorded `#081018` at `8.93:1`; the accent-ink token was retuned to
+     `#0d1117` in Wave D, so the numbers were re-measured against the live token.
    - `#0f172a` on `#f4f6f9` (light canvas text): `16.49:1` (PASS >= 4.5:1)
    - `#475569` on `#ffffff` (light muted text): `7.58:1` (PASS >= 4.5:1)
    - `#ffffff` on `#0369a1` (light solid accent button): `5.93:1` (PASS >= 4.5:1)
@@ -244,5 +246,103 @@ Gate 9 left two holes that a second review pass found:
    `feed_client_ignores_configured_proxies` red (1 proxy attempt instead of 0); the line
    was restored before the run recorded above.
 5. Invariant check: no claim path, no URL opener, and no scheduler code was touched.
+
+Status: PASS
+
+## Gate 11: Aurora UI themes, command palette, and reduced motion (Wave D)
+
+Date: 2026-12-17
+Scope: `apps/desktop/src/styles/tokens.css`, `apps/desktop/src/styles/base.css`,
+`apps/desktop/src/styles/components.css`, `apps/desktop/src/App.tsx`,
+`apps/desktop/src/views/SettingsView.tsx`, `apps/desktop/src/components/CommandPalette.tsx`,
+`apps/desktop/src/components/Sidebar.tsx`, `apps/desktop/src/lib/keyboard.ts`,
+`crates/sfv-core/src/domain.rs`, `tools/palette-check.mjs`
+
+### What changed
+
+The UI moved from a single dark/light pair to eight palettes plus a `system` preference:
+`dark`, `light`, `midnight`, `forest`, `ember`, `slate`, `sand`, `nightshade`, and `system`.
+Every palette is a full token block in `tokens.css`, so components never branch on theme
+name. `SUPPORTED_THEMES` in `crates/sfv-core/src/domain.rs` is the single validation source
+for both the Tauri `update_settings` command and the CLI `config set` handler; an unknown
+value is rejected there instead of silently stored. `App.tsx` resolves `system` against
+`(prefers-color-scheme: light)` through `matchMedia` and keeps the listener attached only
+while that preference is active. The sidebar collapses to a 64px rail and becomes a
+mobile drawer below 959px. `Ctrl+K` opens a command palette (`components/CommandPalette.tsx`
+plus `lib/keyboard.ts`) that lists every view and filters as you type. `base.css` honours
+`prefers-reduced-motion: reduce` for all transitions.
+
+### Automated checks executed
+
+1. `node tools/palette-check.mjs` reports `8 themes, 96 contrast checks, 0 failure(s)`.
+   The script parses `tokens.css`, requires the eleven text and status tokens per palette,
+   and fails on any pair below WCAG 4.5:1. It is a repeatable gate, not a one-off reading.
+2. `cargo fmt --all -- --check` passes. `cargo clippy --workspace --all-targets -- -D warnings`
+   emits no warnings.
+3. `cargo test --workspace`: 129 tests pass, zero failures. Wave D added four tests in
+   `crates/sfv-core/src/domain.rs` covering theme normalisation, the `system` value, and
+   rejection of unknown theme names.
+4. `cargo test` in `apps/desktop/src-tauri`: 2 tests pass.
+5. `pnpm --dir apps/desktop lint` and `typecheck` pass with `strictTypeChecked` rules on.
+6. `pnpm --dir apps/desktop test`: 36 tests pass across 4 files, including the command
+   palette `Ctrl+K` and arrow-key navigation tests and the theme-selection and i18n parity tests.
+7. `pnpm --dir apps/desktop build` succeeds; `pnpm --dir apps/desktop test:e2e` passes 8 of 8
+   against the preview build at 1280px and the mobile viewport.
+
+### What this gate does not claim
+
+Toasts are not implemented: every non-fatal message still renders in the persistent error
+banner. There is no skeleton loader, only a single `role="status"` card during the initial
+load. Breakpoints beyond 959px are limited to the existing base rule. These remain open in
+the wave list rather than being described as finished.
+
+Status: PASS
+
+## Gate 11: Aurora UI themes, command palette, and reduced motion (Wave D)
+
+Date: 2026-12-17
+Scope: `apps/desktop/src/styles/tokens.css`, `apps/desktop/src/styles/base.css`,
+`apps/desktop/src/styles/components.css`, `apps/desktop/src/App.tsx`,
+`apps/desktop/src/views/SettingsView.tsx`, `apps/desktop/src/components/CommandPalette.tsx`,
+`apps/desktop/src/components/Sidebar.tsx`, `apps/desktop/src/lib/keyboard.ts`,
+`crates/sfv-core/src/domain.rs`, `tools/palette-check.mjs`
+
+### What changed
+
+The UI moved from a single dark/light pair to eight palettes plus a `system` preference:
+`dark`, `light`, `midnight`, `forest`, `ember`, `slate`, `sand`, `nightshade`, and `system`.
+Every palette is a full token block in `tokens.css`, so components never branch on theme
+name. `SUPPORTED_THEMES` in `crates/sfv-core/src/domain.rs` is the single validation source
+for both the Tauri `update_settings` command and the CLI `config set` handler; an unknown
+value is rejected there instead of silently stored. `App.tsx` resolves `system` against
+`(prefers-color-scheme: light)` through `matchMedia` and keeps the listener attached only
+while that preference is active. The sidebar collapses to a 64px rail and becomes a
+mobile drawer below 959px. `Ctrl+K` opens a command palette (`components/CommandPalette.tsx`
+plus `lib/keyboard.ts`) that lists every view and filters as you type. `base.css` honours
+`prefers-reduced-motion: reduce` for all transitions.
+
+### Automated checks executed
+
+1. `node tools/palette-check.mjs` reports `8 themes, 96 contrast checks, 0 failure(s)`.
+   The script parses `tokens.css`, requires the eleven text and status tokens per palette,
+   and fails on any pair below WCAG 4.5:1. It is a repeatable gate, not a one-off reading.
+2. `cargo fmt --all -- --check` passes. `cargo clippy --workspace --all-targets -- -D warnings`
+   emits no warnings.
+3. `cargo test --workspace`: 129 tests pass, zero failures. Wave D added four tests in
+   `crates/sfv-core/src/domain.rs` covering theme normalisation, the `system` value, and
+   rejection of unknown theme names.
+4. `cargo test` in `apps/desktop/src-tauri`: 2 tests pass.
+5. `pnpm --dir apps/desktop lint` and `typecheck` pass with `strictTypeChecked` rules on.
+6. `pnpm --dir apps/desktop test`: 36 tests pass across 4 files, including the command
+   palette `Ctrl+K` and arrow-key navigation tests and the theme-selection and i18n parity tests.
+7. `pnpm --dir apps/desktop build` succeeds; `pnpm --dir apps/desktop test:e2e` passes 8 of 8
+   against the preview build at 1280px and the mobile viewport.
+
+### What this gate does not claim
+
+Toasts are not implemented: every non-fatal message still renders in the persistent error
+banner. There is no skeleton loader, only a single `role="status"` card during the initial
+load. Breakpoints beyond 959px are limited to the existing base rule. These remain open in
+the wave list rather than being described as finished.
 
 Status: PASS

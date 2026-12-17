@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import type { TranslationCatalog } from '../i18n';
 import { formatMessage, listSupportedLocales } from '../i18n';
 import { formatDateTime, formatIntervalLabel, isValidFeedUrl } from '../lib/format';
+import { activateFocusTrap } from '../lib/keyboard';
 import {
   ALL_NOTIFICATION_CATEGORIES,
   ALL_OFFER_CATEGORIES,
@@ -42,6 +43,28 @@ interface SettingsViewProps {
   t: TranslationCatalog;
 }
 
+interface ThemeOption {
+  value: ThemePreference;
+  label: (t: TranslationCatalog) => string;
+  hint?: (t: TranslationCatalog) => string;
+}
+
+const THEME_OPTIONS: readonly ThemeOption[] = [
+  { value: 'dark', label: (t) => t.app.themeDark },
+  { value: 'light', label: (t) => t.app.themeLight },
+  {
+    value: 'system',
+    label: (t) => t.app.themeSystem,
+    hint: (t) => t.app.themeSystemHint,
+  },
+  { value: 'midnight', label: (t) => t.app.themeMidnight },
+  { value: 'forest', label: (t) => t.app.themeForest },
+  { value: 'ember', label: (t) => t.app.themeEmber },
+  { value: 'slate', label: (t) => t.app.themeSlate },
+  { value: 'sand', label: (t) => t.app.themeSand },
+  { value: 'nightshade', label: (t) => t.app.themeNightshade },
+];
+
 export function SettingsView({
   settings,
   capabilities,
@@ -68,6 +91,15 @@ export function SettingsView({
   const [updateFeedback, setUpdateFeedback] = useState<string | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [feedDraft, setFeedDraft] = useState('');
+  const resetDialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const dialog = resetDialogRef.current;
+    if (!confirmResetOpen || !dialog) return;
+    return activateFocusTrap(dialog, {
+      onEscape: () => { setConfirmResetOpen(false); },
+    });
+  }, [confirmResetOpen]);
 
   const locales = listSupportedLocales();
 
@@ -508,34 +540,29 @@ export function SettingsView({
       <section className="surface-card">
         <div className="settings-row">
           <h2>{t.settings.secTheme}</h2>
-          <div className="toolbar-group" role="group" aria-label={t.settings.secTheme}>
-            <button
-              type="button"
-              className={settings.theme === 'dark' ? 'btn btn-primary' : 'btn'}
-              aria-pressed={settings.theme === 'dark'}
-              onClick={() => { handleTheme('dark'); }}
-            >
-              <Icon name="moon" />
-              <span>{t.app.themeDark}</span>
-            </button>
-            <button
-              type="button"
-              className={settings.theme === 'light' ? 'btn btn-primary' : 'btn'}
-              aria-pressed={settings.theme === 'light'}
-              onClick={() => { handleTheme('light'); }}
-            >
-              <Icon name="sun" />
-              <span>{t.app.themeLight}</span>
-            </button>
-            <button
-              type="button"
-              className={settings.theme === 'system' ? 'btn btn-primary' : 'btn'}
-              aria-pressed={settings.theme === 'system'}
-              onClick={() => { handleTheme('system'); }}
-            >
-              <Icon name="system" />
-              <span>{t.app.themeSystem}</span>
-            </button>
+          <div className="theme-grid" role="group" aria-label={t.settings.secTheme}>
+            {THEME_OPTIONS.map((option) => {
+              const active = settings.theme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={active ? 'theme-option is-active' : 'theme-option'}
+                  aria-pressed={active}
+                  onClick={() => { handleTheme(option.value); }}
+                >
+                  <span
+                    className="theme-swatch"
+                    data-swatch={option.value}
+                    aria-hidden="true"
+                  />
+                  <span className="theme-option-label">{option.label(t)}</span>
+                  {option.hint ? (
+                    <span className="theme-option-hint">{option.hint(t)}</span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -660,7 +687,7 @@ export function SettingsView({
 
       {confirmResetOpen ? (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title">
-          <div className="modal-panel">
+          <div className="modal-panel" ref={resetDialogRef}>
             <h2 id="reset-dialog-title">{t.settings.resetConfirmTitle}</h2>
             <p className="page-subtitle">{t.settings.resetConfirmBody}</p>
             <div className="toolbar-group">

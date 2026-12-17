@@ -510,10 +510,11 @@ fn apply_config_update(settings: &mut AppSettings, key: &str, value: &str) -> Re
         }
         "theme" => {
             let theme = value.trim().to_ascii_lowercase();
-            if theme != "dark" && theme != "light" && theme != "system" {
-                return Err(CliError::StorageConfig(
-                    "theme must be 'dark', 'light', or 'system'".to_string(),
-                ));
+            if !sfv_core::SUPPORTED_THEMES.contains(&theme.as_str()) {
+                return Err(CliError::StorageConfig(format!(
+                    "theme must be one of: {}",
+                    sfv_core::SUPPORTED_THEMES.join(", ")
+                )));
             }
             settings.theme = theme;
         }

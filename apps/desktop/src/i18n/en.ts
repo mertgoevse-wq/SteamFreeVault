@@ -22,6 +22,13 @@ export const en = {
     themeDark: 'Dark',
     themeLight: 'Light',
     themeSystem: 'System',
+    themeSystemHint: 'Follows your operating system',
+    themeMidnight: 'Midnight',
+    themeForest: 'Forest',
+    themeEmber: 'Ember',
+    themeSlate: 'Slate',
+    themeSand: 'Sand',
+    themeNightshade: 'Nightshade',
     languageEn: 'English',
     languageDe: 'Deutsch',
   },
@@ -45,9 +52,16 @@ export const en = {
     expandSidebar: 'Expand sidebar',
     openMenu: 'Menu',
     closeMenu: 'Close navigation',
+    primaryNavigation: 'Primary navigation',
     runOnboarding: 'Setup wizard',
     scanNow: 'Scan now',
     scanning: 'Scanning...',
+  },
+  palette: {
+    title: 'Command palette',
+    placeholder: 'Search views',
+    hint: 'Arrow keys to move, Enter to open, Escape to close',
+    empty: 'No view matches this search',
   },
   categories: {
     FREE_TO_KEEP: 'Free to keep',
@@ -451,6 +465,7 @@ export const en = {
     step11Body: 'Fetch and verify active Steam giveaways now so your dashboard opens with real offers.',
     step12Title: 'Vault ready',
     step12Body: 'Your preferences are saved locally. You can adjust every setting or re-run this guide from Settings at any time.',
+    scanSummary: '{providers} providers checked, {offers} offers fetched',
   },
 } as const;
 

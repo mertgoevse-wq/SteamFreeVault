@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import logoMark from './assets/logo-mark.png';
+import { CommandPalette } from './components/CommandPalette';
 import { Icon } from './components/Icon';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { Sidebar } from './components/Sidebar';
 import { getCatalog } from './i18n';
 import { createVaultClient, type VaultClient } from './lib/ipc';
+import { isCommandPaletteShortcut } from './lib/keyboard';
 import type {
   AppSettings,
   AppView,
@@ -14,6 +16,7 @@ import type {
   LibraryEntry,
   Offer,
   ProviderStat,
+  ThemePreference,
 } from './types/vault';
 import { ClaimQueueView } from './views/ClaimQueueView';
 import { DiscoverView } from './views/DiscoverView';
@@ -31,13 +34,32 @@ interface AppProps {
   client?: VaultClient;
 }
 
-function resolveDocumentTheme(preference: string): 'dark' | 'light' {
-  if (preference === 'light') return 'light';
-  if (preference === 'dark') return 'dark';
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+const CONCRETE_THEMES: readonly ThemePreference[] = [
+  'dark',
+  'light',
+  'midnight',
+  'forest',
+  'ember',
+  'slate',
+  'sand',
+  'nightshade',
+];
+
+/**
+ * Maps a stored theme preference onto the palette name written to
+ * `document.documentElement.dataset.theme`. Only `system` consults the OS
+ * preference; every other supported value is applied verbatim. Unknown values
+ * fall back to `dark` so a stale settings file can never leave the UI unstyled.
+ */
+function resolveDocumentTheme(preference: string): ThemePreference {
+  if (preference === 'system') {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    return 'dark';
   }
-  return 'dark';
+  const match = CONCRETE_THEMES.find((theme) => theme === preference);
+  return match ?? 'dark';
 }
 
 export function App({ client: providedClient }: AppProps) {
@@ -59,6 +81,7 @@ export function App({ client: providedClient }: AppProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const activeLanguage = summary?.settings.language ?? 'en';
@@ -86,6 +109,18 @@ export function App({ client: providedClient }: AppProps) {
   useEffect(() => {
     const timer = window.setInterval(() => { setNowMs(Date.now()); }, 60_000);
     return () => { window.clearInterval(timer); };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isCommandPaletteShortcut(event)) {
+        return;
+      }
+      event.preventDefault();
+      setPaletteOpen((open) => !open);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => { window.removeEventListener('keydown', onKeyDown); };
   }, []);
 
   const loadAll = useCallback(
@@ -501,6 +536,14 @@ export function App({ client: providedClient }: AppProps) {
             await loadAll();
           }}
           onClose={() => { setWizardOpen(false); }}
+          t={t}
+        />
+      ) : null}
+
+      {paletteOpen && !wizardOpen ? (
+        <CommandPalette
+          onSelectView={setActiveView}
+          onClose={() => { setPaletteOpen(false); }}
           t={t}
         />
       ) : null}

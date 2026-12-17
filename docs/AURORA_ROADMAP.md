@@ -9,7 +9,7 @@ change is committed, pushed, and its gates have been run against the real tree.
 | A | Reality Check: inventory of what exists vs. what is claimed | done |
 | B | Security Recovery: audits, lockfile sync, CI truth | done |
 | C | Asset pipeline (brand assets, screenshots) | pending |
-| D | Aurora UI: design tokens, 8 themes, sidebar, command palette, reduced motion | pending |
+| D | Aurora UI: design tokens, 8 themes, sidebar, command palette, reduced motion | done |
 | E | Vault Radar (discovery surface) | pending |
 | F | DLC Guardian (base-game ownership checks) | pending |
 | G | Vault Passport (portable library export/import) | pending |
@@ -46,7 +46,8 @@ Two items were finished before the asset pipeline, because later waves depend on
   `::/96`, `64:ff9b::/96`, `64:ff9b:1::/48` and `2002::/16`. See `docs/UNSLOP_AUDIT.md`,
   Gate 10.
 
-All of these are committed on `main`; the workspace suite measures 125 passing tests.
+All of these are committed on `main`; the workspace suite measured 125 passing tests
+when this section was written and 129 after Wave D.
 
 ## Wave A — Reality Check (done)
 
@@ -87,6 +88,80 @@ claim call site, all three URL openers pass `sfv_core::url_guard`, credentials l
 in the OS keyring or an in-memory headless vault, no process spawning exists, and
 `ci.yml` / `release.yml` were not weakened. Each of these is re-checked by hand in
 Wave T before it is cited as fact.
+
+## Wave D — Aurora UI (done)
+
+Delivered against the real tree; every number below was measured, not estimated:
+
+- **Design tokens**: `apps/desktop/src/styles/tokens.css` defines one variable set per
+  palette (surfaces, tints, hairlines, text tiers, accent trio, status colours, modal
+  shadow, radii, spacing, motion). No Tailwind; components only read tokens.
+- **Eight palettes plus a system preference**: `dark`, `light`, `midnight`, `forest`,
+  `ember`, `slate`, `sand`, `nightshade` are selectable in Settings, and `system`
+  resolves through `resolveDocumentTheme` in `App.tsx` with a `matchMedia` listener.
+  The set is duplicated nowhere: `SUPPORTED_THEMES` in `crates/sfv-core/src/domain.rs`
+  is the validation source for `AppSettings::sanitized()` and the CLI `config set`
+  handler.
+- **Contrast**: `node tools/palette-check.mjs` reports
+  `8 themes, 96 contrast checks, 0 failure(s)` (WCAG 4.5:1 for every required token
+  pair per palette). Measured values are recorded in `docs/DESIGN_SYSTEM.md`.
+- **Sidebar and navigation**: collapsible desktop sidebar with collapse toggle, counts
+  for queue and free-to-keep, and a mobile drawer below the `959px` breakpoint.
+- **Command palette**: `apps/desktop/src/components/CommandPalette.tsx` with the
+  shortcut logic in `apps/desktop/src/lib/keyboard.ts`, covered by
+  `lib/keyboard.test.ts` and four view tests (Ctrl+K open, filter, Enter navigation,
+  Escape close, arrow selection).
+- **Reduced motion**: `apps/desktop/src/styles/base.css` disables transitions and
+  animations under `prefers-reduced-motion: reduce`.
+- **Gates at the end of the wave**: `cargo fmt --all -- --check` clean,
+  `cargo clippy --workspace --all-targets -- -D warnings` silent,
+  `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
+  `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
+  `pnpm test` 36 passed across 4 files, `pnpm build` successful, `pnpm test:e2e`
+  8 passed.
+
+Two items the brief lists under the UI wave are still open and are tracked in
+`OPEN_TASKS.md`: a toast system (transient success feedback; today every non-fatal
+message lands in the persistent error banner) and skeleton loaders (the initial load
+renders a single `role="status"` card instead of shaped placeholders). Additional
+responsive breakpoints beyond `959px` are also open.
+
+## Wave D — Aurora UI (done)
+
+Delivered against the real tree; every number below was measured, not estimated:
+
+- **Design tokens**: `apps/desktop/src/styles/tokens.css` defines one variable set per
+  palette (surfaces, tints, hairlines, text tiers, accent trio, status colours, modal
+  shadow, radii, spacing, motion). No Tailwind; components only read tokens.
+- **Eight palettes plus a system preference**: `dark`, `light`, `midnight`, `forest`,
+  `ember`, `slate`, `sand`, `nightshade` are selectable in Settings, and `system`
+  resolves through `resolveDocumentTheme` in `App.tsx` with a `matchMedia` listener.
+  The set is duplicated nowhere: `SUPPORTED_THEMES` in `crates/sfv-core/src/domain.rs`
+  is the validation source for `AppSettings::sanitized()` and the CLI `config set`
+  handler.
+- **Contrast**: `node tools/palette-check.mjs` reports
+  `8 themes, 96 contrast checks, 0 failure(s)` (WCAG 4.5:1 for every required token
+  pair per palette). Measured values are recorded in `docs/DESIGN_SYSTEM.md`.
+- **Sidebar and navigation**: collapsible desktop sidebar with collapse toggle, counts
+  for queue and free-to-keep, and a mobile drawer below the `959px` breakpoint.
+- **Command palette**: `apps/desktop/src/components/CommandPalette.tsx` with the
+  shortcut logic in `apps/desktop/src/lib/keyboard.ts`, covered by
+  `lib/keyboard.test.ts` and four view tests (Ctrl+K open, filter, Enter navigation,
+  Escape close, arrow selection).
+- **Reduced motion**: `apps/desktop/src/styles/base.css` disables transitions and
+  animations under `prefers-reduced-motion: reduce`.
+- **Gates at the end of the wave**: `cargo fmt --all -- --check` clean,
+  `cargo clippy --workspace --all-targets -- -D warnings` silent,
+  `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
+  `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
+  `pnpm test` 36 passed across 4 files, `pnpm build` successful, `pnpm test:e2e`
+  8 passed.
+
+Two items the brief lists under the UI wave are still open and are tracked in
+`OPEN_TASKS.md`: a toast system (transient success feedback; today every non-fatal
+message lands in the persistent error banner) and skeleton loaders (the initial load
+renders a single `role="status"` card instead of shaped placeholders). Additional
+responsive breakpoints beyond `959px` are also open.
 
 ## Wave M — brag-output correction (done)
 

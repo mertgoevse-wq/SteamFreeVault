@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import onboardingBackdrop from '../assets/onboarding-backdrop.webp';
 import { Icon } from '../components/Icon';
 import { ProviderHealthBadge } from '../components/StatusBadge';
 import type { TranslationCatalog } from '../i18n';
 import { formatMessage } from '../i18n';
 import { formatIntervalLabel } from '../lib/format';
+import { activateFocusTrap } from '../lib/keyboard';
 import {
   ALL_NOTIFICATION_CATEGORIES,
   ALL_OFFER_CATEGORIES,
@@ -47,15 +48,16 @@ export function OnboardingWizard({
   const [step, setStep] = useState(1);
   const [scanResult, setScanResult] = useState<ScanSummary | null>(null);
   const [scanning, setScanning] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && settings.onboarding_completed) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => { window.removeEventListener('keydown', onKeyDown); };
+    const panel = panelRef.current;
+    if (!panel) {
+      return;
+    }
+    return activateFocusTrap(panel, {
+      onEscape: settings.onboarding_completed ? onClose : undefined,
+    });
   }, [settings.onboarding_completed, onClose]);
 
   const toggleCategory = (cat: OfferCategory) => {
@@ -116,7 +118,7 @@ export function OnboardingWizard({
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-      <div className="modal-panel">
+      <div className="modal-panel" ref={panelRef}>
         <div className="toolbar">
           <span className="badge mono-num">
             {formatMessage(t.wizard.progressLabel, { current: step, total: TOTAL_STEPS })}
@@ -311,8 +313,10 @@ export function OnboardingWizard({
             </button>
             {scanResult ? (
               <p className="kpi-meta mono-num">
-                {scanResult.providers_succeeded} providers checked, {scanResult.total_fetched} offers
-                fetched
+                {formatMessage(t.wizard.scanSummary, {
+                  providers: scanResult.providers_succeeded,
+                  offers: scanResult.total_fetched,
+                })}
               </p>
             ) : null}
           </div>

@@ -32,8 +32,9 @@ All margins, paddings, gaps, and control heights stay on a 4px scale:
 | `--text-primary` | `#e6edf3` | Headings and primary values | 16.02:1 on canvas |
 | `--text-secondary` | `#9fb0c3` | Body text and table cells | 7.81:1 on surface |
 | `--text-muted` | `#8496ab` | Captions, metadata, timestamps | 5.71:1 on surface |
-| `--accent` | `#38bdf8` | Primary action fill, active selection | 8.93:1 with `#081018` text |
-| `--accent-ink` | `#081018` | Text inside solid accent buttons | 8.93:1 on accent |
+| `--accent` | `#38bdf8` | Primary action fill, active selection | 8.83:1 with `#0d1117` text |
+| `--accent-hover` | `#7dd3fc` | Accent fill on hover | 11.35:1 with `#0d1117` text |
+| `--accent-ink` | `#0d1117` | Text inside solid accent buttons | 8.83:1 on accent |
 | `--status-success` | `#4ade80` | Verified claimed license | 9.94:1 on surface |
 | `--status-warning` | `#fbbf24` | Expiring soon (<48h), action required | 10.37:1 on surface |
 | `--status-danger` | `#f87171` | Rejected price, error, blocked state | 6.26:1 on surface |
@@ -52,15 +53,65 @@ All margins, paddings, gaps, and control heights stay on a 4px scale:
 | `--text-secondary` | `#334155` | Body text and descriptions | >10:1 on surface |
 | `--text-muted` | `#475569` | Captions and metadata | 7.58:1 on surface |
 | `--accent` | `#0369a1` | Primary action and focus ring | 5.93:1 with `#ffffff` text |
+| `--accent-hover` | `#075985` | Accent fill on hover | 7.56:1 with `#ffffff` text |
 | `--accent-ink` | `#ffffff` | Text inside solid accent buttons | 5.93:1 on accent |
 | `--status-success` | `#15803d` | Verified claimed license | >5.0:1 on surface |
 | `--status-warning` | `#b45309` | Expiring soon, manual confirmation | >5.0:1 on surface |
 | `--status-danger` | `#b91c1c` | Error and blocked states | >6.0:1 on surface |
 
+### Additional palettes
+
+Six further palettes ship alongside `dark` and `light`. Each one overrides only
+color tokens (surfaces, tints, borders, text, accent, status, shadow) and inherits
+fonts, spacing, radii, and motion from `:root`.
+
+| `data-theme` | Mood | Canvas | Accent |
+|---|---|---|---|
+| `midnight` | Deep indigo night | `#0b1020` | `#818cf8` indigo |
+| `forest` | Moss and canopy | `#0c1512` | `#4ade80` green |
+| `ember` | Warm furnace | `#1a1210` | `#fb923c` orange |
+| `slate` | Cool neutral grey | `#171b21` | `#7dd3fc` sky |
+| `sand` | Warm parchment (light) | `#f6f1e7` | `#92400e` rust |
+| `nightshade` | Violet dusk | `#140f1c` | `#c084fc` purple |
+
+`system` is a preference, not a palette: it resolves to `light` or `dark` from
+`prefers-color-scheme`. The stored preference lives in `AppSettings.theme`; Rust
+whitelists it through `sfv_core::SUPPORTED_THEMES`, and the frontend resolves it in
+`resolveDocumentTheme`, falling back to `dark` for stale or unknown values.
+
+Contrast for all eight palettes is verified by `node tools/palette-check.mjs`, which
+checks twelve foreground/background pairs per palette against WCAG AA (4.5:1).
+Current result: `8 themes, 96 contrast checks, 0 failure(s)`.
+
+### Additional palettes
+
+Six further palettes ship alongside `dark` and `light`. Each one overrides only
+color tokens (surfaces, tints, borders, text, accent, status, shadow) and inherits
+fonts, spacing, radii, and motion from `:root`.
+
+| `data-theme` | Mood | Canvas | Accent |
+|---|---|---|---|
+| `midnight` | Deep indigo night | `#0b1020` | `#818cf8` indigo |
+| `forest` | Moss and canopy | `#0c1512` | `#4ade80` green |
+| `ember` | Warm furnace | `#1a1210` | `#fb923c` orange |
+| `slate` | Cool neutral grey | `#171b21` | `#7dd3fc` sky |
+| `sand` | Warm parchment (light) | `#f6f1e7` | `#92400e` rust |
+| `nightshade` | Violet dusk | `#140f1c` | `#c084fc` purple |
+
+`system` is a preference, not a palette: it resolves to `light` or `dark` from
+`prefers-color-scheme`. The stored preference lives in `AppSettings.theme`; Rust
+whitelists it through `sfv_core::SUPPORTED_THEMES`, and the frontend resolves it in
+`resolveDocumentTheme`, falling back to `dark` for stale or unknown values.
+
+Contrast for all eight palettes is verified by `node tools/palette-check.mjs`, which
+checks twelve foreground/background pairs per palette against WCAG AA (4.5:1).
+Current result: `8 themes, 96 contrast checks, 0 failure(s)`.
+
 ## Typography
 
-- Interface font: `'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif` (weights 400, 500, 600).
-- Monospace numeric font: `'JetBrains Mono', 'Cascadia Mono', monospace` with `font-variant-numeric: tabular-nums` on prices, discounts, counts, and timers.
+- Interface font stack: `'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif` (weights 400, 500, 600).
+- Monospace numeric stack: `'JetBrains Mono', 'Cascadia Mono', monospace` with `font-variant-numeric: tabular-nums` on prices, discounts, counts, and timers.
+- No font binaries ship with the app. The named faces are used only when installed on the host; every other platform falls through to `Segoe UI` (Windows) or `system-ui`. This keeps the installer small and avoids licensing an embedded font.
 - Labels use sentence case without `uppercase` letter-spacing inflation.
 
 ## Radius scale
