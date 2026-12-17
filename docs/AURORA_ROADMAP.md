@@ -18,9 +18,9 @@ change is committed, pushed, and its gates have been run against the real tree.
 | J | Smart Features (recommendations, dedup) | pending |
 | K | Cross-platform build verification | pending |
 | L | README suite (11 languages) | pending |
-| M | brag-output correction + real render | in progress |
+| M | brag-output correction + real render | done |
 | N | Real screenshots | pending |
-| O | BRAG product video with FFprobe verification | pending |
+| O | BRAG product video with FFprobe verification | done |
 | P | GitHub Pages website | pending |
 | Q | Community files | pending |
 | R | Unslop audit across code, UI, docs | pending |
@@ -68,12 +68,30 @@ in the OS keyring or an in-memory headless vault, no process spawning exists, an
 `ci.yml` / `release.yml` were not weakened. Each of these is re-checked by hand in
 Wave T before it is cited as fact.
 
-## Wave M — brag-output correction
+## Wave M — brag-output correction (done)
 
 The existing composition is preserved but its claims are replaced with the true state:
 Steam discovery live, ITAD live, GamerPower live (Steam scope), other stores honest
-skeletons. Version label corrected to v2.0.0. Rendering only after the claims match
-the code. Existing files are edited, not deleted.
+skeletons. Version label corrected to the workspace value `1.0.0`. Existing files
+were edited, not deleted.
+
+The composition now runs on the plain CSS in `brag-output/composition/style.css`, with
+no Tailwind dependency, and uses the real project tokens.
+
+## Wave O — BRAG product video with FFprobe verification (done)
+
+Rendered with the real Remotion toolchain and measured, not described:
+
+- `pnpm --dir brag-output/composition typecheck` → exit 0.
+- `pnpm --dir brag-output/composition render:still` → `out/brag-poster.png`,
+  107715 bytes, 1920x1080.
+- `pnpm --dir brag-output/composition render` → `out/brag-video.mp4`, 1067499 bytes.
+  ffprobe: `codec_name=h264`, `width=1920`, `height=1080`, `r_frame_rate=30/1`,
+  `nb_frames=600`, `duration=20.000000`.
+- Scene stills at frames 30, 150, 320 were rendered and inspected.
+
+`out/` is gitignored, so the media is not part of the commit; publishing it needs an
+explicit release-asset step.
 
 ## Out of scope for this pass
 

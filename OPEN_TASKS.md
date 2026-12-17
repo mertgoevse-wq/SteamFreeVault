@@ -26,6 +26,26 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
 - [ ] Make `AuthorizedFeedProvider` configurable — it is constructed with
   `Vec::new()` at `apps/desktop/src-tauri/src/state.rs:56`, so it discovers nothing.
 
+## Brag output (Waves M and O)
+
+- [x] Correct `brag-output/brag-plan.md` and `composition/Root.tsx` so they state only
+  what the code does: three live sources, five `Unsupported` adapters, keyring vault,
+  URL guard, unencrypted atomic backups, version `1.0.0`.
+- [x] Make the composition renderable and measure the result: `tsc --noEmit` exit 0;
+  poster 1920x1080; video h264, 1920x1080, 30 fps, 600 frames, 20.000 s, 1067499 bytes.
+- [ ] Publish the rendered media. `brag-output/composition/out/` is gitignored, so the
+  video and poster exist only locally and are not attached to any release yet.
+
+## Brag output (Waves M and O)
+
+- [x] Correct `brag-output/brag-plan.md` and `composition/Root.tsx` so they state only
+  what the code does: three live sources, five `Unsupported` adapters, keyring vault,
+  URL guard, unencrypted atomic backups, version `1.0.0`.
+- [x] Make the composition renderable and measure the result: `tsc --noEmit` exit 0;
+  poster 1920x1080; video h264, 1920x1080, 30 fps, 600 frames, 20.000 s, 1067499 bytes.
+- [ ] Publish the rendered media. `brag-output/composition/out/` is gitignored, so the
+  video and poster exist only locally and are not attached to any release yet.
+
 ## Tracking-document corrections
 
 - [x] `PROJECT_STATUS.md` no longer claims working Epic/GOG/Amazon/itch/IndieGala

@@ -1,7 +1,8 @@
 # SteamFreeVault project status
 
 Current milestone: Milestone 15 complete; Milestone 16–20 are adapter skeletons, not
-live integrations. Target version: v2.0.0.
+live integrations. Workspace version: `1.0.0` (`Cargo.toml:17`,
+`apps/desktop/src-tauri/Cargo.toml:3`).
 
 ## Summary
 

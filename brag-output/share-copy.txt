@@ -1,0 +1,16 @@
+# Share Copy: SteamFreeVault
+
+Never miss a free Steam game again. SteamFreeVault is an open-source Rust and Tauri v2 desktop and CLI suite that finds permanent free-to-keep Steam games and DLC, then walks you through an assisted claim with a hard URL guard.
+
+What actually ships in v1.0.0:
+
+- Secure credential storage in the OS keyring, never plaintext on disk
+- Live discovery from Steam Store, IsThereAnyDeal and GamerPower (Steam offers)
+- Assisted claims only: Steam publishes no automatic claim API, so there is no auto-claim
+- A strict URL guard that blocks `steam://` launches and every unvalidated link
+- Epic, GOG, Amazon, itch.io and IndieGala are registered as adapters but still report Unsupported
+
+Check out the repository on GitHub:
+https://github.com/mertgoevse-wq/SteamFreeVault
+
+#Gaming #Rust #Tauri #OpenSource #SteamFreeVault

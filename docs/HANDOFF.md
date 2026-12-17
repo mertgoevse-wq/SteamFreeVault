@@ -284,4 +284,6 @@ Zuletzt gemeldete MCP-Verbindungsfehler betrafen decepticon, soundforge, plugin:
 
 ## Starttext für den neuen Chat
 
-Dieser historische Starttext ist überholt. Für die Fortsetzung gilt `docs/AURORA_ROADMAP.md` und `docs/AUTONOMOUS_TASKS.md`: Arbeit ausschließlich auf `main` in einem Worktree, nächste offene Wave aus `AUTONOMOUS_TASKS.md` (zuletzt: Wave M, brag-output-Korrektur), Quality-Gates vor jedem Commit.
+Dieser historische Starttext ist überholt. Für die Fortsetzung gilt `docs/AURORA_ROADMAP.md` und `docs/AUTONOMOUS_TASKS.md`: Arbeit ausschließlich auf `main` in einem Worktree, nächste offene Wave aus `AUTONOMOUS_TASKS.md`, Quality-Gates vor jedem Commit.
+
+Stand: Wave M und Wave O sind abgeschlossen; das BRAG-Video wurde gerendert und per ffprobe gemessen. Die Dateien liegen unter `brag-output/composition/out/` und sind per `.gitignore` vom Commit ausgeschlossen. Nächster Schritt ist Wave A auf Implementierungsebene: GamerPower-Plattformumfang und konfigurierbarer `AuthorizedFeedProvider`.

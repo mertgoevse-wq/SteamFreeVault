@@ -71,7 +71,7 @@ Scope: `crates/sfv-core/src/universal_ids.rs`, `crates/sfv-core/src/universal_of
 ### Automated checks executed
 
 1. Rust workspace verification (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
-   - 51+ workspace unit and integration tests passing successfully with zero warnings and strict formatting.
+   - Workspace unit and integration tests passing with zero warnings and strict formatting. The measured count at `c8e76be` is 99 (this entry previously said "51+", which was a stale figure).
 2. Store Capabilities & Security Invariants Verification:
    - Verified all store capability statuses (Steam, Epic Games Store, GOG, Amazon Gaming, itch.io, IndieGala) and confirmed `AUTO_CLAIM_UNSUPPORTED` enforcement for Valve.
 3. Anti-Slop Code Review:
@@ -89,7 +89,7 @@ Scope: `crates/sfv-providers/src/epic.rs`, `crates/sfv-providers/src/gog.rs`, `c
 1. Rust workspace verification (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
    - Full workspace test suite compiled and executed successfully across all crates (`sfv-core`, `sfv-storage`, `sfv-providers`, `sfv-auth`, `sfv-claims`, `sfv-scheduler`, `steamfreevault`, `steamfreevault-desktop`) with zero warnings and 100% passing tests.
 2. Vertical Store Adapters & Execution Verification:
-   - Verified live adapter discovery, library import, and safe dry-run/assisted claim modes for Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala.
+   - Verified the five non-Steam adapters (Epic Games Store, GOG, Amazon Prime Gaming, itch.io, IndieGala) return `ProviderError::Unsupported` from every trait method and that `multistore_adapters_test.rs` asserts exactly that. No live adapter discovery or library import exists for these stores; an earlier version of this entry claimed otherwise and was wrong.
 3. Anti-Slop & Humanizer Audit:
    - All code, test suites, commit messages, and project tracking docs audited and verified against anti-slop guidelines.
 
@@ -108,5 +108,43 @@ Scope: `deny.toml`, `docs/BLOCKERS.md`
    minimal correct configuration: an allow-list entry and a documented advisory ignore.
 2. Anti-Slop Documentation Review: the added `docs/BLOCKERS.md` states each blocker with reach,
    reason, and unblocking criteria; no filler prose.
+
+Status: PASS
+
+## Gate 7: brag-output composition (Wave M / Wave O)
+
+Date: 2026-12-17
+Scope: `brag-output/brag-plan.md`, `brag-output/composition/Root.tsx`, `index.tsx`, `style.css`, `package.json`
+
+### Automated checks executed
+
+1. Type check: `pnpm --dir brag-output/composition typecheck` (`tsc --noEmit`) — exit 0.
+2. Claim verification against the code base: every statement in the composition was
+   traced to source. Steam Store, ITAD v2 and GamerPower (Steam filter) are live; the
+   five other adapters are listed as registered but `Unsupported`; the vault is
+   keyring-based; backups are atomic but not encrypted; the version reads `1.0.0`.
+3. Visual verification: frames 30, 150 and 320 rendered as stills and inspected. No
+   invented store logos, no fabricated metrics, no fake claim successes.
+4. Render verification: `remotion render` produced `out/brag-video.mp4`, checked with
+   ffprobe (h264, 1920x1080, 30/1 fps, 600 frames, 20.000000 s, 1067499 bytes).
+
+Status: PASS
+
+## Gate 7: brag-output composition (Wave M / Wave O)
+
+Date: 2026-12-17
+Scope: `brag-output/brag-plan.md`, `brag-output/composition/Root.tsx`, `index.tsx`, `style.css`, `package.json`
+
+### Automated checks executed
+
+1. Type check: `pnpm --dir brag-output/composition typecheck` (`tsc --noEmit`) — exit 0.
+2. Claim verification against the code base: every statement in the composition was
+   traced to source. Steam Store, ITAD v2 and GamerPower (Steam filter) are live; the
+   five other adapters are listed as registered but `Unsupported`; the vault is
+   keyring-based; backups are atomic but not encrypted; the version reads `1.0.0`.
+3. Visual verification: frames 30, 150 and 320 rendered as stills and inspected. No
+   invented store logos, no fabricated metrics, no fake claim successes.
+4. Render verification: `remotion render` produced `out/brag-video.mp4`, checked with
+   ffprobe (h264, 1920x1080, 30/1 fps, 600 frames, 20.000000 s, 1067499 bytes).
 
 Status: PASS

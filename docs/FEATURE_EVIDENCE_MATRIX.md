@@ -55,9 +55,10 @@ consumer is `crates/sfv-providers/tests/multistore_adapters_test.rs`, which asse
   fully implemented". The adapters are honest `Unsupported` stubs. The milestone
   labels should be read as "adapter skeleton + capability reporting", not live
   integration.
-- `brag-output/brag-plan.md` and `brag-output/composition/Root.tsx` show Epic/GOG/Amazon
-  as "Active" with automatic sync. This is not supported by the code and must be
-  corrected before any render or release.
+- `brag-output/brag-plan.md` and `brag-output/composition/Root.tsx` showed Epic/GOG/Amazon
+  as "Active" with automatic sync, which the code does not support. Corrected in Wave M:
+  both files now list those adapters as registered but `Unsupported`, and the video was
+  rendered only after that correction.
 
 ## Test coverage honesty
 

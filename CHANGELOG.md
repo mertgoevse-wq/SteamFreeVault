@@ -21,6 +21,8 @@ Format follows Keep a Changelog and Semantic Versioning.
 - Milestones 16–18: Store adapter skeletons for Epic Games Store (`epic.rs`), GOG (`gog.rs`), Amazon Prime Gaming (`amazon.rs`), itch.io (`itch.rs`), and IndieGala (`indiegala.rs`). Every trait method returns `ProviderError::Unsupported`; the registry reports these stores as `CapabilityStatus::Unsupported`. They ship as honest placeholders, not working integrations.
 - Milestone 19: Store filtering and dashboard views that render each store's reported capability state, including `Unsupported` for the skeletons above.
 - Test suite measured at 99 workspace tests passing (`cargo test --workspace`, 2026-12-17 at `c8e76be`).
+- Wave M: `brag-output/composition` corrected to state only what the code does, ported to the plain CSS in `style.css`, and made actually renderable (fixed the `Composition` import collision, added an explicit Remotion entry point, pinned Remotion 4.0.550 and `zod` 4.6.7, allowed the esbuild build script). The rendered video measures 1920x1080, h264, 30 fps, 600 frames, 20.0 s, 1067499 bytes; `out/` stays gitignored.
+- Wave M: `brag-output/composition` corrected to state only what the code does, ported to the plain CSS in `style.css`, and made actually renderable (fixed the `Composition` import collision, added an explicit Remotion entry point, pinned Remotion 4.0.550 and `zod` 4.6.7, allowed the esbuild build script). The rendered video measures 1920x1080, h264, 30 fps, 600 frames, 20.0 s, 1067499 bytes; `out/` stays gitignored.
 
 ### Security
 - `cargo deny check advisories licenses bans sources` and `pnpm audit --audit-level=moderate` both pass; the standalone Tauri lockfile is in sync (`cargo check --locked`); CI on `main` is green (run `49932998673`).

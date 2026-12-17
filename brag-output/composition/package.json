@@ -1,0 +1,25 @@
+{
+  "name": "steam-free-vault-brag",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "remotion studio index.tsx",
+    "build": "remotion bundle index.tsx",
+    "render": "remotion render index.tsx BragVideo out/brag-video.mp4",
+    "render:still": "remotion still index.tsx BragVideo out/brag-poster.png --frame=480",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.3"
+  }
+}

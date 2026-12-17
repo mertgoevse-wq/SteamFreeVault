@@ -5,10 +5,30 @@ after its change is committed and its gates run against the real tree.
 
 ## In progress
 
-- Wave M — brag-output correction. Claims still overstate integration state; the
-  composition needs editing before any render.
+- Nothing. Next up: Wave A implementation (GamerPower platform scope,
+  `AuthorizedFeedProvider` configuration).
 
 ## Done
+
+### 2026-12-17 — Wave M brag-output: claims corrected and video rendered
+
+- `brag-output/composition/Root.tsx` rewritten on the plain-CSS classes from
+  `style.css`. Content is limited to verifiable facts: three live sources (Steam
+  Store search, ITAD v2, GamerPower with its Steam filter), five registered adapters
+  marked `Unsupported`, OS keyring vault, URL guard, SQLite WAL with atomic online
+  backups, version 1.0.0.
+- `index.tsx` import collision fixed (`Composition` from `remotion` vs. `Composition`
+  from `./Root`), scripts got an explicit entry point.
+- `package.json` pins `@remotion/cli`/`remotion` 4.0.550, react 19.3.1, `zod` 4.6.7;
+  `pnpm-workspace.yaml` allows the esbuild build script; `.gitignore` excludes
+  `node_modules/`, `out/`, `.remotion/`.
+- Verified myself, not reported:
+  - `pnpm typecheck` (`tsc --noEmit`) → exit 0, no output.
+  - `pnpm render:still` → `out/brag-poster.png`, 107715 bytes, 1920x1080.
+  - `pnpm render` → `out/brag-video.mp4`, 1067499 bytes; ffprobe reports
+    `codec_name=h264`, `width=1920`, `height=1080`, `r_frame_rate=30/1`,
+    `nb_frames=600`, `duration=20.000000`.
+  - Three scene stills at frames 30, 150, 320 rendered and inspected visually.
 
 ### 2026-12-17 — Tracking-document correction
 
@@ -62,6 +82,8 @@ an agent.
 
 - Correct `PROJECT_STATUS.md` and `ROADMAP.md` to stop calling Milestone 16–20 "live
   integrations".
-- Correct `brag-output/` claims before any render (in progress, Wave M).
+- Add the rendered BRAG video and poster to the release assets once the render is
+  committed and a version tag exists. The files currently live in `out/`, which is
+  gitignored, and were not copied anywhere else.
 - Decide whether distinct productive discovery for Epic/GOG/Amazon is feasible with
   public, authorized feeds; otherwise keep them `Unsupported` and say so in the UI.
