@@ -17,15 +17,23 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
 - **Non-Steam adapters are skeletons**: `epic`, `gog`, `amazon`, `itch`, and
   `indiegala` return `ProviderError::Unsupported` from all three trait methods. They
   compile, are covered by tests, and do not claim to work.
-- **What is live**: Steam Store discovery, IsThereAnyDeal v2, and GamerPower (Steam
-  platform only). `AuthorizedFeedProvider` is constructed with an empty feed list and
-  therefore discovers nothing until feeds are configured.
+- **What is live**: Steam Store discovery, IsThereAnyDeal v2, and GamerPower with a
+  configurable platform scope (default `steam`). `AuthorizedFeedProvider` reads its feed
+  list from the persisted `feed_urls` setting, so it discovers nothing until the user
+  configures feeds.
+- **One settings contract for every surface**: `AppSettings::sanitized()` in
+  `crates/sfv-core/src/domain.rs` validates the scan interval, downgrades
+  `ClaimMode::AutoClaim` to `AssistedClaim`, rejects feed URLs that fail
+  `url_guard::validate_feed_url`, and whitelists `GamerPower` platform slugs. The Tauri
+  command (`apps/desktop/src-tauri/src/commands.rs`), the CLI (`apps/cli/src/commands.rs`),
+  and the React form all go through it instead of re-implementing the rules.
 - **Strict invariants preserved**: `ClaimMode::AutoClaim` stays disabled
   (`AUTO_CLAIM_UNSUPPORTED`), all URL navigations pass
   `sfv_core::url_guard::validate_external_url`, and credentials live only in the OS
   credential vault or an in-memory headless vault.
-- **Testing**: 99 workspace tests pass with `cargo test --workspace` (0 failed, run
-  2026-12-17 against `c8e76be`).
+- **Testing**: 115 workspace tests pass with `cargo test --workspace` (0 failed, run
+  2026-12-17 against this working tree). Frontend: `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (19/19), and `pnpm test:e2e` (8/8) all pass.
 - **Security**: `cargo deny check advisories licenses bans sources` and
   `pnpm audit` both exit 0; the Tauri lockfile is in sync; CI run `49932998673` on
   `main` is green. See `docs/AUTONOMOUS_TASKS.md`, Wave B.

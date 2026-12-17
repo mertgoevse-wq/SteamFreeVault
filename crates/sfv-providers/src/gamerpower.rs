@@ -63,6 +63,7 @@ struct GamerPowerItem {
 pub struct GamerPowerProvider {
     client: Client,
     base_url: String,
+    platforms: Vec<String>,
 }
 
 impl GamerPowerProvider {
@@ -70,7 +71,35 @@ impl GamerPowerProvider {
         Ok(Self {
             client: build_http_client(15)?,
             base_url: base_url.unwrap_or_else(|| DEFAULT_BASE_URL.to_string()),
+            platforms: default_platform_scope(),
         })
+    }
+
+    /// Restricts scanning to the given `GamerPower` platform slugs.
+    /// Blank entries are dropped; an empty result falls back to `steam`.
+    #[must_use]
+    pub fn with_platforms(mut self, platforms: Vec<String>) -> Self {
+        self.platforms = normalize_platform_scope(platforms);
+        self
+    }
+
+    #[must_use]
+    pub fn platform_scope(&self) -> Vec<String> {
+        self.platforms.clone()
+    }
+
+    fn platform_query(&self) -> String {
+        self.platforms.join(",")
+    }
+
+    fn matches_platform_scope(&self, platforms: Option<&str>) -> bool {
+        let Some(raw) = platforms else {
+            return true;
+        };
+        let haystack = raw.to_ascii_lowercase();
+        self.platforms
+            .iter()
+            .any(|platform| haystack.contains(platform.as_str()))
     }
 
     pub fn parse_payload(&self, raw_json: &str) -> Result<Vec<Offer>, ProviderError> {
@@ -85,10 +114,8 @@ impl GamerPowerProvider {
                     continue;
                 }
             }
-            if let Some(platforms) = &item.platforms {
-                if !platforms.to_ascii_lowercase().contains("steam") {
-                    continue;
-                }
+            if !self.matches_platform_scope(item.platforms.as_deref()) {
+                continue;
             }
 
             let desc = item.description.clone().unwrap_or_default();
@@ -212,8 +239,9 @@ impl OfferProvider for GamerPowerProvider {
 
     async fn fetch_offers(&self, _region: &str) -> Result<Vec<Offer>, ProviderError> {
         let url = format!(
-            "{}/giveaways?platform=steam",
-            self.base_url.trim_end_matches('/')
+            "{}/giveaways?platform={}",
+            self.base_url.trim_end_matches('/'),
+            self.platform_query()
         );
         let resp = get_with_retry(&self.client, &url, None, 2).await?;
         let text = resp.text().await?;
@@ -223,8 +251,9 @@ impl OfferProvider for GamerPowerProvider {
     async fn health_check(&self, _region: &str) -> Result<ProviderHealthReport, ProviderError> {
         let start = Instant::now();
         let url = format!(
-            "{}/worth?platform=steam",
-            self.base_url.trim_end_matches('/')
+            "{}/worth?platform={}",
+            self.base_url.trim_end_matches('/'),
+            self.platform_query()
         );
         let resp = get_with_retry(&self.client, &url, None, 1).await?;
         let status = resp.status();
@@ -234,6 +263,26 @@ impl OfferProvider for GamerPowerProvider {
             latency_ms: elapsed,
             message: format!("HTTP {}", status.as_u16()),
         })
+    }
+}
+
+fn default_platform_scope() -> Vec<String> {
+    vec!["steam".to_string()]
+}
+
+fn normalize_platform_scope(platforms: Vec<String>) -> Vec<String> {
+    let mut normalized: Vec<String> = Vec::new();
+    for platform in platforms {
+        let slug = platform.trim().to_ascii_lowercase();
+        if slug.is_empty() || normalized.contains(&slug) {
+            continue;
+        }
+        normalized.push(slug);
+    }
+    if normalized.is_empty() {
+        default_platform_scope()
+    } else {
+        normalized
     }
 }
 

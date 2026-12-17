@@ -86,7 +86,7 @@ describe('SteamFreeVault Desktop UI', () => {
 
     await user.click(within(primaryNav).getByRole('button', { name: 'Settings' }));
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
-    expect(screen.getByText('15. Reset application and onboarding')).toBeInTheDocument();
+    expect(screen.getByText('16. Reset application and onboarding')).toBeInTheDocument();
   }, 15_000);
 
   it('supports CSV export in History, API key vault save in Providers, and SQLite integrity check in Settings', async () => {
@@ -135,7 +135,7 @@ describe('SteamFreeVault Desktop UI', () => {
     render(<App client={client} />);
 
     await user.click(await screen.findByRole('button', { name: 'Settings' }));
-    const langSelect = await screen.findByLabelText('9. Language');
+    const langSelect = await screen.findByLabelText('10. Language');
     await user.selectOptions(langSelect, 'de');
     expect(await screen.findByRole('heading', { name: 'Einstellungen' })).toBeInTheDocument();
 

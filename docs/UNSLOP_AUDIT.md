@@ -130,21 +130,35 @@ Scope: `brag-output/brag-plan.md`, `brag-output/composition/Root.tsx`, `index.ts
 
 Status: PASS
 
-## Gate 7: brag-output composition (Wave M / Wave O)
+## Gate 8: Wave D configurable giveaway sources and settings contract
 
 Date: 2026-12-17
-Scope: `brag-output/brag-plan.md`, `brag-output/composition/Root.tsx`, `index.tsx`, `style.css`, `package.json`
+Scope: `crates/sfv-core/src/domain.rs`, `crates/sfv-core/src/url_guard.rs`,
+`crates/sfv-providers/src/gamerpower.rs`, `crates/sfv-providers/tests/provider_tests.rs`,
+`crates/sfv-scheduler/src/runner.rs`, `apps/desktop/src-tauri/src/commands.rs`,
+`apps/desktop/src-tauri/src/state.rs`, `apps/cli/src/commands.rs`,
+`apps/desktop/src/views/SettingsView.tsx`, `apps/desktop/src/lib/format.ts`,
+`apps/desktop/src/lib/ipc.test.ts`, `apps/desktop/src/i18n/en.ts`, `apps/desktop/src/i18n/de.ts`
 
 ### Automated checks executed
 
-1. Type check: `pnpm --dir brag-output/composition typecheck` (`tsc --noEmit`) — exit 0.
-2. Claim verification against the code base: every statement in the composition was
-   traced to source. Steam Store, ITAD v2 and GamerPower (Steam filter) are live; the
-   five other adapters are listed as registered but `Unsupported`; the vault is
-   keyring-based; backups are atomic but not encrypted; the version reads `1.0.0`.
-3. Visual verification: frames 30, 150 and 320 rendered as stills and inspected. No
-   invented store logos, no fabricated metrics, no fake claim successes.
-4. Render verification: `remotion render` produced `out/brag-video.mp4`, checked with
-   ffprobe (h264, 1920x1080, 30/1 fps, 600 frames, 20.000000 s, 1067499 bytes).
+1. Rust workspace verification (`cargo fmt --all -- --check`,
+   `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`):
+   115 tests pass, zero failures. `cargo test` in `apps/desktop/src-tauri` exits 0.
+2. Architecture invariant check: settings validation exists once, in
+   `AppSettings::sanitized()`; `sanitize_settings` in the Tauri command layer is a thin
+   wrapper, and the CLI `config set` handler calls the same method. `SUPPORTED_INTERVAL_MINUTES`
+   in `sfv-scheduler` re-exports the `sfv-core` constant instead of duplicating it.
+3. Security check: `ClaimMode::AutoClaim` is still downgraded to `AssistedClaim`;
+   every feed URL is rejected unless it is https on a public host (no loopback, private
+   or link-local range), enforced in `url_guard::validate_feed_url`. No new external URL
+   is opened without that guard.
+4. Frontend verification (`pnpm --dir apps/desktop lint`, `typecheck`, `test`, `build`,
+   `test:e2e`): 0 lint findings, 0 type errors, 19/19 unit tests, build passes with 2275
+   modules, 8/8 e2e tests.
+5. i18n parity: `en.ts` and `de.ts` hold identical leaf keys with no empty values, no
+   em dash, no typographic quotes and no exclamation marks; `de.ts` stays ASCII transliterated.
+6. Anti-Slop Humanizer Review: no filler prose, no invented capability claims, and the
+   new settings section documents exactly what the providers do today.
 
 Status: PASS

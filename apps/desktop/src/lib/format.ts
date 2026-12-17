@@ -1,4 +1,5 @@
 import type { Offer } from '../types/vault';
+import { SUPPORTED_GAMERPOWER_PLATFORMS } from '../types/vault';
 
 const ALLOWED_HTTPS_HOSTS = new Set([
   'store.steampowered.com',
@@ -183,4 +184,106 @@ export function formatIntervalLabel(
   }
   const hours = Math.round(minutes / 60);
   return hoursTemplate.replace('{hours}', String(hours));
+}
+
+function isBlockedIpv4(host: string): boolean {
+  const octets = host.split('.');
+  if (octets.length !== 4 || !octets.every((part) => /^\d{1,3}$/.test(part))) {
+    return false;
+  }
+  const [a, b] = octets.map(Number) as [number, number, number, number];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
+function isBlockedIpv6(host: string): boolean {
+  const bare = host.replace(/^\[/, '').replace(/\]$/, '').toLowerCase();
+  if (!bare.includes(':')) {
+    return false;
+  }
+  if (bare === '::1' || bare === '::') {
+    return true;
+  }
+  return (
+    bare.startsWith('fc') ||
+    bare.startsWith('fd') ||
+    bare.startsWith('fe8') ||
+    bare.startsWith('fe9') ||
+    bare.startsWith('fea') ||
+    bare.startsWith('feb')
+  );
+}
+
+/**
+ * Mirrors `sfv_core::url_guard::validate_feed_url` for the settings form.
+ * Only proves the literal host is not local; the Rust side stays authoritative
+ * because only it can resolve DNS names.
+ */
+export function isValidFeedUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) {
+    return false;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+
+  if (parsed.protocol !== 'https:') {
+    return false;
+  }
+  if (parsed.username !== '' || parsed.password !== '') {
+    return false;
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  if (!host) {
+    return false;
+  }
+  if (host === 'localhost' || host.endsWith('.local')) {
+    return false;
+  }
+  if (isBlockedIpv4(host) || isBlockedIpv6(host)) {
+    return false;
+  }
+  return true;
+}
+
+export function normalizeFeedUrls(entries: readonly string[]): string[] {
+  const normalized: string[] = [];
+  for (const entry of entries) {
+    const candidate = entry.trim();
+    if (!candidate || !isValidFeedUrl(candidate)) {
+      continue;
+    }
+    const canonical = new URL(candidate).toString();
+    if (!normalized.includes(canonical)) {
+      normalized.push(canonical);
+    }
+  }
+  return normalized;
+}
+
+export function normalizeGamerpowerPlatforms(entries: readonly string[]): string[] {
+  const platforms: string[] = [];
+  for (const entry of entries) {
+    const slug = entry.trim().toLowerCase();
+    if (!slug || platforms.includes(slug)) {
+      continue;
+    }
+    if (SUPPORTED_GAMERPOWER_PLATFORMS.includes(slug)) {
+      platforms.push(slug);
+    }
+  }
+  return platforms.length > 0 ? platforms : ['steam'];
 }

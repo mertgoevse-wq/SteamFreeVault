@@ -361,6 +361,124 @@ pub struct AppSettings {
     pub enabled_categories: Vec<OfferCategory>,
     pub enabled_notifications: Vec<NotificationCategory>,
     pub auto_check_updates: bool,
+    /// Additional authorized RSS/Atom feeds scanned by `AuthorizedFeedProvider`.
+    /// Must be validated with `url_guard::validate_feed_url` before use.
+    #[serde(default)]
+    pub feed_urls: Vec<String>,
+    /// `GamerPower` platform scope. Empty or `steam` keeps storefront-only offers.
+    #[serde(default = "default_gamerpower_platforms")]
+    pub gamerpower_platforms: Vec<String>,
+}
+
+/// Supported scan interval values in minutes.
+pub const SUPPORTED_SCAN_INTERVAL_MINUTES: [u32; 8] = [15, 30, 60, 120, 240, 360, 720, 1440];
+
+/// `GamerPower` platform slugs the settings UI may configure.
+pub const SUPPORTED_GAMERPOWER_PLATFORMS: [&str; 13] = [
+    "steam",
+    "pc",
+    "epic",
+    "gog",
+    "itch",
+    "ps4",
+    "ps5",
+    "xbox-one",
+    "xbox-series-xs",
+    "switch",
+    "android",
+    "ios",
+    "vr",
+];
+
+#[must_use]
+pub fn default_gamerpower_platforms() -> Vec<String> {
+    vec!["steam".to_string()]
+}
+
+impl AppSettings {
+    /// Validates and normalizes user-supplied settings before they are persisted.
+    ///
+    /// Rejects unsupported scan intervals, downgrades [`ClaimMode::AutoClaim`] to
+    /// [`ClaimMode::AssistedClaim`], filters blank feed entries through
+    /// [`crate::url_guard::validate_feed_url`] while deduplicating them, and
+    /// normalizes the `GamerPower` platform scope to known lowercase slugs.
+    pub fn sanitized(self) -> Result<Self, crate::CoreError> {
+        if !SUPPORTED_SCAN_INTERVAL_MINUTES.contains(&self.scan_interval_minutes) {
+            return Err(crate::CoreError::InvalidConfig {
+                key: "scan_interval_minutes".to_string(),
+                reason: format!(
+                    "unsupported scan interval {} minutes (allowed: 15, 30, 60, 120, 240, 360, \
+                     720, 1440)",
+                    self.scan_interval_minutes
+                ),
+            });
+        }
+
+        let mut feed_urls: Vec<String> = Vec::new();
+        for entry in &self.feed_urls {
+            let candidate = entry.trim();
+            if candidate.is_empty() {
+                continue;
+            }
+            let validated = crate::url_guard::validate_feed_url(candidate).map_err(|error| {
+                crate::CoreError::InvalidConfig {
+                    key: "feed_urls".to_string(),
+                    reason: format!("invalid feed URL '{candidate}': {error}"),
+                }
+            })?;
+            let normalized = validated.to_string();
+            if !feed_urls.contains(&normalized) {
+                feed_urls.push(normalized);
+            }
+        }
+
+        let mut platforms: Vec<String> = Vec::new();
+        for entry in &self.gamerpower_platforms {
+            let slug = entry.trim().to_ascii_lowercase();
+            if slug.is_empty() || platforms.contains(&slug) {
+                continue;
+            }
+            platforms.push(slug);
+        }
+        for slug in &platforms {
+            if !SUPPORTED_GAMERPOWER_PLATFORMS.contains(&slug.as_str()) {
+                return Err(crate::CoreError::InvalidConfig {
+                    key: "gamerpower_platforms".to_string(),
+                    reason: format!(
+                        "unknown gamerpower platform '{slug}' (expected one of: {})",
+                        SUPPORTED_GAMERPOWER_PLATFORMS.join(", ")
+                    ),
+                });
+            }
+        }
+        if platforms.is_empty() {
+            platforms = default_gamerpower_platforms();
+        }
+
+        Ok(Self {
+            operating_mode: if self.operating_mode == ClaimMode::AutoClaim {
+                ClaimMode::AssistedClaim
+            } else {
+                self.operating_mode
+            },
+            scan_interval_minutes: self.scan_interval_minutes,
+            autostart_enabled: self.autostart_enabled,
+            background_mode_enabled: self.background_mode_enabled,
+            region_code: self.region_code,
+            language: self.language,
+            theme: self.theme,
+            onboarding_completed: self.onboarding_completed,
+            quiet_hours_enabled: self.quiet_hours_enabled,
+            quiet_hours_start: self.quiet_hours_start,
+            quiet_hours_end: self.quiet_hours_end,
+            notification_batching: self.notification_batching,
+            enabled_categories: self.enabled_categories,
+            enabled_notifications: self.enabled_notifications,
+            auto_check_updates: self.auto_check_updates,
+            feed_urls,
+            gamerpower_platforms: platforms,
+        })
+    }
 }
 
 impl Default for AppSettings {
@@ -400,6 +518,155 @@ impl Default for AppSettings {
                 NotificationCategory::AppUpdateAvailable,
             ],
             auto_check_updates: true,
+            feed_urls: Vec::new(),
+            gamerpower_platforms: default_gamerpower_platforms(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_rejects_unsupported_scan_interval() {
+        let settings = AppSettings {
+            scan_interval_minutes: 90,
+            ..AppSettings::default()
+        };
+        let err = settings.sanitized().unwrap_err();
+        assert!(matches!(
+            err,
+            crate::CoreError::InvalidConfig { ref key, .. } if key == "scan_interval_minutes"
+        ));
+    }
+
+    #[test]
+    fn sanitize_downgrades_auto_claim_to_assisted_claim() {
+        let settings = AppSettings {
+            operating_mode: ClaimMode::AutoClaim,
+            ..AppSettings::default()
+        };
+        let sanitized = settings.sanitized().unwrap();
+        assert_eq!(sanitized.operating_mode, ClaimMode::AssistedClaim);
+    }
+
+    #[test]
+    fn sanitize_rejects_non_https_feed_urls() {
+        let settings = AppSettings {
+            feed_urls: vec!["http://example.com/feed.xml".to_string()],
+            ..AppSettings::default()
+        };
+        let err = settings.sanitized().unwrap_err();
+        assert!(matches!(
+            err,
+            crate::CoreError::InvalidConfig { ref key, .. } if key == "feed_urls"
+        ));
+    }
+
+    #[test]
+    fn sanitize_dedupes_feed_urls() {
+        let settings = AppSettings {
+            feed_urls: vec![
+                "https://example.com/feed.xml".to_string(),
+                "  https://example.com/feed.xml  ".to_string(),
+                "https://feeds.example.org/rss".to_string(),
+            ],
+            ..AppSettings::default()
+        };
+        let sanitized = settings.sanitized().unwrap();
+        assert_eq!(
+            sanitized.feed_urls,
+            vec![
+                "https://example.com/feed.xml".to_string(),
+                "https://feeds.example.org/rss".to_string(),
+            ]
+        );
+    }
+
+    #[test]
+    fn sanitize_normalizes_platform_scope_and_rejects_unknown_slugs() {
+        let settings = AppSettings {
+            gamerpower_platforms: vec![
+                " Steam ".to_string(),
+                "GOG".to_string(),
+                "steam".to_string(),
+            ],
+            ..AppSettings::default()
+        };
+        let sanitized = settings.sanitized().unwrap();
+        assert_eq!(
+            sanitized.gamerpower_platforms,
+            vec!["steam".to_string(), "gog".to_string()]
+        );
+
+        let unknown = AppSettings {
+            gamerpower_platforms: vec!["nintendo-64".to_string()],
+            ..AppSettings::default()
+        };
+        let err = unknown.sanitized().unwrap_err();
+        assert!(matches!(
+            err,
+            crate::CoreError::InvalidConfig { ref key, .. } if key == "gamerpower_platforms"
+        ));
+    }
+
+    #[test]
+    fn sanitize_empty_platform_scope_falls_back_to_steam() {
+        let settings = AppSettings {
+            gamerpower_platforms: vec!["   ".to_string()],
+            ..AppSettings::default()
+        };
+        let sanitized = settings.sanitized().unwrap();
+        assert_eq!(
+            sanitized.gamerpower_platforms,
+            default_gamerpower_platforms()
+        );
+    }
+
+    #[test]
+    fn legacy_settings_json_without_new_fields_uses_safe_defaults() {
+        let legacy = r#"{
+            "operating_mode": "ASSISTED_CLAIM",
+            "scan_interval_minutes": 90,
+            "autostart_enabled": false,
+            "background_mode_enabled": true,
+            "region_code": "DE",
+            "language": "de",
+            "theme": "dark",
+            "onboarding_completed": true,
+            "quiet_hours_enabled": false,
+            "quiet_hours_start": "23:00",
+            "quiet_hours_end": "08:00",
+            "notification_batching": true,
+            "enabled_categories": ["FREE_TO_KEEP"],
+            "enabled_notifications": ["new_free_games"],
+            "auto_check_updates": true
+        }"#;
+
+        let settings: AppSettings = serde_json::from_str(legacy).unwrap();
+        assert_eq!(settings.scan_interval_minutes, 90);
+        assert_eq!(settings.feed_urls, Vec::<String>::new());
+        assert_eq!(settings.gamerpower_platforms, vec!["steam".to_string()]);
+    }
+
+    #[test]
+    fn default_settings_keep_empty_feed_list_and_steam_platform_scope() {
+        let settings = AppSettings::default();
+        assert_eq!(settings.feed_urls, Vec::<String>::new());
+        assert_eq!(settings.gamerpower_platforms, vec!["steam".to_string()]);
+    }
+
+    #[test]
+    fn settings_roundtrip_preserves_feed_urls_and_platform_scope() {
+        let settings = AppSettings {
+            feed_urls: vec!["https://example.com/feed.xml".to_string()],
+            gamerpower_platforms: vec!["steam".to_string(), "pc".to_string()],
+            ..AppSettings::default()
+        };
+
+        let json = serde_json::to_string(&settings).unwrap();
+        let parsed: AppSettings = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed, settings);
     }
 }

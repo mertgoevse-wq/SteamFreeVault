@@ -12,7 +12,8 @@ use crate::lock::ScanLock;
 use crate::notify::NotificationDispatcher;
 use crate::SchedulerError;
 
-pub const SUPPORTED_INTERVAL_MINUTES: [u32; 8] = [15, 30, 60, 120, 240, 360, 720, 1440];
+/// Re-exported from `sfv-core` so settings validation and the scheduler cannot drift apart.
+pub const SUPPORTED_INTERVAL_MINUTES: [u32; 8] = sfv_core::SUPPORTED_SCAN_INTERVAL_MINUTES;
 pub const DEFAULT_INTERVAL_MINUTES: u32 = 120;
 
 #[derive(Debug, Clone)]

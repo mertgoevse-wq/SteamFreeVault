@@ -18,6 +18,7 @@ import type {
   UpdateCheckResult,
   VaultStatistics,
 } from '../types/vault';
+import { normalizeFeedUrls, normalizeGamerpowerPlatforms } from './format';
 
 export interface HarnessState {
   offers: Offer[];
@@ -70,6 +71,8 @@ function makeDefaultSettings(onboardingCompleted: boolean): AppSettings {
       'app_update_available',
     ],
     auto_check_updates: true,
+    feed_urls: [],
+    gamerpower_platforms: ['steam'],
   };
 }
 
@@ -1171,6 +1174,8 @@ export function createHarnessApi(initialState: HarnessState) {
       const sanitized: AppSettings = {
         ...next,
         operating_mode: next.operating_mode === 'AUTO_CLAIM' ? 'ASSISTED_CLAIM' : next.operating_mode,
+        feed_urls: normalizeFeedUrls(next.feed_urls),
+        gamerpower_platforms: normalizeGamerpowerPlatforms(next.gamerpower_platforms),
       };
       state.settings = sanitized;
       return { ...state.settings };

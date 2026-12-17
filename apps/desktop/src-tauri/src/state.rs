@@ -44,16 +44,23 @@ impl AppState {
     }
 
     pub fn build_registry(&self) -> Result<ProviderRegistry, String> {
+        let settings = self.store.load_settings().map_err(|e| e.to_string())?;
         let itad_key = self
             .auth
             .vault()
             .get_secret(SecretKey::ItadApiKey)
             .unwrap_or(None);
 
-        let gp = Arc::new(GamerPowerProvider::new(None).map_err(|e| e.to_string())?);
+        let gp = Arc::new(
+            GamerPowerProvider::new(None)
+                .map_err(|e| e.to_string())?
+                .with_platforms(settings.gamerpower_platforms.clone()),
+        );
         let steam = Arc::new(SteamStoreProvider::new(None).map_err(|e| e.to_string())?);
         let itad = Arc::new(ItadProvider::new(itad_key, None).map_err(|e| e.to_string())?);
-        let feeds = Arc::new(AuthorizedFeedProvider::new(Vec::new()).map_err(|e| e.to_string())?);
+        let feeds = Arc::new(
+            AuthorizedFeedProvider::new(settings.feed_urls.clone()).map_err(|e| e.to_string())?,
+        );
 
         let providers: Vec<Arc<dyn OfferProvider>> = vec![gp, steam, itad, feeds];
         let verifier = SteamStoreProvider::new(None).map_err(|e| e.to_string())?;

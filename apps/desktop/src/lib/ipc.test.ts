@@ -6,7 +6,12 @@ import {
   detectRuntimeMode,
   RuntimeRequiredError,
 } from './ipc';
-import { isValidExternalUrl } from './format';
+import {
+  isValidExternalUrl,
+  isValidFeedUrl,
+  normalizeFeedUrls,
+  normalizeGamerpowerPlatforms,
+} from './format';
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(),
@@ -89,5 +94,56 @@ describe('IPC runtime boundary and safety gates', () => {
     expect(claimed.status).toBe('CLAIMED');
     const library = await client.listLibrary();
     expect(library.some((entry) => entry.offer_id === 'gp-9001')).toBe(true);
+  });
+
+  it('accepts only https feed URLs and blocks loopback, local, and private hosts', () => {
+    expect(isValidFeedUrl('https://example.com/feed.xml')).toBe(true);
+    expect(isValidFeedUrl('  https://feeds.example.org/rss?tag=free  ')).toBe(true);
+    expect(isValidFeedUrl('http://example.com/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('ftp://example.com/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('file:///etc/passwd')).toBe(false);
+    expect(isValidFeedUrl('not a url')).toBe(false);
+    expect(isValidFeedUrl('')).toBe(false);
+    expect(isValidFeedUrl('https://user:pass@example.com/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://localhost/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://127.0.0.1/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://[::1]/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://printer.local/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://10.0.0.5/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://192.168.1.20/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://169.254.10.1/feed.xml')).toBe(false);
+    expect(isValidFeedUrl('https://172.20.0.1/feed.xml')).toBe(false);
+    // Dot segments are normalised away by the URL parser on both sides, so the
+    // resulting path is a plain https path and stays accepted.
+    expect(isValidFeedUrl('https://example.com/../etc/passwd')).toBe(true);
+    expect(new URL('https://example.com/../etc/passwd').pathname).toBe('/etc/passwd');
+  });
+
+  it('normalizes feed URLs by trimming, dropping invalid entries, and deduplicating', () => {
+    expect(
+      normalizeFeedUrls([
+        ' https://example.com/feed.xml ',
+        'https://example.com/feed.xml',
+        'http://insecure.example/feed.xml',
+        '',
+        'https://localhost/feed.xml',
+        'https://second.example.org/rss',
+      ]),
+    ).toEqual(['https://example.com/feed.xml', 'https://second.example.org/rss']);
+    expect(normalizeFeedUrls([])).toEqual([]);
+  });
+
+  it('normalizes GamerPower platforms against the supported slug allowlist', () => {
+    expect(normalizeGamerpowerPlatforms(['Steam', ' epic ', 'steam', 'nintendo'])).toEqual([
+      'steam',
+      'epic',
+    ]);
+    expect(normalizeGamerpowerPlatforms(['ps5', 'gog', 'xbox-series-xs'])).toEqual([
+      'ps5',
+      'gog',
+      'xbox-series-xs',
+    ]);
+    expect(normalizeGamerpowerPlatforms([])).toEqual(['steam']);
+    expect(normalizeGamerpowerPlatforms(['unknown-platform'])).toEqual(['steam']);
   });
 });

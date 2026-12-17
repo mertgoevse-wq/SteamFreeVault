@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Icon } from '../components/Icon';
 import type { TranslationCatalog } from '../i18n';
 import { formatMessage, listSupportedLocales } from '../i18n';
-import { formatDateTime, formatIntervalLabel } from '../lib/format';
+import { formatDateTime, formatIntervalLabel, isValidFeedUrl } from '../lib/format';
 import {
   ALL_NOTIFICATION_CATEGORIES,
   ALL_OFFER_CATEGORIES,
   SCAN_INTERVAL_OPTIONS,
+  SUPPORTED_GAMERPOWER_PLATFORMS,
   type AppSettings,
   type AppView,
   type AuthCapabilities,
@@ -66,6 +67,7 @@ export function SettingsView({
   const [dbFeedback, setDbFeedback] = useState<string | null>(null);
   const [updateFeedback, setUpdateFeedback] = useState<string | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [feedDraft, setFeedDraft] = useState('');
 
   const locales = listSupportedLocales();
 
@@ -87,6 +89,32 @@ export function SettingsView({
 
   const handleTheme = (theme: ThemePreference) => {
     void onUpdateSettings({ ...settings, theme });
+  };
+
+  const togglePlatform = (platform: string) => {
+    const exists = settings.gamerpower_platforms.includes(platform);
+    const nextPlatforms = exists
+      ? settings.gamerpower_platforms.filter((p) => p !== platform)
+      : [...settings.gamerpower_platforms, platform];
+    void onUpdateSettings({ ...settings, gamerpower_platforms: nextPlatforms });
+  };
+
+  const addFeedUrl = () => {
+    const candidate = feedDraft.trim();
+    if (!candidate || !isValidFeedUrl(candidate)) {
+      return;
+    }
+    if (!settings.feed_urls.includes(candidate)) {
+      void onUpdateSettings({ ...settings, feed_urls: [...settings.feed_urls, candidate] });
+    }
+    setFeedDraft('');
+  };
+
+  const removeFeedUrl = (url: string) => {
+    void onUpdateSettings({
+      ...settings,
+      feed_urls: settings.feed_urls.filter((entry) => entry !== url),
+    });
   };
 
   const handleBackup = async () => {
@@ -382,6 +410,78 @@ export function SettingsView({
             <Icon name="providers" />
             <span>{t.settings.openProviders}</span>
           </button>
+        </div>
+      </section>
+
+      <section className="surface-card">
+        <h2>{t.settings.secGiveawayFeeds}</h2>
+        <p className="kpi-meta">{t.settings.giveawayFeedsDesc}</p>
+        <div className="settings-row">
+          <label htmlFor="settings-feed-url">{t.settings.feedUrlLabel}</label>
+          <div className="toolbar-group">
+            <input
+              id="settings-feed-url"
+              type="url"
+              className="input"
+              placeholder="https://example.com/giveaways.json"
+              value={feedDraft}
+              onChange={(e) => { setFeedDraft(e.target.value); }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  addFeedUrl();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn"
+              disabled={!isValidFeedUrl(feedDraft)}
+              onClick={addFeedUrl}
+            >
+              {t.settings.addFeedUrl}
+            </button>
+          </div>
+        </div>
+        {feedDraft.trim() !== '' && !isValidFeedUrl(feedDraft) ? (
+          <p className="kpi-meta" role="alert">
+            {t.settings.feedUrlInvalid}
+          </p>
+        ) : null}
+        {settings.feed_urls.length > 0 ? (
+          <ul className="list-stack" aria-label={t.settings.secGiveawayFeeds}>
+            {settings.feed_urls.map((url) => (
+              <li key={url} className="list-row">
+                <span className="row-main">
+                  <span>{url}</span>
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => { removeFeedUrl(url); }}
+                >
+                  <Icon name="trash" />
+                  <span>{t.settings.removeFeedUrl}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="kpi-meta">{t.settings.feedUrlEmpty}</p>
+        )}
+        <h3>{t.settings.gamerpowerPlatformsLabel}</h3>
+        <p className="kpi-meta">{t.settings.gamerpowerPlatformsDesc}</p>
+        <div className="checkbox-grid">
+          {SUPPORTED_GAMERPOWER_PLATFORMS.map((platform) => (
+            <label key={platform} className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={settings.gamerpower_platforms.includes(platform)}
+                onChange={() => { togglePlatform(platform); }}
+              />
+              <span>{t.platforms[platform as keyof TranslationCatalog['platforms']]}</span>
+            </label>
+          ))}
         </div>
       </section>
 

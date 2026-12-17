@@ -101,7 +101,7 @@ pub fn validate_feed_url(raw: &str) -> Result<Url, CoreError> {
         .to_ascii_lowercase();
     if host == "localhost"
         || host == "127.0.0.1"
-        || host == "::1"
+        || host.trim_start_matches('[').trim_end_matches(']') == "::1"
         || std::path::Path::new(&host)
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("local"))
@@ -110,12 +110,21 @@ pub fn validate_feed_url(raw: &str) -> Result<Url, CoreError> {
             "local or loopback feed hosts are blocked".to_string(),
         ));
     }
-    if let Ok(ip) = host.parse::<std::net::IpAddr>() {
-        let is_private = match ip {
+    if let Ok(ip) = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .parse::<std::net::IpAddr>()
+    {
+        let is_blocked = match ip {
             std::net::IpAddr::V4(v4) => v4.is_private() || v4.is_loopback() || v4.is_link_local(),
-            std::net::IpAddr::V6(v6) => v6.is_loopback(),
+            std::net::IpAddr::V6(v6) => {
+                v6.is_loopback()
+                    || v6.is_unspecified()
+                    || (v6.segments()[0] & 0xfe00) == 0xfc00
+                    || (v6.segments()[0] & 0xffc0) == 0xfe80
+            }
         };
-        if is_private {
+        if is_blocked {
             return Err(CoreError::InvalidExternalUrl(
                 "private network IP addresses are blocked for feeds".to_string(),
             ));
@@ -158,5 +167,36 @@ mod tests {
             validate_external_url("https://store.steampowered.com/checkout/addfreelicense/1")
                 .is_err()
         );
+    }
+
+    #[test]
+    fn accepts_https_feed_urls_with_host_and_path() {
+        assert!(validate_feed_url("https://example.com/feed.xml").is_ok());
+        assert!(validate_feed_url("  https://gamerpower.com/api/giveaways  ").is_ok());
+        assert_eq!(
+            validate_feed_url("https://feeds.example.org/rss?tag=free")
+                .unwrap()
+                .as_str(),
+            "https://feeds.example.org/rss?tag=free"
+        );
+    }
+
+    #[test]
+    fn rejects_feed_urls_with_non_https_scheme() {
+        assert!(validate_feed_url("http://example.com/feed.xml").is_err());
+        assert!(validate_feed_url("ftp://example.com/feed.xml").is_err());
+        assert!(validate_feed_url("file:///etc/passwd").is_err());
+        assert!(validate_feed_url("not a url").is_err());
+    }
+
+    #[test]
+    fn rejects_loopback_local_and_private_feed_hosts() {
+        assert!(validate_feed_url("https://localhost/feed.xml").is_err());
+        assert!(validate_feed_url("https://127.0.0.1/feed.xml").is_err());
+        assert!(validate_feed_url("https://[::1]/feed.xml").is_err());
+        assert!(validate_feed_url("https://printer.local/feed.xml").is_err());
+        assert!(validate_feed_url("https://10.0.0.5/feed.xml").is_err());
+        assert!(validate_feed_url("https://192.168.1.20/feed.xml").is_err());
+        assert!(validate_feed_url("https://169.254.10.1/feed.xml").is_err());
     }
 }

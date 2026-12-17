@@ -6,7 +6,7 @@ use sfv_providers::{
     ProviderRegistry, SteamStoreProvider,
 };
 use sfv_storage::{OfferFilter, VaultStore};
-use wiremock::matchers::{header, method, path};
+use wiremock::matchers::{header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const GP_FIXTURE: &str = include_str!("../../../tests/fixtures/gamerpower_steam.json");
@@ -172,6 +172,64 @@ async fn registry_scans_mock_servers_deduplicates_and_enriches_dlc_base_game() {
         .unwrap();
     assert_eq!(dlc.required_base_app_id, Some(245_600));
     assert_eq!(dlc.verification_status, VerificationStatus::Verified);
+}
+
+#[tokio::test]
+async fn gamerpower_defaults_to_steam_platform_scope() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/giveaways"))
+        .and(query_param("platform", "steam"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(GP_FIXTURE))
+        .mount(&server)
+        .await;
+
+    let gp = GamerPowerProvider::new(Some(server.uri())).unwrap();
+    let offers = gp.fetch_offers("DE").await.unwrap();
+    assert_eq!(offers.len(), 3);
+}
+
+#[tokio::test]
+async fn gamerpower_uses_configured_platform_scope_in_request() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/giveaways"))
+        .and(query_param("platform", "steam,gog,epic-games-store"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(GP_FIXTURE))
+        .mount(&server)
+        .await;
+
+    let gp = GamerPowerProvider::new(Some(server.uri()))
+        .unwrap()
+        .with_platforms(vec![
+            "steam".to_string(),
+            "gog".to_string(),
+            "epic-games-store".to_string(),
+        ]);
+    let offers = gp.fetch_offers("DE").await.unwrap();
+    assert_eq!(offers.len(), 3);
+}
+
+#[test]
+fn gamerpower_platform_scope_filters_payload_items() {
+    let gog_only = GamerPowerProvider::new(None)
+        .unwrap()
+        .with_platforms(vec!["gog".to_string()]);
+    assert_eq!(gog_only.parse_payload(GP_FIXTURE).unwrap(), Vec::new());
+
+    let epic_and_steam = GamerPowerProvider::new(None)
+        .unwrap()
+        .with_platforms(vec!["epic-games-store".to_string(), "steam".to_string()]);
+    assert_eq!(epic_and_steam.parse_payload(GP_FIXTURE).unwrap().len(), 3);
+}
+
+#[test]
+fn gamerpower_empty_platform_list_falls_back_to_steam() {
+    let provider = GamerPowerProvider::new(None)
+        .unwrap()
+        .with_platforms(vec!["  ".to_string()]);
+    assert_eq!(provider.platform_scope(), vec!["steam".to_string()]);
+    assert_eq!(provider.parse_payload(GP_FIXTURE).unwrap().len(), 3);
 }
 
 #[tokio::test]

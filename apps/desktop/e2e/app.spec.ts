@@ -67,7 +67,7 @@ test.describe('SteamFreeVault desktop UI', () => {
     await page.getByRole('button', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByLabel('9. Language').selectOption('de');
+    await page.getByLabel('10. Language').selectOption('de');
     await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Dunkel' }).click();

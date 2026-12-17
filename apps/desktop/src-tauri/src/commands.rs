@@ -19,7 +19,6 @@ use sfv_core::{
     Offer, OfferStatus, ProviderStat, VaultStatistics,
 };
 use sfv_providers::ScanSummary;
-use sfv_scheduler::validate_interval_minutes;
 use sfv_storage::{OfferFilter, VaultStore};
 use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
@@ -509,17 +508,18 @@ pub fn get_settings(state: State<'_, AppState>) -> Result<AppSettings, String> {
     state.store.load_settings().map_err(|e| e.to_string())
 }
 
+/// Applies the shared [`AppSettings::sanitized`] contract before persisting.
+fn sanitize_settings(settings: AppSettings) -> Result<AppSettings, String> {
+    settings.sanitized().map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub fn update_settings(
     app: AppHandle,
     state: State<'_, AppState>,
     settings: AppSettings,
 ) -> Result<AppSettings, String> {
-    validate_interval_minutes(settings.scan_interval_minutes).map_err(|e| e.to_string())?;
-    let mut sanitized = settings;
-    if sanitized.operating_mode == ClaimMode::AutoClaim {
-        sanitized.operating_mode = ClaimMode::AssistedClaim;
-    }
+    let sanitized = sanitize_settings(settings)?;
     state
         .store
         .save_settings(&sanitized)

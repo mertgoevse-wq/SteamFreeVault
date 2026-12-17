@@ -143,15 +143,20 @@ pub async fn run(cli: Cli) -> Result<(), CliError> {
     }
 }
 
-fn build_registry(vault: &Arc<dyn SecretStore>) -> Result<ProviderRegistry, CliError> {
+fn build_registry(
+    vault: &Arc<dyn SecretStore>,
+    settings: &AppSettings,
+) -> Result<ProviderRegistry, CliError> {
     let itad_key = vault
         .get_secret(SecretKey::ItadApiKey)
         .map_err(|e| CliError::StorageConfig(e.to_string()))?;
 
-    let gp = Arc::new(GamerPowerProvider::new(None)?);
+    let gp = Arc::new(
+        GamerPowerProvider::new(None)?.with_platforms(settings.gamerpower_platforms.clone()),
+    );
     let steam = Arc::new(SteamStoreProvider::new(None)?);
     let itad = Arc::new(ItadProvider::new(itad_key, None)?);
-    let feeds = Arc::new(AuthorizedFeedProvider::new(Vec::new())?);
+    let feeds = Arc::new(AuthorizedFeedProvider::new(settings.feed_urls.clone())?);
     let verifier = SteamStoreProvider::new(None)?;
 
     let providers: Vec<Arc<dyn OfferProvider>> = vec![gp, steam, itad, feeds];
@@ -196,8 +201,8 @@ async fn handle_scan(paths: &AppPaths, args: &ScanArgs, json: bool) -> Result<()
     let _lock = ScanLock::try_acquire(&paths.scan_lock_path)?;
     let store = VaultStore::open(&paths.db_path)?;
     let vault = default_secret_store();
-    let registry = build_registry(&vault)?;
     let settings = store.load_settings()?;
+    let registry = build_registry(&vault, &settings)?;
 
     let summary = registry
         .run_scan(
@@ -328,7 +333,8 @@ async fn handle_providers(
 ) -> Result<(), CliError> {
     let store = VaultStore::open(&paths.db_path)?;
     let vault = default_secret_store();
-    let registry = build_registry(&vault)?;
+    let settings = store.load_settings()?;
+    let registry = build_registry(&vault, &settings)?;
     registry.sync_provider_metadata(&store)?;
     let providers = store.list_providers()?;
 
@@ -342,7 +348,6 @@ async fn handle_providers(
             Ok(())
         }
         ProvidersAction::Check => {
-            let settings = store.load_settings()?;
             let mut results = Vec::with_capacity(providers.len());
             let mut any_failed = false;
 
@@ -448,6 +453,7 @@ fn handle_config(paths: &AppPaths, args: ConfigArgs, json: bool) -> Result<(), C
         ConfigAction::Set { key, value } => {
             let mut settings = store.load_settings()?;
             apply_config_update(&mut settings, &key, &value)?;
+            let settings = settings.sanitized()?;
             store.save_settings(&settings)?;
             if json {
                 print_json(&settings)?;
@@ -524,6 +530,12 @@ fn apply_config_update(settings: &mut AppSettings, key: &str, value: &str) -> Re
         "quiet_hours_end" => {
             let _ = parse_hh_mm(value)?;
             settings.quiet_hours_end = value.trim().to_string();
+        }
+        "feed_urls" => {
+            settings.feed_urls = split_list(value);
+        }
+        "gamerpower_platforms" => {
+            settings.gamerpower_platforms = split_list(value);
         }
         other => {
             return Err(CliError::StorageConfig(format!(
@@ -610,7 +622,7 @@ async fn handle_daemon(paths: &AppPaths, args: &DaemonArgs) -> Result<(), CliErr
             .unwrap_or(settings.scan_interval_minutes),
     )?;
     let vault = default_secret_store();
-    let registry = Arc::new(build_registry(&vault)?);
+    let registry = Arc::new(build_registry(&vault, &settings)?);
 
     let config = SchedulerConfig {
         interval_minutes: interval,
@@ -670,7 +682,8 @@ fn handle_doctor(paths: &AppPaths, json: bool) -> Result<(), CliError> {
     let db_integrity = store.check_integrity()?;
     let schema_version = store.schema_version()?;
     let vault = default_secret_store();
-    let registry = build_registry(&vault)?;
+    let settings = store.load_settings()?;
+    let registry = build_registry(&vault, &settings)?;
     registry.sync_provider_metadata(&store)?;
     let provider_count = store.list_providers()?.len();
 
@@ -760,6 +773,19 @@ fn parse_bool(raw: &str) -> Result<bool, CliError> {
             "expected boolean true/false, got '{other}'"
         ))),
     }
+}
+
+/// Splits a comma-separated settings value into trimmed, non-empty entries.
+///
+/// Semantic validation (feed URL guard, platform whitelist) stays in
+/// [`sfv_core::AppSettings::sanitized`], which both the CLI and the desktop app call
+/// before persisting settings.
+fn split_list(raw: &str) -> Vec<String> {
+    raw.split(',')
+        .map(str::trim)
+        .filter(|entry| !entry.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 fn parse_offer_status(raw: &str) -> Result<OfferStatus, CliError> {

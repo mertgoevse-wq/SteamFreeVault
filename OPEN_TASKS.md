@@ -20,21 +20,22 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
   - The Dashboard and store filters ship. Non-Steam rows render `Unsupported` honestly.
 - [ ] Milestone 20: Phase 2 release
   - Blocked on Milestone 16–18.
-- [ ] Widen GamerPower beyond Steam — the provider filters to Steam at
-  `gamerpower.rs:89` and requests `platform=steam` at `:215,226`. A platform-parameter
-  refactor with tests is needed.
-- [ ] Make `AuthorizedFeedProvider` configurable — it is constructed with
-  `Vec::new()` at `apps/desktop/src-tauri/src/state.rs:56`, so it discovers nothing.
-
-## Brag output (Waves M and O)
-
-- [x] Correct `brag-output/brag-plan.md` and `composition/Root.tsx` so they state only
-  what the code does: three live sources, five `Unsupported` adapters, keyring vault,
-  URL guard, unencrypted atomic backups, version `1.0.0`.
-- [x] Make the composition renderable and measure the result: `tsc --noEmit` exit 0;
-  poster 1920x1080; video h264, 1920x1080, 30 fps, 600 frames, 20.000 s, 1067499 bytes.
-- [ ] Publish the rendered media. `brag-output/composition/out/` is gitignored, so the
-  video and poster exist only locally and are not attached to any release yet.
+- [x] Widen GamerPower beyond Steam — `GamerPowerProvider::with_platforms` takes the
+  configured platform scope (`crates/sfv-providers/src/gamerpower.rs`), the defaults to
+  `steam` stay unchanged, and `SUPPORTED_GAMERPOWER_PLATFORMS` in
+  `crates/sfv-core/src/domain.rs` whitelists the slugs the UI may offer. Covered by
+  `provider_tests.rs`.
+- [x] Make `AuthorizedFeedProvider` configurable — it now takes the persisted
+  `feed_urls` setting in both `apps/desktop/src-tauri/src/state.rs` and
+  `apps/cli/src/commands.rs`. Entries are validated by
+  `url_guard::validate_feed_url` inside `AppSettings::sanitized()` before they are stored,
+  and the provider re-validates at request time.
+- [x] Settings validation lives in one place — `AppSettings::sanitized()` replaced the
+  per-surface copies in the Tauri command and the CLI; `sanitize_settings` in
+  `apps/desktop/src-tauri/src/commands.rs` is now a thin wrapper.
+- [ ] Frontend e2e coverage for the new settings section — the feed/platform UI is
+  covered by `SettingsView` unit tests and the Playwright language test, but no e2e test
+  drives feed entry yet.
 
 ## Brag output (Waves M and O)
 
@@ -51,7 +52,8 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
 - [x] `PROJECT_STATUS.md` no longer claims working Epic/GOG/Amazon/itch/IndieGala
   integrations; it states the skeleton status and cites the lines that prove it.
 - [x] `ROADMAP.md` marks Milestone 16–18 `[~]` and Milestone 20 `[ ]`.
-- [x] Test count corrected from "51+" to the measured 99 workspace tests.
+- [x] Test count corrected from "51+" to the measured 99 workspace tests, then to 115
+  after the Wave D settings-validation work.
 - [x] `docs/HANDOFF.md` no longer presents the old `feature/universal-gaming-vault` branch or
   stale HEAD as current; it now carries a dated section that points to `main` and the
   Aurora tracking documents.

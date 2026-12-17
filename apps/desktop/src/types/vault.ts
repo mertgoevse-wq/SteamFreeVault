@@ -217,6 +217,8 @@ export interface AppSettings {
   enabled_categories: OfferCategory[];
   enabled_notifications: NotificationCategory[];
   auto_check_updates: boolean;
+  feed_urls: string[];
+  gamerpower_platforms: string[];
 }
 
 export interface OfferFilter {
@@ -345,3 +347,19 @@ export const ALL_NOTIFICATION_CATEGORIES: readonly NotificationCategory[] = [
 ] as const;
 
 export const SCAN_INTERVAL_OPTIONS: readonly number[] = [15, 30, 60, 120, 240, 360, 720, 1440] as const;
+
+export const SUPPORTED_GAMERPOWER_PLATFORMS: readonly string[] = [
+  'steam',
+  'pc',
+  'epic',
+  'gog',
+  'itch',
+  'ps4',
+  'ps5',
+  'xbox-one',
+  'xbox-series-xs',
+  'switch',
+  'android',
+  'ios',
+  'vr',
+] as const;
