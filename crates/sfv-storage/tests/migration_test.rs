@@ -5,7 +5,7 @@ use std::path::Path;
 use rusqlite::Connection;
 use sfv_storage::{migrations::apply_migrations, VaultStore};
 
-const LATEST_VERSION: i64 = 20_261_216_000_002;
+const LATEST_VERSION: i64 = 20_261_217_000_001;
 
 fn legacy_database(conn: &Connection) {
     // Historical SQL is fixture setup only; every upgrade runs through apply_migrations.
@@ -72,7 +72,7 @@ fn fresh_database_uses_registered_universal_migrations() {
     ] {
         assert_eq!(count(&conn, table), 0);
     }
-    assert_eq!(count(&conn, "schema_migrations"), 3);
+    assert_eq!(count(&conn, "schema_migrations"), 4);
     assert!(conn
         .execute(
             "INSERT INTO universal_entitlements VALUES (
@@ -163,7 +163,7 @@ fn repeating_runner_preserves_migration_timestamps_and_later_products() {
 
     apply_migrations(&mut conn).unwrap();
 
-    assert_eq!(count(&conn, "schema_migrations"), 3);
+    assert_eq!(count(&conn, "schema_migrations"), 4);
     assert_eq!(
         conn.query_row(
             "SELECT COUNT(*) FROM schema_migrations WHERE applied_at = 'original'",
@@ -171,7 +171,7 @@ fn repeating_runner_preserves_migration_timestamps_and_later_products() {
             |row| row.get::<_, i64>(0)
         )
         .unwrap(),
-        3
+        4
     );
     assert_eq!(
         conn.query_row(

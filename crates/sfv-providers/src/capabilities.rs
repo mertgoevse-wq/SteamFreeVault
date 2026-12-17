@@ -90,6 +90,41 @@ impl Default for StoreCapabilityRegistry {
             "Steam product key activation".into(),
         );
 
+        reg.set(
+            StoreId::Epic,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "Epic Games Store free promotions discovery".into(),
+        );
+
+        reg.set(
+            StoreId::Gog,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "GOG free catalog discovery".into(),
+        );
+
+        reg.set(
+            StoreId::ItchIo,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "itch.io free games discovery".into(),
+        );
+
+        reg.set(
+            StoreId::AmazonGaming,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "Amazon Prime Gaming free games discovery".into(),
+        );
+
+        reg.set(
+            StoreId::IndieGala,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "IndieGala Freebies discovery".into(),
+        );
+
         // Non-Steam integrations are not implemented. Missing entries resolve to Unsupported.
 
         reg

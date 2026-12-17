@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🎮 SteamFreeVault v1.0.0
+# 🎮 Project Aurora — SteamFreeVault v2.0.0
 
 <p align="center">
-  <strong>Die ultimative, sichere und performante Rust- & Tauri-Desktop- sowie CLI-Suite zum Entdecken, Verwalten und Beanspruchen dauerhaft kostenloser Steam-Spiele und DLCs</strong>
+  <strong>Project Aurora — Die universelle Spielewand, Game Cinema & Secure Claim Suite</strong>
 </p>
 
 <p align="center">

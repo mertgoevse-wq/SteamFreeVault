@@ -286,3 +286,118 @@ async fn rate_limited_provider_marks_health_and_propagates_retry_after() {
     let stats = store.list_providers().unwrap();
     assert_eq!(stats[0].health, ProviderHealthStatus::RateLimited);
 }
+
+#[test]
+fn parses_epic_free_games_payload() {
+    let adapter = sfv_providers::EpicStoreAdapter::new();
+    let fixture = r#"{
+        "data": {
+            "Catalog": {
+                "searchStore": {
+                    "elements": [
+                        {
+                            "title": "Submerged",
+                            "description": "Explore ancient ruins.",
+                            "keyImages": [{"type": "Thumbnail", "url": "https://epic.com/img.jpg"}],
+                            "price": {
+                                "totalPrice": {
+                                    "discountPrice": 0,
+                                    "originalPrice": 1499,
+                                    "currencyCode": "USD"
+                                }
+                            },
+                            "catalogNs": {"mappings": [{"pageSlug": "submerged-slug"}]}
+                        }
+                    ]
+                }
+            }
+        }
+    }"#;
+    let offers = adapter.parse_payload(fixture).unwrap();
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "Submerged");
+    assert_eq!(offers[0].store_id, sfv_core::StoreId::Epic);
+    assert_eq!(offers[0].current_price_cents, 0);
+    assert_eq!(offers[0].original_price_cents, 1499);
+}
+
+#[test]
+fn parses_gog_free_games_payload() {
+    let adapter = sfv_providers::GogStoreAdapter::new();
+    let fixture = r#"{
+        "products": [
+            {
+                "id": "1234567890",
+                "title": "Beneath a Steel Sky",
+                "price": {
+                    "final": "0",
+                    "base": "599",
+                    "currency": "USD"
+                }
+            }
+        ]
+    }"#;
+    let offers = adapter.parse_payload(fixture).unwrap();
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "Beneath a Steel Sky");
+    assert_eq!(offers[0].store_id, sfv_core::StoreId::Gog);
+    assert_eq!(offers[0].current_price_cents, 0);
+    assert_eq!(offers[0].original_price_cents, 599);
+}
+
+#[test]
+fn parses_itch_payload() {
+    let adapter = sfv_providers::ItchIoAdapter::new();
+    let fixture = r#"{
+        "games": [
+            {
+                "id": 999,
+                "title": "Itch Free Game",
+                "url": "https://example.itch.io/game",
+                "price": "0"
+            }
+        ]
+    }"#;
+    let offers = adapter.parse_payload(fixture).unwrap();
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "Itch Free Game");
+    assert_eq!(offers[0].store_id, sfv_core::StoreId::ItchIo);
+    assert_eq!(offers[0].current_price_cents, 0);
+}
+
+#[test]
+fn parses_amazon_payload() {
+    let adapter = sfv_providers::AmazonGamingAdapter::new();
+    let fixture = r#"{
+        "items": [
+            {
+                "id": "amz-1",
+                "title": "Prime Game",
+                "price": "0"
+            }
+        ]
+    }"#;
+    let offers = adapter.parse_payload(fixture).unwrap();
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "Prime Game");
+    assert_eq!(offers[0].store_id, sfv_core::StoreId::AmazonGaming);
+    assert_eq!(offers[0].current_price_cents, 0);
+}
+
+#[test]
+fn parses_indiegala_payload() {
+    let adapter = sfv_providers::IndieGalaAdapter::new();
+    let fixture = r#"{
+        "freebies": [
+            {
+                "id": "ig-1",
+                "title": "IndieGala Free Game"
+            }
+        ]
+    }"#;
+    let offers = adapter.parse_payload(fixture).unwrap();
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].title, "IndieGala Free Game");
+    assert_eq!(offers[0].store_id, sfv_core::StoreId::IndieGala);
+    assert_eq!(offers[0].current_price_cents, 0);
+}

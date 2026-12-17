@@ -22,6 +22,10 @@ const MIGRATIONS: &[Migration] = &[
         version: 20_261_216_000_002,
         sql: include_str!("../migrations/20261216000002_remove_synthetic_account.sql"),
     },
+    Migration {
+        version: 20_261_217_000_001,
+        sql: include_str!("../migrations/20261217000001_dlc_guardian.sql"),
+    },
 ];
 
 pub(crate) fn validate_database(conn: &Connection) -> Result<(), StorageError> {

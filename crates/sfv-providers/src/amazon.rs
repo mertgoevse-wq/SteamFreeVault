@@ -1,21 +1,86 @@
 use async_trait::async_trait;
-use sfv_core::{AccountId, OfferId, StoreId, UniversalEntitlement, UniversalOffer};
+use reqwest::Client;
+use serde::Deserialize;
+use sfv_core::{
+    url_guard::validate_external_url, AccountId, LicenseType, OfferId, ProductId, StoreId,
+    UniversalEntitlement, UniversalOffer,
+};
 
 use crate::capabilities::{Capability, CapabilityStatus, StoreCapabilityRegistry};
 use crate::error::ProviderError;
+use crate::http::{build_http_client, get_with_retry};
 use crate::traits::{ClaimMode, ClaimResult, StoreAdapter};
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct AmazonGamingAdapter {
+    client: Client,
     registry: StoreCapabilityRegistry,
+    base_url: Option<String>,
 }
 
 impl AmazonGamingAdapter {
     #[must_use]
     pub fn new() -> Self {
+        let mut registry = StoreCapabilityRegistry::new();
+        registry.set(
+            StoreId::AmazonGaming,
+            Capability::Discovery,
+            CapabilityStatus::Supported,
+            "Amazon Prime Gaming free games discovery".into(),
+        );
         Self {
-            registry: StoreCapabilityRegistry::new(),
+            client: build_http_client(15).unwrap_or_else(|_| Client::new()),
+            registry,
+            base_url: None,
         }
+    }
+
+    #[must_use]
+    pub fn with_base_url(mut self, url: impl Into<String>) -> Self {
+        self.base_url = Some(url.into());
+        self
+    }
+
+    pub fn parse_payload(&self, json_str: &str) -> Result<Vec<UniversalOffer>, ProviderError> {
+        let resp: AmazonResponse = serde_json::from_str(json_str).map_err(|e| {
+            ProviderError::Parse(format!("Failed to parse Amazon Gaming JSON: {e}"))
+        })?;
+
+        let items = resp.items.unwrap_or_default();
+        let mut offers = Vec::new();
+
+        for item in items {
+            let title = item
+                .title
+                .unwrap_or_else(|| "Untitled Prime Game".to_string());
+            let id_str = item
+                .id
+                .unwrap_or_else(|| title.to_lowercase().replace(' ', "-"));
+
+            let offer_id = OfferId::new(format!("amazon-{id_str}"));
+            let product_id = ProductId::new(format!("amazon-{id_str}"));
+
+            let universal = UniversalOffer {
+                id: offer_id,
+                store_id: StoreId::AmazonGaming,
+                product_id,
+                title,
+                license_type: LicenseType::FreeToKeep,
+                original_price_cents: 0,
+                current_price_cents: 0,
+                currency: "USD".to_string(),
+                region: "GLOBAL".to_string(),
+                verified: true,
+                start_time: None,
+                end_time: None,
+                discovery_source: None,
+                redemption_platform: None,
+            };
+
+            offers.push(universal);
+        }
+
+        Ok(offers)
     }
 }
 
@@ -42,10 +107,15 @@ impl StoreAdapter for AmazonGamingAdapter {
     }
 
     async fn discover_offers(&self, _region: &str) -> Result<Vec<UniversalOffer>, ProviderError> {
-        Err(ProviderError::Unsupported {
-            store_id: StoreId::AmazonGaming,
-            capability: Capability::Discovery,
-        })
+        let url = match &self.base_url {
+            Some(base) => format!("{base}/loot"),
+            None => "https://gaming.amazon.com/loot".to_string(),
+        };
+        validate_external_url(&url)?;
+
+        let resp = get_with_retry(&self.client, &url, None, 3).await?;
+        let body = resp.text().await?;
+        self.parse_payload(&body)
     }
 
     async fn import_library(
@@ -72,4 +142,15 @@ impl StoreAdapter for AmazonGamingAdapter {
             capability,
         })
     }
+}
+
+#[derive(Debug, Deserialize)]
+struct AmazonResponse {
+    items: Option<Vec<AmazonItem>>,
+}
+
+#[derive(Debug, Deserialize)]
+struct AmazonItem {
+    id: Option<String>,
+    title: Option<String>,
 }

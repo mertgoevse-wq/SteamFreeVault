@@ -1,4 +1,5 @@
 pub mod classify;
+pub mod dlc;
 pub mod domain;
 pub mod error;
 pub mod logging;
@@ -10,6 +11,7 @@ pub mod url_guard;
 pub use classify::{
     classify_offer, sort_offers_by_priority, ClassificationInput, ClassificationOutcome,
 };
+pub use dlc::{evaluate_dlc_compatibility, DlcCompatibilityState};
 pub use domain::*;
 pub use error::CoreError;
 pub use universal_ids::*;

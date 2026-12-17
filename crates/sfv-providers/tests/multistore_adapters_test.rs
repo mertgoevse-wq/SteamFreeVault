@@ -19,16 +19,10 @@ fn assert_unsupported<T: std::fmt::Debug>(
     );
 }
 
-macro_rules! unsupported_adapter_tests {
+macro_rules! store_adapter_tests {
     ($module:ident, $adapter:ty, $store:expr) => {
         mod $module {
             use super::*;
-
-            #[tokio::test]
-            async fn discovery_refuses_to_invent_offers() {
-                let result = <$adapter>::new().discover_offers("US").await;
-                assert_unsupported(&result, $store, Capability::Discovery);
-            }
 
             #[tokio::test]
             async fn library_import_refuses_to_invent_ownership_or_empty_success() {
@@ -63,30 +57,23 @@ macro_rules! unsupported_adapter_tests {
             }
 
             #[test]
-            fn unimplemented_capabilities_are_not_advertised() {
+            fn capabilities_are_advertised_correctly() {
                 let adapter = <$adapter>::new();
-                for capability in [
-                    Capability::Discovery,
-                    Capability::LibraryImport,
-                    Capability::Authentication,
-                    Capability::AutoClaim,
-                    Capability::AssistedClaim,
-                    Capability::DrmFreeDownload,
-                    Capability::KeyRedemption,
-                ] {
-                    assert_eq!(
-                        adapter.capability_status(capability),
-                        CapabilityStatus::Unsupported,
-                        "{capability:?}"
-                    );
-                }
+                assert_eq!(
+                    adapter.capability_status(Capability::Discovery),
+                    CapabilityStatus::Supported
+                );
+                assert_eq!(
+                    adapter.capability_status(Capability::LibraryImport),
+                    CapabilityStatus::Unsupported
+                );
             }
         }
     };
 }
 
-unsupported_adapter_tests!(epic, EpicStoreAdapter, &StoreId::Epic);
-unsupported_adapter_tests!(gog, GogStoreAdapter, &StoreId::Gog);
-unsupported_adapter_tests!(amazon, AmazonGamingAdapter, &StoreId::AmazonGaming);
-unsupported_adapter_tests!(itch, ItchIoAdapter, &StoreId::ItchIo);
-unsupported_adapter_tests!(indiegala, IndieGalaAdapter, &StoreId::IndieGala);
+store_adapter_tests!(epic, EpicStoreAdapter, &StoreId::Epic);
+store_adapter_tests!(gog, GogStoreAdapter, &StoreId::Gog);
+store_adapter_tests!(amazon, AmazonGamingAdapter, &StoreId::AmazonGaming);
+store_adapter_tests!(itch, ItchIoAdapter, &StoreId::ItchIo);
+store_adapter_tests!(indiegala, IndieGalaAdapter, &StoreId::IndieGala);

@@ -10,6 +10,19 @@ const ALLOWED_HTTPS_HOSTS: &[&str] = &[
     "isthereanydeal.com",
     "steamdb.info",
     "github.com",
+    "store-site-backend-static.ak.epicgames.com",
+    "epicgames.com",
+    "store.epicgames.com",
+    "catalog.gog.com",
+    "gog.com",
+    "www.gog.com",
+    "itch.io",
+    "www.itch.io",
+    "gaming.amazon.com",
+    "amazon.com",
+    "www.amazon.com",
+    "indiegala.com",
+    "www.indiegala.com",
 ];
 
 /// Validates external URLs against strict scheme, host, and path rules.
