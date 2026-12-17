@@ -10,6 +10,28 @@ after its change is committed and its gates run against the real tree.
 
 ## Done
 
+### 2026-12-17 — Widened canvas above 1440px
+
+- Measured the defect first: at 2560px the `.main-column` was 2312px wide while
+  `.page-main` stayed capped at 1440px, so `leftGap` was 0 and `rightGap` 872. All of the
+  spare width sat in one dead strip on the right.
+- Wrote two Playwright cases first (`ultrawide-1920`, `ultrawide-2560`) that assert a
+  `.page-main` width above 1440px, symmetric side gaps within 2px, and no horizontal
+  overflow. Both failed with `Expected: > 1440` / `Received: 1440`.
+- `layout.css`: a `@media (min-width: 1441px)` band relaxes the cap to 1800px, centres
+  the column with `margin-inline: auto`, and widens the horizontal padding to `--space-8`.
+  The 1440px base cap stays, because an uncapped column would stretch the three-column
+  grids past readability.
+- `components.css`: the same band raises card and masthead padding to `--space-6` and the
+  masthead to 176px. `auto-fit` still decides the column count; the extra width becomes
+  breathing room, not a new column.
+- An earlier edit had pasted the `ULTRAWIDE_VIEWPORTS` declaration and its test block
+  twice, which broke collection with `Identifier 'ULTRAWIDE_VIEWPORTS' has already been
+  declared`. The second copy was removed before the run counted.
+- A first green attempt failed on `Received: 1440` even though the source CSS was
+  correct: `vite preview` serves `dist/`, and the reused server still held the old build.
+  After `pnpm build` both cases passed. Recorded as Gate 16 in `docs/UNSLOP_AUDIT.md`.
+
 ### 2026-12-17 — Compact tablet band between 960px and 1199px
 
 - Wrote the two Playwright cases first in `e2e/app.spec.ts` (`tablet-1024` at 1024x768,

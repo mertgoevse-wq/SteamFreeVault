@@ -12,6 +12,11 @@ const TABLET_VIEWPORTS = [
   { name: 'tablet-1199', width: 1199, height: 900 },
 ] as const;
 
+const ULTRAWIDE_VIEWPORTS = [
+  { name: 'ultrawide-1920', width: 1920, height: 1080 },
+  { name: 'ultrawide-2560', width: 2560, height: 1440 },
+] as const;
+
 test.describe('SteamFreeVault desktop UI', () => {
   for (const vp of VIEWPORTS) {
     test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height}) without overflow`, async ({
@@ -61,6 +66,51 @@ test.describe('SteamFreeVault desktop UI', () => {
       // reachable, which is what the narrower masthead padding buys.
       const scanButton = page.getByRole('banner').getByRole('button', { name: 'Scan now' });
       await expect(scanButton).toBeEnabled();
+
+      const hasHorizontalOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasHorizontalOverflow).toBe(false);
+      expect(pageErrors).toEqual([]);
+    });
+  }
+
+  for (const vp of ULTRAWIDE_VIEWPORTS) {
+    test(`grows the content band and centres it at ${vp.name} (${vp.width}x${vp.height})`, async ({
+      page,
+    }) => {
+      const pageErrors: string[] = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/?harness=1');
+
+      await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
+
+      // Below the widened-canvas band the 1440px cap left the column hugging the
+      // sidebar with unused room on the right. Above it the cards have to breathe
+      // and the leftover space has to sit symmetrically instead of piling up on
+      // one side.
+      const geometry = await page.evaluate(() => {
+        const main = document.querySelector('.page-main');
+        const column = document.querySelector('.main-column');
+        if (!(main instanceof HTMLElement) || !(column instanceof HTMLElement)) {
+          return null;
+        }
+        const mainBox = main.getBoundingClientRect();
+        const columnBox = column.getBoundingClientRect();
+        return {
+          mainWidth: mainBox.width,
+          leftGap: mainBox.left - columnBox.left,
+          rightGap: columnBox.right - mainBox.right,
+        };
+      });
+
+      expect(geometry).not.toBeNull();
+      expect(geometry?.mainWidth).toBeGreaterThan(1440);
+
+      // A 2px tolerance absorbs sub-pixel rounding from the flex column.
+      expect(Math.abs((geometry?.leftGap ?? 0) - (geometry?.rightGap ?? 0))).toBeLessThanOrEqual(2);
 
       const hasHorizontalOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

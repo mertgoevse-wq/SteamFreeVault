@@ -34,7 +34,7 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
 - **Testing**: 129 workspace tests pass with `cargo test --workspace` (0 failed, run
   2026-12-17 against this working tree); `cargo test` in `apps/desktop/src-tauri` adds
   2 more. Frontend: `pnpm lint`, `pnpm typecheck`, `pnpm test` (46/46 across 6 files),
-  `pnpm build`, and `pnpm test:e2e` (12/12) all pass.
+  `pnpm build`, and `pnpm test:e2e` (14/14) all pass.
 - **Aurora UI (Wave D)**: eight palettes plus a system-following preference, all
   WCAG-checked by `node tools/palette-check.mjs` (`8 themes, 96 contrast checks, 0
   failure(s)`); collapsible sidebar, command palette with `Ctrl+K`, reduced-motion
@@ -46,8 +46,10 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
   trims padding instead of falling back to the phone drawer; covered by two Playwright
   viewport cases. The settings giveaway section has e2e coverage too: the feed URL field is
   driven through a rejected scheme, a rejected loopback address, an accepted public feed, and
-  removal, and the platform grid is proven to keep at least one entry. Open in this wave: a
-  widened-canvas band above `1440px`.
+  removal, and the platform grid is proven to keep at least one entry. Above `1440px` the
+  reading-column cap relaxes to `1800px` and centres, so wide displays get symmetric
+  margins instead of one dead strip; the extra width goes into padding and a taller
+  masthead, and two Playwright cases cover 1920x1080 and 2560x1440.
 - **Security**: user-configured feed URLs are screened lexically by
   `url_guard::validate_feed_url` and again after DNS resolution by
   `sfv_providers::http::GuardedResolver`, which also re-validates redirect targets. The

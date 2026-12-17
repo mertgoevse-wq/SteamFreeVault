@@ -529,3 +529,144 @@ in `GuardedResolver` are proven by the Rust tests recorded in Gates 9 and 10. No
 was actually fetched, so no third-party endpoint was contacted.
 
 Status: PASS
+
+## Gate 16: widened canvas above 1440px
+
+Date: 2026-12-17
+Scope: `apps/desktop/src/styles/layout.css`, `apps/desktop/src/styles/components.css`,
+`apps/desktop/e2e/app.spec.ts`
+
+### What changed
+
+Above 1440px the layout used to strand every spare pixel on the right: a 2560px display
+measured `.main-column` at 2312px, `.page-main` at 1440px, `leftGap` 0 and `rightGap` 872.
+The reading-column cap is right for a laptop, where long lines hurt, but past it the column
+has to centre and use the room.
+
+- `layout.css` gains a `@media (min-width: 1441px)` band that sets `max-width: 1800px`,
+  `margin-inline: auto`, and horizontal padding `--space-8`, leaving the 1440px base cap and
+  the `960-1199px` and `959px` bands untouched. The cap still exists on purpose: an uncapped
+  column would stretch the three-column grids into unreadable 400px-wide invites.
+- `components.css` gains the matching band: card and masthead padding `--space-6`,
+  `surface-card-compact` `--space-5`, masthead `min-height: 176px`. `auto-fit` still decides
+  the column count, so the extra width becomes breathing room rather than a new column.
+
+### Tests were written first
+
+Two Playwright cases (`grows the content band and centres it at ultrawide-1920` and
+`ultrawide-2560`) assert `.page-main` width above 1440px, `leftGap` and `rightGap` symmetric
+within a 2px tolerance for the flex column's sub-pixel rounding, and no horizontal overflow.
+The first run failed with the recorded defect:
+
+```
+Expected: > 1440
+Received:   1440
+```
+
+An earlier edit had also pasted the `ULTRAWIDE_VIEWPORTS` declaration and its test block
+twice, which broke collection with `SyntaxError: Identifier 'ULTRAWIDE_VIEWPORTS' has
+already been declared. (20:6)` and `Error: No tests found.`. The second copy was deleted
+before any result was recorded.
+
+### Build artefact note
+
+A first attempt with the correct source CSS still reported `Received: 1440`. `vite preview`
+serves `dist/`, and the Playwright `reuseExistingServer` path kept the preview server on the
+stale build. `grep -o "min-width: 1441px" dist/assets/*.css` returned nothing. After
+`pnpm build` (28.73 kB CSS) both cases passed. Any CSS change in this repo needs a build
+before `playwright test` means anything.
+
+### Automated checks executed
+
+1. `pnpm --dir apps/desktop exec playwright test e2e/app.spec.ts -g "grows the content band"`:
+   2 failed before the CSS (`Expected: > 1440`, `Received: 1440`), 2 passed in 2.6 s after
+   the build.
+2. `pnpm --dir apps/desktop test:e2e`: 14 of 14 pass in 11.6 s (4 viewport, 2 tablet, 2
+   ultrawide, Discover, theme/language, feed URLs, platforms, mobile drawer, empty/error).
+3. `pnpm --dir apps/desktop lint` exits 0 with no output.
+4. `pnpm --dir apps/desktop typecheck` exits 0 with no output.
+5. `pnpm --dir apps/desktop test`: 46 tests across 6 files pass in 11.6 s. No unit test was
+   added, because the changed surface is CSS geometry that only a real layout engine shows.
+6. `node tools/palette-check.mjs`: `8 themes, 96 contrast checks, 0 failure(s)`. No colour
+   token changed, so this is a guard against accidental drift.
+7. No Rust source changed, so no cargo gate was re-run in this step.
+
+### What this gate does not claim
+
+The assertions read the harness build in `vite preview`, not the Tauri webview, and they
+cover two fixed viewports rather than a sweep. They do not prove that a 3440px ultrawide or
+a fractional DPI setting behaves identically. The 2px tolerance deliberately hides sub-pixel
+rounding and would also hide a 2px asymmetry.
+
+Status: PASS
+
+
+## Gate 16: widened canvas above 1440px
+
+Date: 2026-12-17
+Scope: `apps/desktop/src/styles/layout.css`, `apps/desktop/src/styles/components.css`,
+`apps/desktop/e2e/app.spec.ts`
+
+### What changed
+
+Above 1440px the layout used to strand every spare pixel on the right: a 2560px display
+measured `.main-column` at 2312px, `.page-main` at 1440px, `leftGap` 0 and `rightGap` 872.
+The reading-column cap is right for a laptop, where long lines hurt, but past it the column
+has to centre and use the room.
+
+- `layout.css` gains a `@media (min-width: 1441px)` band that sets `max-width: 1800px`,
+  `margin-inline: auto`, and horizontal padding `--space-8`, leaving the 1440px base cap and
+  the `960-1199px` and `959px` bands untouched. The cap still exists on purpose: an uncapped
+  column would stretch the three-column grids into unreadable 400px-wide invites.
+- `components.css` gains the matching band: card and masthead padding `--space-6`,
+  `surface-card-compact` `--space-5`, masthead `min-height: 176px`. `auto-fit` still decides
+  the column count, so the extra width becomes breathing room rather than a new column.
+
+### Tests were written first
+
+Two Playwright cases (`grows the content band and centres it at ultrawide-1920` and
+`ultrawide-2560`) assert `.page-main` width above 1440px, `leftGap` and `rightGap` symmetric
+within a 2px tolerance for the flex column's sub-pixel rounding, and no horizontal overflow.
+The first run failed with the recorded defect:
+
+```
+Expected: > 1440
+Received:   1440
+```
+
+An earlier edit had also pasted the `ULTRAWIDE_VIEWPORTS` declaration and its test block
+twice, which broke collection with `SyntaxError: Identifier 'ULTRAWIDE_VIEWPORTS' has
+already been declared. (20:6)` and `Error: No tests found.`. The second copy was deleted
+before any result was recorded.
+
+### Build artefact note
+
+A first attempt with the correct source CSS still reported `Received: 1440`. `vite preview`
+serves `dist/`, and the Playwright `reuseExistingServer` path kept the preview server on the
+stale build. `grep -o "min-width: 1441px" dist/assets/*.css` returned nothing. After
+`pnpm build` (28.73 kB CSS) both cases passed. Any CSS change in this repo needs a build
+before `playwright test` means anything.
+
+### Automated checks executed
+
+1. `pnpm --dir apps/desktop exec playwright test e2e/app.spec.ts -g "grows the content band"`:
+   2 failed before the CSS (`Expected: > 1440`, `Received: 1440`), 2 passed in 2.6 s after
+   the build.
+2. `pnpm --dir apps/desktop test:e2e`: 14 of 14 pass in 11.6 s (4 viewport, 2 tablet, 2
+   ultrawide, Discover, theme/language, feed URLs, platforms, mobile drawer, empty/error).
+3. `pnpm --dir apps/desktop lint` exits 0 with no output.
+4. `pnpm --dir apps/desktop typecheck` exits 0 with no output.
+5. `pnpm --dir apps/desktop test`: 46 tests across 6 files pass in 11.6 s. No unit test was
+   added, because the changed surface is CSS geometry that only a real layout engine shows.
+6. `node tools/palette-check.mjs`: `8 themes, 96 contrast checks, 0 failure(s)`. No colour
+   token changed, so this is a guard against accidental drift.
+7. No Rust source changed, so no cargo gate was re-run in this step.
+
+### What this gate does not claim
+
+The assertions read the harness build in `vite preview`, not the Tauri webview, and they
+cover two fixed viewports rather than a sweep. They do not prove that a 3440px ultrawide or
+a fractional DPI setting behaves identically. The 2px tolerance deliberately hides sub-pixel
+rounding and would also hide a 2px asymmetry.
+
+Status: PASS

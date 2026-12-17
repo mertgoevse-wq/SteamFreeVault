@@ -1104,6 +1104,25 @@
   }
 }
 
+/* Widened canvas, matching the 1441px rule in `layout.css`. The extra width
+   goes into the hero and the card gutters rather than into any new column:
+   `auto-fit` already decides the column count, and a wider card simply has
+   roomier padding around the same content. */
+@media (min-width: 1441px) {
+  .surface-card,
+  .masthead-scrim {
+    padding: var(--space-6);
+  }
+
+  .surface-card-compact {
+    padding: var(--space-5);
+  }
+
+  .masthead-card {
+    min-height: 176px;
+  }
+}
+
 @media (max-width: 959px) {
   .toast-region {
     right: var(--space-3);

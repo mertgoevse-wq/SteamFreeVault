@@ -11,6 +11,12 @@ Format follows Keep a Changelog and Semantic Versioning.
 - Data export no longer fails when the object URL for the browser download is unavailable. `triggerBrowserDownload` in `apps/desktop/src/lib/ipc.ts` treats the download as best-effort (try/catch), so the export notice renders and the exported content is kept even when `URL.createObjectURL` throws under Vitest 5's jsdom environment.
 
 ### Changed
+- Widened canvas above 1440 px. Past the reading-column cap the layout no longer strands
+  all spare width on the right: `layout.css` relaxes `max-width` to 1800 px, centres the
+  column with `margin-inline: auto`, and widens horizontal page padding to `--space-8`;
+  `components.css` raises card and masthead padding to `--space-6` and the masthead to
+  176 px. Two Playwright cases (1920x1080 and 2560x1440) assert the widened band, margins
+  symmetric within 2 px, and no horizontal overflow. Suite is now 14 cases.
 - Settings validation moved into `AppSettings::sanitized()` (`crates/sfv-core/src/domain.rs`). The Tauri `update_settings` command, the CLI `config set` handler, and the React settings form now share one contract instead of three copies; `sanitize_settings` in `apps/desktop/src-tauri/src/commands.rs` is a thin wrapper around it.
 - `SUPPORTED_INTERVAL_MINUTES` in `sfv-scheduler` re-exports `sfv_core::SUPPORTED_SCAN_INTERVAL_MINUTES` so the scheduler and the settings validator cannot drift apart.
 - Dependabot dependency bumps merged into `main`: `quick-xml` 0.41 → 0.42 (str-based API), `rand` 0.8 → 0.10 (`rand::rng()` and the `RngExt` trait), `rusqlite` 0.41 → 0.44, `typescript` 5.9 → 6.0.3, `vitest` 5.1.2, `jsdom` 31.3.0, `globals` 17.15.0, `lucide-react`, plus GitHub Actions bumps (`actions/checkout`, `actions/setup-node`, `actions/download-artifact`, `pnpm/action-setup`, `gitleaks-action`).

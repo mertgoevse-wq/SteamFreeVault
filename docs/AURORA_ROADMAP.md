@@ -144,7 +144,15 @@ Delivered against the real tree; every number below was measured, not estimated:
   `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
   `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
   `pnpm test` 46 passed across 6 files, `pnpm build` successful, `pnpm test:e2e`
-  12 passed.
+  14 passed.
+- **Widened canvas above `1440px`** (follow-up commit): the reading-column cap relaxes to
+  `1800px` and centres with `margin-inline: auto`, so a 2560px display gets symmetrical
+  side margins instead of one dead strip. The extra width goes into horizontal page
+  padding (`--space-8`), card and masthead padding (`--space-6`), and a taller 176px
+  masthead; the `auto-fit` grids still decide the column count. Two Playwright cases
+  (1920x1080 and 2560x1440) assert the widened band, symmetric margins within 2px, and
+  no horizontal overflow. The new cases failed first with `Expected: > 1440` /
+  `Received: 1440`, which is the recorded defect, and the suite is 14 passing.
 
-Still open and tracked in `OPEN_TASKS.md`: a widened-canvas band above `1440px`.
+The widened-canvas band closes the last open layout item of this wave.
 

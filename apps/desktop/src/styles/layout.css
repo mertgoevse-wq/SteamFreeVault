@@ -221,6 +221,20 @@
   display: none;
 }
 
+/* Widened canvas. Up to 1440px the reading column cap keeps lines short on a
+   laptop. Past it the cap left the column pinned to the sidebar with all of the
+   leftover width stranded on the right. Here the cap relaxes to 1800px and the
+   column centres itself, so a 2560px display gets symmetrical side margins
+   instead of one dead strip. The cap still matters: an uncapped column would
+   stretch the three-column grids into unreadable 400px-wide invites. */
+@media (min-width: 1441px) {
+  .page-main {
+    max-width: 1800px;
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-8);
+  }
+}
+
 /* Compact tablet band. The 960px breakpoint switches the sidebar to a drawer;
    everything from 960px up still renders it in flow, but at full 248px width the
    content column loses too much room for the three-column grids to survive. The
