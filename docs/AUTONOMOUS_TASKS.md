@@ -129,6 +129,40 @@ after its change is committed and its gates run against the real tree.
 - Wrote `docs/FEATURE_EVIDENCE_MATRIX.md`, `docs/PRODUCT_VISION.md`,
   `docs/AURORA_ROADMAP.md`, this log.
 
+### 2026-12-17 - Settings giveaway e2e coverage (test-first)
+
+- Wrote both Playwright cases before touching any product code. The first run failed
+  collection with two `duplicate test title` errors, because an earlier edit had inserted the
+  same two blocks twice. Removed the duplicate range and re-ran.
+- `validates, adds, and removes giveaway feed URLs in settings` drives the URL field through
+  a rejected `ftp` scheme, a rejected loopback address, an accepted public https feed, and
+  removal. Asserts the disabled submit button, the inline `role="alert"`, the normalised list
+  entry, and the cleared draft.
+- `keeps at least one GamerPower platform enabled` proves the grid cannot be emptied:
+  unchecking the last box leaves `steam` checked, because `normalizeGamerpowerPlatforms`
+  falls back to `['steam']`.
+- Gates: `pnpm test:e2e` 12 passed (8.9 s), `pnpm lint` 0, `pnpm typecheck` 0,
+  `pnpm test` 46 passed across 6 files. No Rust change, so no cargo gate re-run.
+- No production code changed, so every claim in this entry is about test coverage, not about
+  a new feature.
+
+### 2026-12-17 - Settings giveaway e2e coverage (test-first)
+
+- Wrote both Playwright cases before touching any product code. The first run failed
+  collection with two `duplicate test title` errors, because an earlier edit had inserted the
+  same two blocks twice. Removed the duplicate range and re-ran.
+- `validates, adds, and removes giveaway feed URLs in settings` drives the URL field through
+  a rejected `ftp` scheme, a rejected loopback address, an accepted public https feed, and
+  removal. Asserts the disabled submit button, the inline `role="alert"`, the normalised list
+  entry, and the cleared draft.
+- `keeps at least one GamerPower platform enabled` proves the grid cannot be emptied:
+  unchecking the last box leaves `steam` checked, because `normalizeGamerpowerPlatforms`
+  falls back to `['steam']`.
+- Gates: `pnpm test:e2e` 12 passed (8.9 s), `pnpm lint` 0, `pnpm typecheck` 0,
+  `pnpm test` 46 passed across 6 files. No Rust change, so no cargo gate re-run.
+- No production code changed, so every claim in this entry is about test coverage, not about
+  a new feature.
+
 ## Queued
 
 - Correct `PROJECT_STATUS.md` and `ROADMAP.md` to stop calling Milestone 16–20 "live

@@ -94,5 +94,9 @@ Wave-level work is tracked in `docs/AURORA_ROADMAP.md`; the running log is
   reflow, so no column disappears and nothing below `960px` changes. Two Playwright cases
   (1024x768 and 1199x900) assert the sidebar width, the hidden `Menu` button, and the absence
   of horizontal overflow. Still open: a band above `1440px` for very wide canvases.
-- [ ] Frontend e2e coverage for the settings feed/platform section (moved here from
-  Phase 2 because it is the same Playwright suite).
+- [x] Frontend e2e coverage for the settings feed/platform section (moved here from
+  Phase 2 because it is the same Playwright suite). Two cases: the feed URL field rejects a
+  non-https scheme and a loopback address, accepts a public https feed, renders it back
+  normalised, clears the draft, and removes it again; the platform grid never empties,
+  because `normalizeGamerpowerPlatforms` falls back to `steam`. Suite is 12 passing.
+- [ ] Widened-canvas band above `1440px`.

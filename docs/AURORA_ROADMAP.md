@@ -131,12 +131,20 @@ Delivered against the real tree; every number below was measured, not estimated:
   drops card and masthead padding one step and shortens the masthead to 132px. The grids
   keep their `auto-fit` reflow, so no column is removed and the `959px` drawer rule is
   untouched. Covered by two Playwright viewport cases in `e2e/app.spec.ts`.
+- **Settings giveaway e2e coverage** (follow-up commit): two Playwright cases in
+  `e2e/app.spec.ts` close the remaining UI-selection gap of the settings form. The feed case
+  walks the URL field through a rejected `ftp` scheme, a rejected loopback address, an
+  accepted public https feed, and removal, asserting the disabled button, the inline
+  `role="alert"` hint, the normalised list entry, and the cleared draft. The platform case
+  proves unchecking the last checkbox leaves `steam` enabled, because
+  `normalizeGamerpowerPlatforms` refuses an empty set. Both run on the existing harness
+  fixture; no production mock data was added.
 - **Gates at the end of the wave**: `cargo fmt --all -- --check` clean,
   `cargo clippy --workspace --all-targets -- -D warnings` silent,
   `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
   `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
   `pnpm test` 46 passed across 6 files, `pnpm build` successful, `pnpm test:e2e`
-  10 passed.
+  12 passed.
 
 Still open and tracked in `OPEN_TASKS.md`: a widened-canvas band above `1440px`.
 

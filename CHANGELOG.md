@@ -22,6 +22,14 @@ Format follows Keep a Changelog and Semantic Versioning.
   column is removed, and nothing below 960 px changes.
 
 ### Added
+- Playwright coverage for the settings giveaway section. `validates, adds, and removes
+  giveaway feed URLs in settings` drives the URL field through three states (non-https
+  scheme, loopback address, public https feed), asserting the disabled submit button, the
+  inline `role="alert"` hint, the normalised list entry, the cleared draft, and the removal
+  path back to the empty hint. `keeps at least one GamerPower platform enabled` checks that
+  unchecking the last platform does not empty the set, because
+  `normalizeGamerpowerPlatforms` falls back to `steam`. Both run against the existing
+  harness fixture, so no production mock data was added. The suite is now 12 cases.
 - Transient toast confirmations (Wave D follow-up). `apps/desktop/src/components/ToastStack.tsx`
   renders a fixed, bounded stack in a `role="status"`/`aria-live="polite"` region; each toast
   owns its own timer, so a second toast never restarts the first one's countdown, and the

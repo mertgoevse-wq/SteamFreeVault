@@ -120,6 +120,79 @@ test.describe('SteamFreeVault desktop UI', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
+  test('validates, adds, and removes giveaway feed URLs in settings', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await page.goto('/?harness=1');
+
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+    const feedInput = page.getByLabel('Feed URL');
+    const addFeed = page.getByRole('button', { name: 'Add feed' });
+    const feedList = page.getByRole('list', { name: '9. Giveaway feeds and platforms' });
+
+    await expect(page.getByText('No custom feeds configured yet.')).toBeVisible();
+
+    // A non-https scheme is rejected before any request is attempted, so the
+    // submit button stays disabled and the inline alert explains why.
+    await feedInput.fill('ftp://feeds.example.com/giveaways.json');
+    await expect(
+      page.getByRole('alert').filter({
+        hasText: 'Enter a valid https URL that is not a local or private network address.',
+      }),
+    ).toBeVisible();
+    await expect(addFeed).toBeDisabled();
+
+    // Loopback targets fail the same validator even though the scheme is right.
+    await feedInput.fill('https://127.0.0.1/giveaways.json');
+    await expect(addFeed).toBeDisabled();
+
+    // A public https feed is accepted, saved, and rendered back while the
+    // draft field is cleared again.
+    await feedInput.fill('https://feeds.example.com/giveaways.json');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(addFeed).toBeEnabled();
+    await addFeed.click();
+
+    await expect(feedList).toBeVisible();
+    await expect(feedList.getByText('https://feeds.example.com/giveaways.json')).toBeVisible();
+    await expect(feedInput).toHaveValue('');
+    await expect(page.getByText('No custom feeds configured yet.')).toBeHidden();
+
+    await feedList.getByRole('button', { name: 'Remove' }).click();
+    await expect(feedList).toBeHidden();
+    await expect(page.getByText('No custom feeds configured yet.')).toBeVisible();
+  });
+
+  test('keeps at least one GamerPower platform enabled', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await page.goto('/?harness=1');
+
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+    // The harness seeds `steam` as the only enabled platform, so every other
+    // checkbox starts unchecked.
+    const steam = page.getByRole('checkbox', { name: 'Steam', exact: true });
+    const switchPlatform = page.getByRole('checkbox', { name: 'Nintendo Switch', exact: true });
+    await expect(steam).toBeChecked();
+    await expect(switchPlatform).not.toBeChecked();
+
+    await switchPlatform.check();
+    await expect(switchPlatform).toBeChecked();
+
+    // Dropping `steam` while another platform is active simply leaves that one.
+    await steam.uncheck();
+    await expect(steam).not.toBeChecked();
+    await expect(switchPlatform).toBeChecked();
+
+    // Unchecking the last remaining platform may not empty the set, so the
+    // normalizer falls back to `steam`.
+    await switchPlatform.uncheck();
+    await expect(switchPlatform).not.toBeChecked();
+    await expect(steam).toBeChecked();
+  });
+
   test('renders mobile drawer below 960px without horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/?harness=1');

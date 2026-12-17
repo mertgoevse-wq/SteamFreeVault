@@ -469,3 +469,63 @@ literal in the spec, so a future token change must update the test in the same c
 here changes the phone treatment below `960px`.
 
 Status: PASS
+
+## Gate 15: settings giveaway e2e coverage
+
+Date: 2026-12-17
+Scope: `apps/desktop/e2e/app.spec.ts`
+
+### What changed
+
+Nothing in the product changed in this step. The settings form already had the feed URL
+field, the inline `role="alert"` hint, the remove buttons, and the GamerPower platform grid;
+what was missing was Playwright coverage that drives them. This gate adds two cases and no
+production code.
+
+The tests were written first. The first `pnpm test:e2e` run failed collection, not an
+assertion:
+
+```
+Error: duplicate test title "SteamFreeVault desktop UI > validates, adds, and removes
+giveaway feed URLs in settings", first declared in app.spec.ts:123
+Error: duplicate test title "SteamFreeVault desktop UI > keeps at least one GamerPower
+platform enabled", first declared in app.spec.ts:167
+```
+
+Both blocks existed twice because an earlier edit inserted them a second time. The duplicate
+range was deleted from the working copy (lines 196 to 267), and Playwright then listed the
+expected eight test entries again.
+
+- `validates, adds, and removes giveaway feed URLs in settings` uses the shared harness with
+  no fixture parameter, so `feed_urls` starts empty. It fills `ftp://feeds.example.com/...`
+  and asserts the inline alert text plus a disabled `Add feed` button, then `https://127.0.0.1/...`
+  for the loopback rejection, then a public https feed and confirms the button enables, the
+  entry appears in the labelled list, the draft clears, and the empty hint hides. Removing the
+  entry returns the section to its empty state.
+- `keeps at least one GamerPower platform enabled` starts from the harness default of
+  `gamerpower_platforms: ['steam']`. It checks a second platform, unchecks `steam` and sees
+  that one survive, then unchecks the last box and asserts `steam` comes back checked. That
+  last assertion is backed by `normalizeGamerpowerPlatforms` in `src/lib/format.ts`, which
+  returns `['steam']` for an empty input rather than persisting an empty set.
+
+### Automated checks executed
+
+1. `pnpm --dir apps/desktop test:e2e`: 4 viewport cases, 2 tablet cases, the Discover case,
+   the theme/language case, both new cases, the mobile drawer case, and the empty/error case
+   pass, 12 of 12 in 8.9 s. The new cases took 1.0 s and 829 ms.
+2. `pnpm --dir apps/desktop lint` (`eslint .` with `strictTypeChecked`) exits 0.
+3. `pnpm --dir apps/desktop typecheck` (`tsc --noEmit`) exits 0.
+4. `pnpm --dir apps/desktop test`: 46 tests across 6 files still pass. No unit test was added,
+   because the changed surface is browser behaviour the Playwright suite already owns.
+5. No Rust source changed, so no cargo gate was re-run in this step.
+
+### What this gate does not claim
+
+The tests exercise the harness backend (`src/lib/harness.ts`), not the Tauri command. The real
+`update_settings` path, the SQLite write, and the scheduler's reaction to a new platform set
+remain covered by the Rust suites, not by these cases. Feed URLs are only checked through the
+client-side `isValidFeedUrl` screen; the Rust-side `validate_feed_url` and the DNS re-check
+in `GuardedResolver` are proven by the Rust tests recorded in Gates 9 and 10. No custom feed
+was actually fetched, so no third-party endpoint was contacted.
+
+Status: PASS
