@@ -1084,6 +1084,26 @@
   }
 }
 
+/* Compact tablet band, matching the layout rule in `layout.css`. The grids
+   already reflow through `auto-fit` here, so this only trims the inner padding
+   that was sized for a 1440px canvas; it never removes a column. */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .surface-card,
+  .masthead-scrim,
+  .skeleton-masthead {
+    padding: var(--space-4);
+  }
+
+  .masthead-card,
+  .skeleton-masthead {
+    min-height: 132px;
+  }
+
+  .page-header {
+    gap: var(--space-3);
+  }
+}
+
 @media (max-width: 959px) {
   .toast-region {
     right: var(--space-3);

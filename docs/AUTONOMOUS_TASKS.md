@@ -10,6 +10,61 @@ after its change is committed and its gates run against the real tree.
 
 ## Done
 
+### 2026-12-17 — Compact tablet band between 960px and 1199px
+
+- Wrote the two Playwright cases first in `e2e/app.spec.ts` (`tablet-1024` at 1024x768,
+  `tablet-1199` at 1199x900). The first run failed collection with a duplicate test
+  title: a whole `for (const vp of TABLET_VIEWPORTS)` block had been pasted twice. The
+  second copy was removed before the cases were trusted.
+- `layout.css`: a `@media (min-width: 960px) and (max-width: 1199px)` band sets the
+  in-flow sidebar to 212px and trims the topbar and page padding. The `959px` drawer
+  rule is untouched, so the desktop navigation does not flicker between modes on a
+  tablet rotation.
+- `components.css`: the same band drops card, masthead, and skeleton padding one step
+  and shortens the masthead to 132px. The grids keep their `auto-fit` reflow, so no
+  column is removed at this width.
+- Each case asserts the sidebar width (212px), the hidden `Menu` button, an enabled
+  `Scan now` in the banner, and no horizontal overflow, plus an empty page-error list.
+- Gates: build successful (28.46 kB CSS, 394.31 kB JS), 46 frontend tests across 6
+  files, lint and typecheck silent, 10 of 10 e2e, `cargo fmt` clean. Recorded as Gate
+  14 in `docs/UNSLOP_AUDIT.md`.
+
+### 2026-12-17 — Wave D follow-up: loading skeleton
+
+- Wrote `components/Skeleton.test.tsx` first (4 tests: one polite status plus `aria-busy` on
+  the shell, every `.skeleton-block` hidden from assistive technology, the four-tile KPI and
+  four-tier grids inside `.two-col-grid`, label rendered once), then `components/Skeleton.tsx`.
+- The placeholder reuses the settled `kpi-grid` / `tier-grid` / `two-col-grid` classes instead
+  of a parallel set, so a later gap or radius change cannot drift between loading and loaded.
+- `App.tsx` now renders `<LoadingSkeleton label={t.app.loading} />` in the initial-load branch
+  and drops the old single `role="status"` surface card.
+- Added `--skeleton-base` / `--skeleton-sheen` to `:root` in `tokens.css`, derived from
+  `--bg-elevated` and `--border-control`. `color-mix()` keeps a plain fallback declaration
+  above it, so the sheen tint degrades instead of disappearing.
+- Removed a duplicated skeleton rule block and a duplicated token block that a double write
+  had left in `components.css` / `tokens.css`; a reduced-motion override that keeps a flat
+  block replaces the global `0.01ms` animation rule for these elements only.
+- Gates: 46 frontend tests across 6 files, lint and typecheck silent, build successful
+  (2279 modules, 394.31 kB JS), 8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 13 in
+  `docs/UNSLOP_AUDIT.md`.
+
+### 2026-12-17 — Wave D follow-up: toast confirmations
+
+- Wrote `components/ToastStack.test.tsx` first (4 tests: empty stack, polite region and
+  accessible dismiss name, auto-dismiss boundary at 4000 ms, timer independence for two
+  toasts), then `components/ToastStack.tsx`.
+- Wired `pushToast` into `handleScanNow` and `handleUpdateSettings` in `App.tsx`; both paths
+  keep their existing error handling for failures and no longer write routine success into
+  the `role="alert"` banner.
+- Added `toastScanFinished` / `toastSettingsSaved` to `en.ts` and `de.ts` (ASCII transliteration
+  kept in `de.ts`, no exclamation marks, i18n parity test still green).
+- Styled `.toast-region` / `.toast` with existing tokens at `z-index: 110`, below the modal
+  overlay so a dialog is never covered, plus a mobile rule that spans the viewport edge to edge.
+- Added two `App.test.tsx` integration tests; the scan test scopes the button through
+  `getByRole('banner')` because the overview masthead repeats the same action.
+- Gates: 42 frontend tests across 5 files, lint and typecheck silent, build successful,
+  8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 12 in `docs/UNSLOP_AUDIT.md`.
+
 ### 2026-12-17 — Wave M brag-output: claims corrected and video rendered
 
 - `brag-output/composition/Root.tsx` rewritten on the plain-CSS classes from
@@ -43,28 +98,24 @@ after its change is committed and its gates run against the real tree.
   integrations" claim, corrected the "Tailwind CSS" claim for v1.0.0, added a security
   entry for the Wave B results.
 - Ran `cargo test --workspace`: 99 tests, 0 failed.
-
-
-
-Every item below was run by me against the working tree at `c8e76be`, not reported by
-an agent.
-
-- `cargo deny check advisories licenses bans sources` → exit 0,
-  `advisories ok, bans ok, licenses ok, sources ok`. Non-blocking only: three
-  `license-not-encountered` notices (BSD-2-Clause, CC0-1.0, Unicode-DFS-2016) and
-  `duplicate` version warnings (base64, cpufeatures, getrandom, syn, windows-*).
-- `pnpm --dir apps/desktop audit --audit-level=moderate` → exit 0,
-  `No known vulnerabilities found`.
-- `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --locked` → exit 0;
-  the separate Tauri lockfile is in sync.
-- `gh run list --limit 5` → run `49932998673` on `c8e76be` (`main`) is `success`.
-  The two `cancelled` entries are superseded push runs from the dependency-bump
-  merges, not failures.
-- Cause of the repeated HTTP 400 in the security-review background task identified:
-  it comes from the `plugin:github:github` MCP server (`Authorization header is badly
-  formatted`), not from project code or CI. `gh` CLI access was used instead.
-- Findings from the security audit that I did not re-run myself are marked as
-  subagent-reported and will be re-checked by hand in Wave T.
+- Every gate below was run by me against the working tree at `c8e76be`, not reported by
+  an agent.
+  - `cargo deny check advisories licenses bans sources` → exit 0,
+    `advisories ok, bans ok, licenses ok, sources ok`. Non-blocking only: three
+    `license-not-encountered` notices (BSD-2-Clause, CC0-1.0, Unicode-DFS-2016) and
+    `duplicate` version warnings (base64, cpufeatures, getrandom, syn, windows-*).
+  - `pnpm --dir apps/desktop audit --audit-level=moderate` → exit 0,
+    `No known vulnerabilities found`.
+  - `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --locked` → exit 0;
+    the separate Tauri lockfile is in sync.
+  - `gh run list --limit 5` → run `49932998673` on `c8e76be` (`main`) is `success`.
+    The two `cancelled` entries are superseded push runs from the dependency-bump
+    merges, not failures.
+  - Cause of the repeated HTTP 400 in the security-review background task identified:
+    it comes from the `plugin:github:github` MCP server (`Authorization header is badly
+    formatted`), not from project code or CI. `gh` CLI access was used instead.
+  - Findings from the security audit that I did not re-run myself are marked as
+    subagent-reported and will be re-checked by hand in Wave T.
 
 ### 2026-12-17 — Wave A Reality Check
 
@@ -87,39 +138,3 @@ an agent.
   gitignored, and were not copied anywhere else.
 - Decide whether distinct productive discovery for Epic/GOG/Amazon is feasible with
   public, authorized feeds; otherwise keep them `Unsupported` and say so in the UI.
-
-## 2026-12-17 — Wave D follow-up: toast confirmations
-
-- Wrote `components/ToastStack.test.tsx` first (4 tests: empty stack, polite region and
-  accessible dismiss name, auto-dismiss boundary at 4000 ms, timer independence for two
-  toasts), then `components/ToastStack.tsx`.
-- Wired `pushToast` into `handleScanNow` and `handleUpdateSettings` in `App.tsx`; both paths
-  keep their existing error handling for failures and no longer write routine success into
-  the `role="alert"` banner.
-- Added `toastScanFinished` / `toastSettingsSaved` to `en.ts` and `de.ts` (ASCII transliteration
-  kept in `de.ts`, no exclamation marks, i18n parity test still green).
-- Styled `.toast-region` / `.toast` with existing tokens at `z-index: 110`, below the modal
-  overlay so a dialog is never covered, plus a mobile rule that spans the viewport edge to edge.
-- Added two `App.test.tsx` integration tests; the scan test scopes the button through
-  `getByRole('banner')` because the overview masthead repeats the same action.
-- Gates: 42 frontend tests across 5 files, lint and typecheck silent, build successful,
-  8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 12 in `docs/UNSLOP_AUDIT.md`.
-
-## 2026-12-17 — Wave D follow-up: loading skeleton
-
-- Wrote `components/Skeleton.test.tsx` first (4 tests: one polite status plus `aria-busy` on
-  the shell, every `.skeleton-block` hidden from assistive technology, the four-tile KPI and
-  four-tier grids inside `.two-col-grid`, label rendered once), then `components/Skeleton.tsx`.
-- The placeholder reuses the settled `kpi-grid` / `tier-grid` / `two-col-grid` classes instead
-  of a parallel set, so a later gap or radius change cannot drift between loading and loaded.
-- `App.tsx` now renders `<LoadingSkeleton label={t.app.loading} />` in the initial-load branch
-  and drops the old single `role="status"` surface card.
-- Added `--skeleton-base` / `--skeleton-sheen` to `:root` in `tokens.css`, derived from
-  `--bg-elevated` and `--border-control`. `color-mix()` keeps a plain fallback declaration
-  above it, so the sheen tint degrades instead of disappearing.
-- Removed a duplicated skeleton rule block and a duplicated token block that a double write
-  had left in `components.css` / `tokens.css`; a reduced-motion override that keeps a flat
-  block replaces the global `0.01ms` animation rule for these elements only.
-- Gates: 46 frontend tests across 6 files, lint and typecheck silent, build successful
-  (2279 modules, 394.31 kB JS), 8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 13 in
-  `docs/UNSLOP_AUDIT.md`.

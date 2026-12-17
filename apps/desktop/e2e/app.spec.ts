@@ -7,6 +7,11 @@ const VIEWPORTS = [
   { name: 'ultrawide-2560', width: 2560, height: 1440 },
 ] as const;
 
+const TABLET_VIEWPORTS = [
+  { name: 'tablet-1024', width: 1024, height: 768 },
+  { name: 'tablet-1199', width: 1199, height: 900 },
+] as const;
+
 test.describe('SteamFreeVault desktop UI', () => {
   for (const vp of VIEWPORTS) {
     test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height}) without overflow`, async ({
@@ -21,6 +26,41 @@ test.describe('SteamFreeVault desktop UI', () => {
       await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
       await expect(page.getByText('Steam account capabilities')).toBeVisible();
       await expect(page.getByText('Unavailable (no authorized Valve third-party API)')).toBeVisible();
+
+      const hasHorizontalOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasHorizontalOverflow).toBe(false);
+      expect(pageErrors).toEqual([]);
+    });
+  }
+
+  for (const vp of TABLET_VIEWPORTS) {
+    test(`keeps the persistent sidebar and compacts the layout at ${vp.name} (${vp.width}x${vp.height})`, async ({
+      page,
+    }) => {
+      const pageErrors: string[] = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/?harness=1');
+
+      await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
+
+      // Above the 960px drawer threshold the sidebar stays in flow and labelled,
+      // so the compact band must not silently borrow the phone treatment.
+      const sidebar = page.getByRole('complementary', { name: 'SteamFreeVault' });
+      await expect(sidebar).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+
+      const sidebarBox = await sidebar.boundingBox();
+      expect(sidebarBox).not.toBeNull();
+      expect(sidebarBox?.width).toBe(212);
+
+      // The overview actions have to stay on one row with the primary button
+      // reachable, which is what the narrower masthead padding buys.
+      const scanButton = page.getByRole('banner').getByRole('button', { name: 'Scan now' });
+      await expect(scanButton).toBeEnabled();
 
       const hasHorizontalOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

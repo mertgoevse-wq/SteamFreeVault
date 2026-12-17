@@ -126,13 +126,17 @@ Delivered against the real tree; every number below was measured, not estimated:
   the localised label, `aria-busy` on the shell, `aria-hidden` on every shape, and the sheen
   suppressed under `prefers-reduced-motion`. Covered by `components/Skeleton.test.tsx`
   (4 tests).
+- **Compact tablet band** (follow-up commit): `layout.css` narrows the in-flow sidebar to
+  212px between `960px` and `1199px` and reduces topbar and page padding; `components.css`
+  drops card and masthead padding one step and shortens the masthead to 132px. The grids
+  keep their `auto-fit` reflow, so no column is removed and the `959px` drawer rule is
+  untouched. Covered by two Playwright viewport cases in `e2e/app.spec.ts`.
 - **Gates at the end of the wave**: `cargo fmt --all -- --check` clean,
   `cargo clippy --workspace --all-targets -- -D warnings` silent,
   `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
   `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
   `pnpm test` 46 passed across 6 files, `pnpm build` successful, `pnpm test:e2e`
-  8 passed.
+  10 passed.
 
-Still open and tracked in `OPEN_TASKS.md`: additional responsive breakpoints beyond the
-existing `959px` rule.
+Still open and tracked in `OPEN_TASKS.md`: a widened-canvas band above `1440px`.
 

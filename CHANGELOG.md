@@ -15,6 +15,11 @@ Format follows Keep a Changelog and Semantic Versioning.
 - `SUPPORTED_INTERVAL_MINUTES` in `sfv-scheduler` re-exports `sfv_core::SUPPORTED_SCAN_INTERVAL_MINUTES` so the scheduler and the settings validator cannot drift apart.
 - Dependabot dependency bumps merged into `main`: `quick-xml` 0.41 → 0.42 (str-based API), `rand` 0.8 → 0.10 (`rand::rng()` and the `RngExt` trait), `rusqlite` 0.41 → 0.44, `typescript` 5.9 → 6.0.3, `vitest` 5.1.2, `jsdom` 31.3.0, `globals` 17.15.0, `lucide-react`, plus GitHub Actions bumps (`actions/checkout`, `actions/setup-node`, `actions/download-artifact`, `pnpm/action-setup`, `gitleaks-action`).
 - Regenerated the standalone `apps/desktop/src-tauri/Cargo.lock` twice to keep the Tauri build in sync after workspace dependency bumps, and refreshed `apps/desktop/pnpm-lock.yaml` for every npm bump.
+- Compact tablet band. Between 960 px and 1199 px the layout now trims chrome instead of
+  collapsing into the phone layout: `layout.css` narrows the in-flow sidebar to 212 px and
+  reduces topbar and page padding, `components.css` drops the masthead and card padding one
+  step and shortens the masthead to 132 px. The three grids keep their `auto-fit` reflow, no
+  column is removed, and nothing below 960 px changes.
 
 ### Added
 - Transient toast confirmations (Wave D follow-up). `apps/desktop/src/components/ToastStack.tsx`
@@ -25,14 +30,6 @@ Format follows Keep a Changelog and Semantic Versioning.
   routine success out of the persistent error banner. Four component tests plus two App
   integration tests cover the empty state, the accessible name, auto-dismiss, timer
   independence, and the fact that no `role="alert"` banner appears.
-- Loading skeleton (Wave D follow-up). `apps/desktop/src/components/Skeleton.tsx` replaces the
-  single status card on first paint with shaped placeholders: masthead, tier card, four KPI
-  tiles, and the two-column panel row. It reuses the settled `kpi-grid` / `tier-grid` /
-  `two-col-grid` classes, so no gap or radius changes twice. Exactly one polite `role="status"`
-  announces the localised `t.app.loading` label, every shape is `aria-hidden`, the shell is
-  `aria-busy`, and the sheen stops under `prefers-reduced-motion`. `--skeleton-base` /
-  `--skeleton-sheen` derive from `--bg-elevated` and `--border-control` (via `color-mix()`,
-  with a plain fallback), so all eight themes recolour the placeholder. Four component tests.
 - Loading skeleton (Wave D follow-up). `apps/desktop/src/components/Skeleton.tsx` replaces the
   single status card on first paint with shaped placeholders: masthead, tier card, four KPI
   tiles, and the two-column panel row. It reuses the settled `kpi-grid` / `tier-grid` /

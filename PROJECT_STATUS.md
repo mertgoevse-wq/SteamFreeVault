@@ -41,8 +41,10 @@ Phase 2 work on `main`, stated at the level the code actually reaches:
   support, and transient toast confirmations (`components/ToastStack.tsx`) for scans and
   saved settings, each with its own timer and a polite `role="status"` region. A shaped
   loading skeleton (`components/Skeleton.tsx`) paints the overview grid on first paint, with
-  one polite `role="status"`, `aria-busy`, and no sheen under `prefers-reduced-motion`. Open
-  in this wave: extra breakpoints.
+  one polite `role="status"`, `aria-busy`, and no sheen under `prefers-reduced-motion`. A
+  compact tablet band between `960px` and `1199px` keeps the sidebar in flow at 212px and
+  trims padding instead of falling back to the phone drawer; covered by two Playwright
+  viewport cases. Open in this wave: a widened-canvas band above `1440px`.
 - **Security**: user-configured feed URLs are screened lexically by
   `url_guard::validate_feed_url` and again after DNS resolution by
   `sfv_providers::http::GuardedResolver`, which also re-validates redirect targets. The

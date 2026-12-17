@@ -221,6 +221,31 @@
   display: none;
 }
 
+/* Compact tablet band. The 960px breakpoint switches the sidebar to a drawer;
+   everything from 960px up still renders it in flow, but at full 248px width the
+   content column loses too much room for the three-column grids to survive. The
+   band trims chrome instead of dropping to the phone layout, so the desktop
+   navigation never flickers between modes on a tablet rotation. */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .sidebar {
+    width: 212px;
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .sidebar-collapsed {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .topbar {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .page-main {
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+}
+
 @media (max-width: 959px) {
   .sidebar {
     position: fixed;

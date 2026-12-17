@@ -88,7 +88,11 @@ Wave-level work is tracked in `docs/AURORA_ROADMAP.md`; the running log is
   masthead, tier, KPI, and panel shapes that reuse the settled grid classes, so nothing
   reflows when data arrives. One polite `role="status"` message, `aria-busy` shell, every
   shape `aria-hidden`, and the sheen stops under `prefers-reduced-motion`. 4 component tests.
-- [ ] Responsive breakpoints beyond the existing `959px` rule, so intermediate widths
-  between the phone drawer and the desktop layout get a deliberate treatment.
+- [x] Compact tablet band between `960px` and `1199px`. Above the drawer threshold the
+  sidebar stays in flow at 212px with reduced topbar and page padding, card and masthead
+  padding drop one step, and the masthead shortens to 132px. The grids keep their `auto-fit`
+  reflow, so no column disappears and nothing below `960px` changes. Two Playwright cases
+  (1024x768 and 1199x900) assert the sidebar width, the hidden `Menu` button, and the absence
+  of horizontal overflow. Still open: a band above `1440px` for very wide canvases.
 - [ ] Frontend e2e coverage for the settings feed/platform section (moved here from
   Phase 2 because it is the same Playwright suite).

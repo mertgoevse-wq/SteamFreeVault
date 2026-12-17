@@ -412,64 +412,60 @@ need the placeholder updated by hand. There is no minimum display time and no fa
 local client answers in one frame, the placeholder is simply replaced and never read. The
 `color-mix()` fallback is a flat `--bg-elevated`, so an engine without support loses the sheen
 tint but not the animation frame. Breakpoints beyond 959px remain open; see `OPEN_TASKS.md`.
+That last sentence was already narrowed by Gate 14, which adds the `960px` to `1199px` band; the
+band above `1440px` is still open.
 
 Status: PASS
 
-## Gate 13: loading skeleton that mirrors the overview layout (Wave D follow-up)
+## Gate 14: compact tablet band between 960px and 1199px
 
 Date: 2026-12-17
-Scope: `apps/desktop/src/components/Skeleton.tsx`,
-`apps/desktop/src/components/Skeleton.test.tsx`, `apps/desktop/src/App.tsx`,
-`apps/desktop/src/styles/components.css`, `apps/desktop/src/styles/tokens.css`
+Scope: `apps/desktop/src/styles/layout.css`, `apps/desktop/src/styles/components.css`,
+`apps/desktop/e2e/app.spec.ts`
 
 ### What changed
 
-The initial load used to render a single `surface-card` with a `role="status"`. It kept the
-screen reader honest but the page still jumped once data arrived, because the placeholder had
-none of the settled geometry. `components/Skeleton.tsx` now paints a shaped stand-in:
-masthead, tier card, four KPI tiles, and the two-column panel row, built from the same
-`kpi-grid` / `tier-grid` / `two-col-grid` classes the loaded overview uses. The grid classes are
-reused rather than re-created, so a gap or radius change in the real layout reaches the
-placeholder automatically.
+The drawer breakpoint sits at `959px`, so everything from `960px` up rendered the sidebar in
+flow at its full 248px. On a 1024px tablet that left roughly 776px for content, and the
+three-column grids collapsed early while the chrome around them still assumed a 1440px canvas.
+Rotating the device then crossed no breakpoint at all but the layout still felt cramped.
 
-Three details were deliberate:
+The band `min-width: 960px and max-width: 1199px` trims chrome instead of switching modes:
 
-- Exactly one `role="status"` with `aria-live="polite"` announces the load, and it carries the
-  localised `t.app.loading` string. A test asserts the label appears once, so a future wrapper
-  cannot turn the placeholder into a stutter of identical announcements.
-- Every decorative shape is `aria-hidden="true"`, and the shell carries `aria-busy="true"`. The
-  placeholder contributes no stops to the accessibility tree beyond the one status message.
-- The sheen animation is disabled under `prefers-reduced-motion: reduce`. The global rule in
-  `base.css` shrinks every animation to `0.01ms`, which would leave the gradient parked at its
-  end offset; an explicit `animation: none; background-image: none` keeps a flat block instead.
+- `layout.css` narrows the in-flow sidebar to 212px and reduces the topbar and page padding by
+  one step. The collapsed state keeps `--sidebar-width-collapsed`, so the toggle still lands on
+  the same 64px.
+- `components.css` drops `.surface-card`, `.masthead-scrim`, and `.skeleton-masthead` padding to
+  `--space-4`, shortens `.masthead-card` and `.skeleton-masthead` to 132px, and tightens the
+  page-header gap.
+- No column is removed. Every grid keeps its `auto-fit` / `auto-fill` reflow, so the band only
+  gives those grids back the room the sidebar was taking.
 
-The token pair `--skeleton-base` / `--skeleton-sheen` lives once in `:root` and derives from
-`--bg-elevated` and `--border-control`, so all eight themes recolour the placeholder without a
-second declaration block. `--skeleton-sheen` uses `color-mix()` with a plain `--bg-elevated`
-fallback for engines without it. This is the first `color-mix()` use in the stylesheet.
+The two Playwright cases were written before the CSS. The first run failed collection with
+`duplicate test title "... tablet-1199 (1199x900)"`: the whole `for (const vp of TABLET_VIEWPORTS)`
+block existed twice. The second copy was deleted, and only then were the cases run for real.
 
 ### Automated checks executed
 
-1. `pnpm --dir apps/desktop test`: 46 tests pass across 6 files. `Skeleton.test.tsx`
-   contributes 4 tests: one polite status plus `aria-busy` on the shell, every
-   `.skeleton-block` hidden from assistive technology, the four-tile KPI and four-tier grids
-   present inside `.two-col-grid`, and the label rendered exactly once.
+1. `pnpm --dir apps/desktop test`: 46 tests pass across 6 files. No unit test was added; the
+   band is a media-query change with no JavaScript branch behind it.
 2. `pnpm --dir apps/desktop lint` (`eslint .` with `strictTypeChecked`) is silent.
 3. `pnpm --dir apps/desktop typecheck` (`tsc --noEmit`) is clean.
-4. `pnpm --dir apps/desktop build` succeeds (2279 modules, `dist/assets/index-gWlRaAHo.js`
-   394.31 kB, gzip 114.10 kB; `index-D6yYE3gl.css` 28.00 kB, gzip 5.35 kB). The +13 kB of
-   JavaScript and +1.6 kB of CSS against Gate 12 are the skeleton component and its rules.
-5. `pnpm --dir apps/desktop test:e2e` passes 8 of 8. The suite still exercises the settled
-   view; no e2e case waits on the skeleton, because the harness client resolves in one tick.
+4. `pnpm --dir apps/desktop build` succeeds (`dist/assets/index-Dy_w9xWC.css` 28.46 kB, gzip
+   5.42 kB; `index-D0oUcBMp.js` 394.31 kB, gzip 114.10 kB, in 3.83 s).
+5. `pnpm --dir apps/desktop test:e2e` passes 10 of 10 in 10.6 s. The two new cases run at
+   1024x768 (422 ms) and 1199x900 (462 ms). Each asserts a visible `complementary` sidebar of
+   exactly 212px width, a hidden `Menu` button, an enabled `Scan now` inside `banner`, no
+   horizontal overflow on `documentElement`, and an empty page-error list.
 6. `cargo fmt --all -- --check` is clean. No Rust source changed in this step.
 
 ### What this gate does not claim
 
-The skeleton is a fixed four-tile / four-tier shape. It matches today's overview, not a
-computed count from the loaded summary, so a future overview with a different tile count would
-need the placeholder updated by hand. There is no minimum display time and no fade; if the
-local client answers in one frame, the placeholder is simply replaced and never read. The
-`color-mix()` fallback is a flat `--bg-elevated`, so an engine without support loses the sheen
-tint but not the animation frame. Breakpoints beyond 959px remain open; see `OPEN_TASKS.md`.
+The band was measured in Chromium only, at the two viewport sizes above. Safari and Firefox
+were not driven, so their `auto-fit` rounding at the band edges is unverified. Between 1200px
+and 1439px the layout is unchanged from before, and above 1440px nothing was added; that
+widened-canvas band is still open in `OPEN_TASKS.md`. The 212px sidebar width is asserted as a
+literal in the spec, so a future token change must update the test in the same commit. Nothing
+here changes the phone treatment below `960px`.
 
 Status: PASS
