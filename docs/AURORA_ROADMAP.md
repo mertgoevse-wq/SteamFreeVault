@@ -120,14 +120,19 @@ Delivered against the real tree; every number below was measured, not estimated:
   setting (`t.app.toastSettingsSaved`), which keeps routine success out of the
   persistent `role="alert"` banner. Covered by `components/ToastStack.test.tsx`
   (4 tests) and two integration tests in `App.test.tsx`.
+- **Loading skeleton** (follow-up commit): `components/Skeleton.tsx` paints the masthead,
+  tier card, four KPI tiles, and the two-column panel row through the same grid classes the
+  loaded overview uses, so nothing reflows when data arrives. One polite `role="status"` with
+  the localised label, `aria-busy` on the shell, `aria-hidden` on every shape, and the sheen
+  suppressed under `prefers-reduced-motion`. Covered by `components/Skeleton.test.tsx`
+  (4 tests).
 - **Gates at the end of the wave**: `cargo fmt --all -- --check` clean,
   `cargo clippy --workspace --all-targets -- -D warnings` silent,
   `cargo test --workspace` 129 passed / 0 failed, `cargo test` in
   `apps/desktop/src-tauri` 2 passed, `pnpm lint` and `pnpm typecheck` clean,
-  `pnpm test` 42 passed across 5 files, `pnpm build` successful, `pnpm test:e2e`
+  `pnpm test` 46 passed across 6 files, `pnpm build` successful, `pnpm test:e2e`
   8 passed.
 
-Still open and tracked in `OPEN_TASKS.md`: skeleton loaders (the initial load renders a
-single `role="status"` card instead of shaped placeholders) and additional responsive
-breakpoints beyond the existing `959px` rule.
+Still open and tracked in `OPEN_TASKS.md`: additional responsive breakpoints beyond the
+existing `959px` rule.
 

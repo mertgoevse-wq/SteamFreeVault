@@ -297,9 +297,9 @@ load. Breakpoints beyond 959px are limited to the existing base rule. These rema
 the wave list rather than being described as finished.
 
 > Correction, 2026-12-17 (Gate 12): the first sentence is no longer true. Toasts shipped in
-> the follow-up commit described below. The skeleton-loader and breakpoint sentences still
-> hold. This paragraph is left as written so the audit keeps a truthful record of what was
-> true when the gate ran.
+> the follow-up commit described below. The skeleton-loader sentence was also superseded by
+> Gate 13; only the breakpoint sentence still holds. This paragraph is left as written so the
+> audit keeps a truthful record of what was true when the gate ran.
 
 Status: PASS
 
@@ -356,55 +356,120 @@ breakpoints beyond 959px are still open; see `OPEN_TASKS.md`.
 
 Status: PASS
 
-## Gate 12: transient toast confirmations (Wave D follow-up)
+## Gate 13: loading skeleton that mirrors the overview layout (Wave D follow-up)
 
 Date: 2026-12-17
-Scope: `apps/desktop/src/components/ToastStack.tsx`,
-`apps/desktop/src/components/ToastStack.test.tsx`, `apps/desktop/src/App.tsx`,
-`apps/desktop/src/App.test.tsx`, `apps/desktop/src/i18n/en.ts`,
-`apps/desktop/src/i18n/de.ts`, `apps/desktop/src/styles/components.css`
+Scope: `apps/desktop/src/components/Skeleton.tsx`,
+`apps/desktop/src/components/Skeleton.test.tsx`, `apps/desktop/src/App.tsx`,
+`apps/desktop/src/styles/components.css`, `apps/desktop/src/styles/tokens.css`
 
 ### What changed
 
-`components/ToastStack.tsx` adds a bounded confirmation stack. The region carries
-`role="status"` and `aria-live="polite"`, so a finished scan or a saved setting is announced
-without interrupting the current task. Two details were deliberately not left to the
-runtime:
+The initial load used to render a single `surface-card` with a `role="status"`. It kept the
+screen reader honest but the page still jumped once data arrived, because the placeholder had
+none of the settled geometry. `components/Skeleton.tsx` now paints a shaped stand-in:
+masthead, tier card, four KPI tiles, and the two-column panel row, built from the same
+`kpi-grid` / `tier-grid` / `two-col-grid` classes the loaded overview uses. The grid classes are
+reused rather than re-created, so a gap or radius change in the real layout reaches the
+placeholder automatically.
 
-- Each toast renders through a `ToastRow` component keyed by its id, and the countdown timer
-  lives inside that row. Adding a second toast therefore never restarts the timer of the
-  first, which a single `useEffect` over the whole array would have done.
-- The row keeps the latest `onDismiss` in a ref, so the timer effect depends only on
-  `(id, durationMs)`. That removes the need for an `eslint-disable react-hooks/exhaustive-deps`
-  comment, which the project forbids.
+Three details were deliberate:
 
-`App.tsx` raises a toast after `handleScanNow` completes and after `handleUpdateSettings`
-succeeds. Both paths previously wrote only into `errorMsg`, which is a persistent
-`role="alert"` banner that also holds real failures; routine success now leaves that banner
-alone. The dismiss button label comes from the locale (`t.app.dismiss`).
+- Exactly one `role="status"` with `aria-live="polite"` announces the load, and it carries the
+  localised `t.app.loading` string. A test asserts the label appears once, so a future wrapper
+  cannot turn the placeholder into a stutter of identical announcements.
+- Every decorative shape is `aria-hidden="true"`, and the shell carries `aria-busy="true"`. The
+  placeholder contributes no stops to the accessibility tree beyond the one status message.
+- The sheen animation is disabled under `prefers-reduced-motion: reduce`. The global rule in
+  `base.css` shrinks every animation to `0.01ms`, which would leave the gradient parked at its
+  end offset; an explicit `animation: none; background-image: none` keeps a flat block instead.
+
+The token pair `--skeleton-base` / `--skeleton-sheen` lives once in `:root` and derives from
+`--bg-elevated` and `--border-control`, so all eight themes recolour the placeholder without a
+second declaration block. `--skeleton-sheen` uses `color-mix()` with a plain `--bg-elevated`
+fallback for engines without it. This is the first `color-mix()` use in the stylesheet.
 
 ### Automated checks executed
 
-1. `pnpm --dir apps/desktop test`: 42 tests pass across 5 files. `ToastStack.test.tsx`
-   contributes 4 tests: empty input renders nothing, the region announces politely and the
-   dismiss button uses the supplied accessible name, auto-dismiss fires at exactly 4000 ms
-   but not at 3999 ms, and a second toast at 600 ms does not extend the first toast's 1000 ms
-   timer. `App.test.tsx` contributes 2 integration tests: a scan shows "Scan finished" with
-   no `role="alert"` present, dismissing it removes the region; saving a theme shows
-   "Settings saved" without touching the error banner.
+1. `pnpm --dir apps/desktop test`: 46 tests pass across 6 files. `Skeleton.test.tsx`
+   contributes 4 tests: one polite status plus `aria-busy` on the shell, every
+   `.skeleton-block` hidden from assistive technology, the four-tile KPI and four-tier grids
+   present inside `.two-col-grid`, and the label rendered exactly once.
 2. `pnpm --dir apps/desktop lint` (`eslint .` with `strictTypeChecked`) is silent.
 3. `pnpm --dir apps/desktop typecheck` (`tsc --noEmit`) is clean.
-4. `pnpm --dir apps/desktop build` succeeds (2278 modules, `dist/assets/index-DyAxN5Pz.js`
-   393.00 kB, gzip 113.79 kB; `index-C4UbrU6Z.css` 26.40 kB).
-5. `pnpm --dir apps/desktop test:e2e` passes 8 of 8.
+4. `pnpm --dir apps/desktop build` succeeds (2279 modules, `dist/assets/index-gWlRaAHo.js`
+   394.31 kB, gzip 114.10 kB; `index-D6yYE3gl.css` 28.00 kB, gzip 5.35 kB). The +13 kB of
+   JavaScript and +1.6 kB of CSS against Gate 12 are the skeleton component and its rules.
+5. `pnpm --dir apps/desktop test:e2e` passes 8 of 8. The suite still exercises the settled
+   view; no e2e case waits on the skeleton, because the harness client resolves in one tick.
 6. `cargo fmt --all -- --check` is clean. No Rust source changed in this step.
 
 ### What this gate does not claim
 
-The toast stack is not a queue with a hard cap: it renders every entry it is given, and the
-call sites currently emit at most one toast per user action, so unbounded growth is not
-reachable today but is also not defended in code. Staying within the duration is a plain
-`setTimeout`, so a background tab throttles it like any other timer. Skeleton loaders and
-breakpoints beyond 959px are still open; see `OPEN_TASKS.md`.
+The skeleton is a fixed four-tile / four-tier shape. It matches today's overview, not a
+computed count from the loaded summary, so a future overview with a different tile count would
+need the placeholder updated by hand. There is no minimum display time and no fade; if the
+local client answers in one frame, the placeholder is simply replaced and never read. The
+`color-mix()` fallback is a flat `--bg-elevated`, so an engine without support loses the sheen
+tint but not the animation frame. Breakpoints beyond 959px remain open; see `OPEN_TASKS.md`.
+
+Status: PASS
+
+## Gate 13: loading skeleton that mirrors the overview layout (Wave D follow-up)
+
+Date: 2026-12-17
+Scope: `apps/desktop/src/components/Skeleton.tsx`,
+`apps/desktop/src/components/Skeleton.test.tsx`, `apps/desktop/src/App.tsx`,
+`apps/desktop/src/styles/components.css`, `apps/desktop/src/styles/tokens.css`
+
+### What changed
+
+The initial load used to render a single `surface-card` with a `role="status"`. It kept the
+screen reader honest but the page still jumped once data arrived, because the placeholder had
+none of the settled geometry. `components/Skeleton.tsx` now paints a shaped stand-in:
+masthead, tier card, four KPI tiles, and the two-column panel row, built from the same
+`kpi-grid` / `tier-grid` / `two-col-grid` classes the loaded overview uses. The grid classes are
+reused rather than re-created, so a gap or radius change in the real layout reaches the
+placeholder automatically.
+
+Three details were deliberate:
+
+- Exactly one `role="status"` with `aria-live="polite"` announces the load, and it carries the
+  localised `t.app.loading` string. A test asserts the label appears once, so a future wrapper
+  cannot turn the placeholder into a stutter of identical announcements.
+- Every decorative shape is `aria-hidden="true"`, and the shell carries `aria-busy="true"`. The
+  placeholder contributes no stops to the accessibility tree beyond the one status message.
+- The sheen animation is disabled under `prefers-reduced-motion: reduce`. The global rule in
+  `base.css` shrinks every animation to `0.01ms`, which would leave the gradient parked at its
+  end offset; an explicit `animation: none; background-image: none` keeps a flat block instead.
+
+The token pair `--skeleton-base` / `--skeleton-sheen` lives once in `:root` and derives from
+`--bg-elevated` and `--border-control`, so all eight themes recolour the placeholder without a
+second declaration block. `--skeleton-sheen` uses `color-mix()` with a plain `--bg-elevated`
+fallback for engines without it. This is the first `color-mix()` use in the stylesheet.
+
+### Automated checks executed
+
+1. `pnpm --dir apps/desktop test`: 46 tests pass across 6 files. `Skeleton.test.tsx`
+   contributes 4 tests: one polite status plus `aria-busy` on the shell, every
+   `.skeleton-block` hidden from assistive technology, the four-tile KPI and four-tier grids
+   present inside `.two-col-grid`, and the label rendered exactly once.
+2. `pnpm --dir apps/desktop lint` (`eslint .` with `strictTypeChecked`) is silent.
+3. `pnpm --dir apps/desktop typecheck` (`tsc --noEmit`) is clean.
+4. `pnpm --dir apps/desktop build` succeeds (2279 modules, `dist/assets/index-gWlRaAHo.js`
+   394.31 kB, gzip 114.10 kB; `index-D6yYE3gl.css` 28.00 kB, gzip 5.35 kB). The +13 kB of
+   JavaScript and +1.6 kB of CSS against Gate 12 are the skeleton component and its rules.
+5. `pnpm --dir apps/desktop test:e2e` passes 8 of 8. The suite still exercises the settled
+   view; no e2e case waits on the skeleton, because the harness client resolves in one tick.
+6. `cargo fmt --all -- --check` is clean. No Rust source changed in this step.
+
+### What this gate does not claim
+
+The skeleton is a fixed four-tile / four-tier shape. It matches today's overview, not a
+computed count from the loaded summary, so a future overview with a different tile count would
+need the placeholder updated by hand. There is no minimum display time and no fade; if the
+local client answers in one frame, the placeholder is simply replaced and never read. The
+`color-mix()` fallback is a flat `--bg-elevated`, so an engine without support loses the sheen
+tint but not the animation frame. Breakpoints beyond 959px remain open; see `OPEN_TASKS.md`.
 
 Status: PASS

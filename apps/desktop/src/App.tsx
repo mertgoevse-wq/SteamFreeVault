@@ -4,6 +4,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { Icon } from './components/Icon';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { Sidebar } from './components/Sidebar';
+import { LoadingSkeleton } from './components/Skeleton';
 import { ToastStack, type ToastItem, type ToastTone } from './components/ToastStack';
 import { getCatalog } from './i18n';
 import { createVaultClient, type VaultClient } from './lib/ipc';
@@ -351,9 +352,7 @@ export function App({ client: providedClient }: AppProps) {
           ) : null}
 
           {loading || !summary ? (
-            <div className="surface-card" role="status" aria-live="polite">
-              <p>{t.app.loading}</p>
-            </div>
+            <LoadingSkeleton label={t.app.loading} />
           ) : (
             <>
               {activeView === 'overview' ? (

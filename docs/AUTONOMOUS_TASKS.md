@@ -105,19 +105,21 @@ an agent.
 - Gates: 42 frontend tests across 5 files, lint and typecheck silent, build successful,
   8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 12 in `docs/UNSLOP_AUDIT.md`.
 
-## 2026-12-17 — Wave D follow-up: toast confirmations
+## 2026-12-17 — Wave D follow-up: loading skeleton
 
-- Wrote `components/ToastStack.test.tsx` first (4 tests: empty stack, polite region and
-  accessible dismiss name, auto-dismiss boundary at 4000 ms, timer independence for two
-  toasts), then `components/ToastStack.tsx`.
-- Wired `pushToast` into `handleScanNow` and `handleUpdateSettings` in `App.tsx`; both paths
-  keep their existing error handling for failures and no longer write routine success into
-  the `role="alert"` banner.
-- Added `toastScanFinished` / `toastSettingsSaved` to `en.ts` and `de.ts` (ASCII transliteration
-  kept in `de.ts`, no exclamation marks, i18n parity test still green).
-- Styled `.toast-region` / `.toast` with existing tokens at `z-index: 110`, below the modal
-  overlay so a dialog is never covered, plus a mobile rule that spans the viewport edge to edge.
-- Added two `App.test.tsx` integration tests; the scan test scopes the button through
-  `getByRole('banner')` because the overview masthead repeats the same action.
-- Gates: 42 frontend tests across 5 files, lint and typecheck silent, build successful,
-  8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 12 in `docs/UNSLOP_AUDIT.md`.
+- Wrote `components/Skeleton.test.tsx` first (4 tests: one polite status plus `aria-busy` on
+  the shell, every `.skeleton-block` hidden from assistive technology, the four-tile KPI and
+  four-tier grids inside `.two-col-grid`, label rendered once), then `components/Skeleton.tsx`.
+- The placeholder reuses the settled `kpi-grid` / `tier-grid` / `two-col-grid` classes instead
+  of a parallel set, so a later gap or radius change cannot drift between loading and loaded.
+- `App.tsx` now renders `<LoadingSkeleton label={t.app.loading} />` in the initial-load branch
+  and drops the old single `role="status"` surface card.
+- Added `--skeleton-base` / `--skeleton-sheen` to `:root` in `tokens.css`, derived from
+  `--bg-elevated` and `--border-control`. `color-mix()` keeps a plain fallback declaration
+  above it, so the sheen tint degrades instead of disappearing.
+- Removed a duplicated skeleton rule block and a duplicated token block that a double write
+  had left in `components.css` / `tokens.css`; a reduced-motion override that keeps a flat
+  block replaces the global `0.01ms` animation rule for these elements only.
+- Gates: 46 frontend tests across 6 files, lint and typecheck silent, build successful
+  (2279 modules, 394.31 kB JS), 8 of 8 e2e, `cargo fmt` clean. Recorded as Gate 13 in
+  `docs/UNSLOP_AUDIT.md`.

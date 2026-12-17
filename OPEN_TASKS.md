@@ -84,18 +84,10 @@ Wave-level work is tracked in `docs/AURORA_ROADMAP.md`; the running log is
 - [x] Toast confirmations (`components/ToastStack.tsx`): a finished scan and a saved
   setting report through a polite `role="status"` stack instead of the persistent error
   banner. Each toast owns its timer; 4 component tests plus 2 App integration tests.
-- [ ] Skeleton loaders: the initial load still renders a single `role="status"` card
-  rather than shaped placeholders that match the final layout.
-- [ ] Responsive breakpoints beyond the existing `959px` rule, so intermediate widths
-  between the phone drawer and the desktop layout get a deliberate treatment.
-- [ ] Frontend e2e coverage for the settings feed/platform section (moved here from
-  Phase 2 because it is the same Playwright suite).
-
-- [x] Toast confirmations (`components/ToastStack.tsx`): a finished scan and a saved
-  setting report through a polite `role="status"` stack instead of the persistent error
-  banner. Each toast owns its timer; 4 component tests plus 2 App integration tests.
-- [ ] Skeleton loaders: the initial load still renders a single `role="status"` card
-  rather than shaped placeholders that match the final layout.
+- [x] Skeleton loaders (`components/Skeleton.tsx`): the initial load paints placeholder
+  masthead, tier, KPI, and panel shapes that reuse the settled grid classes, so nothing
+  reflows when data arrives. One polite `role="status"` message, `aria-busy` shell, every
+  shape `aria-hidden`, and the sheen stops under `prefers-reduced-motion`. 4 component tests.
 - [ ] Responsive breakpoints beyond the existing `959px` rule, so intermediate widths
   between the phone drawer and the desktop layout get a deliberate treatment.
 - [ ] Frontend e2e coverage for the settings feed/platform section (moved here from

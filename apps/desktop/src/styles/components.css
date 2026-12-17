@@ -969,6 +969,121 @@
   }
 }
 
+/* Loading skeleton: same spacing rhythm as the settled overview so the page
+   does not reflow when real data replaces the placeholders. */
+.skeleton-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton-block {
+  display: block;
+  border-radius: var(--radius-control);
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-base) 0%,
+    var(--skeleton-sheen) 50%,
+    var(--skeleton-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1400ms linear infinite;
+}
+
+.skeleton-line {
+  height: 12px;
+  width: 100%;
+}
+
+.skeleton-line-short {
+  width: 55%;
+}
+
+.skeleton-line-title {
+  height: 16px;
+  width: 38%;
+}
+
+.skeleton-line-value {
+  height: 24px;
+  width: 40%;
+}
+
+.skeleton-masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  min-height: 148px;
+  padding: var(--space-5);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+}
+
+.skeleton-masthead-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 180px;
+}
+
+.skeleton-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.skeleton-pill {
+  height: 36px;
+  width: 124px;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+}
+
+.skeleton-card-compact {
+  padding: var(--space-4);
+  gap: var(--space-2);
+}
+
+.skeleton-tier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-elevated);
+}
+
+@keyframes skeleton-sheen {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* The global reduced-motion rule shrinks every animation to 0.01ms, which would
+   park the sheen at its end offset. Disabling it here keeps a flat placeholder. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+    background-image: none;
+  }
+}
+
 @media (max-width: 959px) {
   .toast-region {
     right: var(--space-3);

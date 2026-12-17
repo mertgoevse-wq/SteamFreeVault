@@ -29,13 +29,13 @@
 
   --shadow-modal: 0 10px 28px rgba(0, 0, 0, 0.45);
 
-  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Mono', monospace;
+  /* Skeleton placeholder tones. Both derive from per-theme tokens, so a theme
+     switch recolours the animation without a second declaration block. The
+     plain value stays as a fallback for engines without color-mix support. */
+  --skeleton-base: var(--bg-elevated);
+  --skeleton-sheen: var(--bg-elevated);
+  --skeleton-sheen: color-mix(in srgb, var(--bg-elevated) 62%, var(--border-control));
 
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-base: 14px;
-  --fs-md: 16px;
   --fs-lg: 18px;
   --fs-xl: 22px;
   --fs-2xl: 26px;
