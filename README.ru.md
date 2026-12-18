@@ -25,8 +25,8 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-[![Rust Workspace CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/rust.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/rust.yml)
-[![Desktop UI CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/desktop.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/desktop.yml)
+[![Rust Workspace CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/ci.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/ci.yml)
+[![Desktop UI CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/ci.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2.13-blueviolet.svg)](https://tauri.app/)
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
@@ -35,9 +35,15 @@
 
 ---
 
+<p align="center">
+  <img src="./assets/screenshots/aurora-home-1280x800.png" alt="Project Aurora Overview" width="49%">
+  <img src="./assets/screenshots/aurora-game-wall-1920x1080.png" alt="Project Aurora Universal Game Wall 2.0" width="49%">
+</p>
+
+
 ## 🌟 Обзор
 
-**SteamFreeVault** — это профессиональное десктопное приложение и CLI-утилита для игроков и коллекционеров, которые хотят находить и управлять навсегда бесплатными играми, 100% скидками и раздачами в Steam, не пропуская ни одной временной акции.
+**SteamFreeVault**: это профессиональное десктопное приложение и CLI-утилита для игроков и коллекционеров, которые хотят находить и управлять навсегда бесплатными играми, 100% скидками и раздачами в Steam, не пропуская ни одной временной акции.
 
 Созданный на базе производительного бэкенда **Rust Workspace** и молниеносного интерфейса **Tauri v2 + React 19**, SteamFreeVault объединяет абсолютную безопасность, безопасное хранение токенов в системном ключе (Keyring), надежную персистентность SQLite и элегантную дизайн-систему **Nano Banana 3**.
 

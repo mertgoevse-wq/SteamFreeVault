@@ -4,136 +4,173 @@
   <img src="./assets/brand/readme-banner.png" alt="Project Aurora: Universal Gaming Vault" width="100%">
 </p>
 
-
 # Project Aurora: SteamFreeVault v2.0.0-beta.1
 
 <p align="center">
-  <strong>Project Aurora: The Universal Game Wall, Game Cinema & Secure Claim Suite</strong>
+  <strong>Project Aurora: Your games. Your universe. Your intelligence.</strong>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> •
-  <a href="README.de.md">Deutsch</a> •
-  <a href="README.tr.md">Türkçe</a> •
-  <a href="README.es.md">Español</a> •
-  <a href="README.fr.md">Français</a> •
-  <a href="README.pt.md">Português</a> •
-  <a href="README.zh.md">中文</a> •
-  <a href="README.hi.md">हिन्दी</a> •
-  <a href="README.ja.md">日本語</a> •
-  <a href="README.it.md">Italiano</a> •
+  <a href="README.md">English</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.pt.md">Português</a> |
+  <a href="README.zh.md">中文</a> |
+  <a href="README.hi.md">हिन्दी</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.it.md">Italiano</a> |
   <a href="README.ru.md">Русский</a>
 </p>
 
-[![Rust Workspace CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/rust.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/rust.yml)
-[![Desktop UI CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/desktop.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/desktop.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tauri v2](https://img.shields.io/badge/Tauri-v2.13-blueviolet.svg)](https://tauri.app/)
-[![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
+[![CI](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/ci.yml/badge.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Pre--Release-v2.0.0--beta.1-0E7490.svg)](https://github.com/mertgoevse-wq/SteamFreeVault/releases)
 
 </div>
 
 ---
 
-## 🌟 Overview
+## Overview
 
-**SteamFreeVault** is a professional desktop and CLI application built for gamers and collectors who want to discover, track, and claim permanent free-to-keep games, 100% discount promotions, and promotional giveaways on Steam without missing limited-time offers. 
+Project Aurora (formerly SteamFreeVault) is a local-first desktop and CLI gaming intelligence platform built with a Rust workspace, Tauri v2, React 19, TypeScript, and SQLite. It unifies multi-store game libraries, tracks verified free-to-keep promotions with strict price safety, flags cross-store duplicates and orphaned DLCs, matches hardware requirements transparently, and keeps user credentials strictly in native OS keyrings.
 
-Engineered with a high-performance **Rust workspace** backend and a blazing-fast **Tauri v2 + React 19** frontend, SteamFreeVault combines absolute security, zero plaintext secret storage, robust offline SQLite persistence, and an elegant **Nano Banana 3** design system.
+## Downloads and release status
 
----
+Current version: `2.0.0-beta.1` (pre-release). Official binaries and checksums are published at [GitHub Releases](https://github.com/mertgoevse-wq/SteamFreeVault/releases) as release artifacts are signed and uploaded. You can build both the headless CLI and the Tauri v2 desktop app directly from source using the instructions below.
 
-## 🚀 Key Features
+| Platform | Target architecture | Packaging formats | Current status |
+| --- | --- | --- | --- |
+| Windows | x86-64 | NSIS, MSI, CLI binary | Built and tested on Windows; code signing pending certificate |
+| Linux | x86-64 | AppImage, DEB, RPM, CLI binary | Built and tested on Ubuntu CI |
+| macOS | Apple Silicon, Intel | DMG, App bundle, CLI binary | Build workflow configured; notarization pending Apple Developer cert |
 
-- **Multi-Provider Discovery Engine (`sfv-providers`)**: Aggregates live offers from Steam Store API, GamerPower giveaways, IsThereAnyDeal (ITAD), and verified RSS feeds with automatic deduplication.
-- **Secure Authentication & Credential Vault (`sfv-auth`)**: Integrates official Steam OpenID loopback authentication and stores session tokens securely in the OS native credential vault (Windows Credential Manager / macOS Keychain / Linux Secret Service). Zero plaintext secrets on disk.
-- **Assisted Claim Queue (`sfv-claims`)**: Manages claim lifecycles with strict safety guards. Note: As Valve does not provide an authorized automatic store license claim API, automatic claiming (`AutoClaim`) remains permanently disabled (`AUTO_CLAIM_UNSUPPORTED`), operating via a bulletproof Assisted Claim Queue with dry-run CI simulation and URL allowlisting (`sfv_core::url_guard`).
-- **Background Scheduler & System Tray (`sfv-scheduler`)**: Automated periodic scanning with exponential backoff, quiet hours configuration, system tray integration, autostart management, and native OS notifications.
-- **Headless CLI (`apps/cli`)**: Full-featured command-line interface sharing the exact same core business logic as the desktop app for headless servers, scripts, and automation.
-- **Tauri v2 Desktop UI (`apps/desktop`)**: 11 immersive views, 12-step onboarding wizard, full English and German localization (with extensible i18n architecture), eight color palettes plus a system-following preference, a command palette, and WCAG AA contrast compliance verified per palette by `node tools/palette-check.mjs`.
+## Application screenshots
 
----
+Captured deterministically via Playwright (`apps/desktop/e2e/screenshot-factory.spec.ts`) using an explicitly labeled demo dataset with zero private account credentials:
 
-## 🛡️ Architecture & Crates
+<p align="center">
+  <img src="./assets/screenshots/aurora-home-1280x800.png" alt="Project Aurora Vault Overview" width="49%">
+  <img src="./assets/screenshots/aurora-game-wall-1920x1080.png" alt="Project Aurora Universal Game Wall 2.0" width="49%">
+</p>
+<p align="center">
+  <img src="./assets/screenshots/aurora-cinema-1920x1080.png" alt="Project Aurora Game Cinema" width="49%">
+  <img src="./assets/screenshots/aurora-hardware-lab-1920x1080.png" alt="Project Aurora Hardware Lab" width="49%">
+</p>
 
-SteamFreeVault is structured as a robust Cargo workspace:
+## Core capabilities
+
+- Universal Game Wall 2.0: seven layouts (Cinematic Grid, Compact Grid, List, Cover Wall, Poster, Timeline, Collections) with DOM virtualization tested up to 50,000 synthetic entries under 120 rendered items.
+- Claim Sentinel and price safety: 13 pre-action safety checks, persistent `claim_evidence_history`, float-free minor-unit `PriceStatus` (missing prices are never free), and permanent `AUTO_CLAIM_UNSUPPORTED` enforcement for Steam and stores without an authorized claim API.
+- Aurora GameDNA identity engine: canonical game IDs, 11 relation types, 5 confidence levels, multi-signal corroboration that never auto-merges on title similarity alone, and reversible overrides.
+- Intelligence modules: Duplicate Intelligence (7 warning states), DLC Guardian 2.0 with factual edition comparisons, Bundle Intelligence, local Deal Agent (`GameFit`), Hardware Lab (including Dell Latitude 5530 i5-1245U / Iris Xe preset with zero fabricated FPS), Backlog Studio and PlayNext, Collection Atlas, Vault Doctor (11 health checks with undo), Time Machine price history, Value Tracker, Game Journal, and local Concierge query routing.
+- Aurora Game Cinema and safe media cache: silent trailer queue (no autoplay audio), Theater Mode, MIME and magic-byte verified 1 GiB configurable LRU cache.
+- Accessibility and theming: 8 WCAG AA themes verified by 96 contrast checks (`node tools/palette-check.mjs`), full English and German desktop localization, Eco/Balanced/Immersive performance modes, and `prefers-reduced-motion` support.
+
+## Store capability matrix
+
+Matches `crates/sfv-providers/src/capabilities.rs` and [docs/STORE_CAPABILITIES.md](docs/STORE_CAPABILITIES.md):
+
+| Store | Offer discovery | Library import | Assisted claim | Auto-claim | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Steam | Supported | RequiresAuthorization | Supported | Unsupported | Steam OpenID + user Web API key for `GetOwnedGames`; `AUTO_CLAIM_UNSUPPORTED` |
+| Epic Games Store | Supported | Partial | Supported | Unsupported | Official `freeGamesPromotions` JSON catalog + manual JSON import |
+| GOG | Supported | Partial | Supported | Unsupported | Official `catalog.gog.com` v1 query + manual JSON import |
+| Amazon Prime Gaming | RequiresAuthorization | Unsupported | Unsupported | Unsupported | No unauthenticated public JSON catalog; configure authorized feed or GamerPower |
+| itch.io | Partial | Unsupported | Unsupported | Unsupported | Requires configured authorized endpoint or GamerPower itch scope |
+| IndieGala | Partial | Unsupported | Unsupported | Unsupported | Requires configured authorized endpoint or GamerPower PC scope |
+| Humble, Fanatical, Xbox, MS Store, Ubisoft, EA, Battle.net | Unsupported | Unsupported | Unsupported | Unsupported | Documented future extension targets only |
+
+## Quick start and build from source
+
+Prerequisites: Rust stable toolchain (`rustup`), Node.js 24+, `pnpm` 12+, and Tauri v2 platform prerequisites (WebView2 on Windows, `webkit2gtk-4.1` and `libsecret-1-dev` on Linux).
+
+```bash
+git clone https://github.com/mertgoevse-wq/SteamFreeVault.git
+cd SteamFreeVault
+
+# Build and run the Aurora CLI (steamfreevault alias also preserved)
+cargo build --release -p steamfreevault --bin aurora
+./target/release/aurora doctor --json
+
+# Run the desktop frontend in browser harness mode
+pnpm --dir apps/desktop install --frozen-lockfile
+pnpm --dir apps/desktop dev
+
+# Build the native Tauri v2 desktop application
+pnpm --dir apps/desktop tauri build
+```
+
+## CLI reference
+
+Both `aurora` and `steamfreevault` binaries execute the same Rust core and Claim Sentinel rules:
+
+```bash
+aurora doctor --json
+aurora discover --json
+aurora offers --json
+aurora duplicates --json
+aurora dlc --json
+aurora bundles --json
+aurora hardware --json
+aurora backlog --json
+aurora health --json
+aurora claim --dry-run --json
+aurora backup
+```
+
+## Privacy and security architecture
+
+- Zero plaintext credentials on disk: secrets live only in Windows Credential Manager, macOS Keychain, or Linux Secret Service (`crates/sfv-auth`).
+- Outbound HTTP hardening: `GuardedResolver` SSRF protection, `https_only(true)`, `no_proxy()`, redirect target validation, and a 4 MiB bounded response cap (`crates/sfv-providers/src/http.rs`).
+- Strict URL allowlist: `sfv_core::url_guard` blocks `steam://install/`, `steam://run/`, `javascript:`, non-HTTPS, and untrusted hosts.
+- Local SQLite WAL database with versioned migrations, foreign keys, integrity checks, and backups that exclude credentials. Zero telemetry and no mandatory cloud account.
+
+## Project architecture
 
 ```text
 SteamFreeVault/
 ├── crates/
-│   ├── sfv-core         # Domain models, classification rules, URL guard, path resolution, logging
-│   ├── sfv-storage      # SQLite migrations, deduplication, statistics, backup, restore
-│   ├── sfv-providers    # Steam, GamerPower, ITAD, and RSS provider registry
-│   ├── sfv-auth         # Steam OpenID loopback & OS native credential vault
-│   ├── sfv-claims       # Claim queue, safety guardrails, dry-run simulation
-│   └── sfv-scheduler    # Background polling, quiet hours, notifications, autostart
+│   ├── sfv-core        # Pricing, OfferEvidence, GameDNA, URL guard, intelligence engines, media cache
+│   ├── sfv-storage     # SQLite WAL, 4 versioned migrations, accounts, intelligence CRUD, backups
+│   ├── sfv-providers   # 9-provider registry, SSRF HTTP client, StoreCapabilityRegistry, Store Doctor
+│   ├── sfv-auth        # Steam OpenID loopback and OS native keyring vault
+│   ├── sfv-claims      # Claim Sentinel (13 checks), Claim Evidence History, assisted queue
+│   └── sfv-scheduler   # Background scan scheduler, quiet hours, notification deduplication
 ├── apps/
-│   ├── desktop          # Tauri v2 + React 19 + TypeScript + Tailwind CSS UI
-│   └── cli              # Headless CLI interface
-└── docs/                # Architecture, design system, research, and unslop audits
+│   ├── desktop         # Tauri v2 + React 19 + TypeScript UI (22 views) + Playwright E2E
+│   ├── cli             # Shared headless aurora and steamfreevault CLI
+│   └── website         # Interactive 3D Digital Vault product website (GitHub Pages)
+├── brag-output/        # Remotion 9-scene product video composition and subtitles
+└── docs/               # Architecture, Data Model, Privacy, Store Capabilities, Audits, Roadmap
 ```
 
----
-
-## 🛠️ Tech Stack
-
-- **Backend**: Rust 2024 Edition, Tokio async runtime, Rusqlite, Reqwest, Serde, Keyring.
-- **Frontend**: React 19, TypeScript strict, Tailwind CSS, Lucide React, Vitest, Playwright E2E.
-- **Desktop**: Tauri v2, WebView2.
-- **Quality & Design**: Prettier, ESLint, Ruff, Black, Nano Banana 3 design tokens, strict clippy `-D warnings`.
-
----
-
-## 📦 Quick Start & Installation
-
-### Prerequisites
-- Rust stable toolchain (`rustup`)
-- Node.js LTS & pnpm
-- MSVC Build Tools (Windows) or webkit2gtk / build-essential (Linux)
-
-### Build & Run Desktop App
-```bash
-# Install frontend dependencies
-pnpm --dir apps/desktop install
-
-# Run Tauri development mode
-pnpm --dir apps/desktop tauri dev
-```
-
-### Build & Run CLI
-```bash
-# Build headless CLI
-cargo build --release --bin steamfreevault
-
-# Check CLI health & status
-cargo run --bin steamfreevault -- doctor
-```
-
----
-
-## 🧪 Quality & Test Verification
-
-All workspace tests, frontend unit tests, and Playwright E2E browser tests pass with 100% success:
+## Testing and verification
 
 ```bash
-# Run all Rust workspace checks & tests
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-
-# Run frontend tests & E2E browser checks
-pnpm --dir apps/desktop lint
-pnpm --dir apps/desktop typecheck
-pnpm --dir apps/desktop test
+cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+pnpm --dir apps/desktop lint && pnpm --dir apps/desktop typecheck && pnpm --dir apps/desktop test
 pnpm --dir apps/desktop test:e2e
+pnpm --dir apps/website typecheck && pnpm --dir apps/website test && pnpm --dir apps/website build
+node tools/palette-check.mjs && node tools/asset-check.mjs && node tools/readme-check.mjs
 ```
 
----
+## Documentation and community
 
-## 📄 License
+- [Development Guide](docs/DEVELOPMENT.md)
+- [Adapter Development Guide](docs/ADAPTER_DEVELOPMENT.md)
+- [Data Model](docs/DATA_MODEL.md)
+- [Privacy Guide](docs/PRIVACY_GUIDE.md)
+- [Security Policy](SECURITY.md)
+- [Store Capabilities](docs/STORE_CAPABILITIES.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md) and [FAQ](docs/FAQ.md)
+- [Contributing](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Support](SUPPORT.md)
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+## License
 
-<div align="center">
-  <p>🤖 Generated with Claude Code • Nano Banana 3 Design System</p>
-</div>
+Licensed under the [MIT License](LICENSE).

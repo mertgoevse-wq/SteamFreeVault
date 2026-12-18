@@ -76,8 +76,8 @@ export const SOURCE_BUILD_COMMANDS = `git clone https://github.com/mertgoevse-wq
 cd SteamFreeVault
 
 # Build and run the headless CLI
-cargo build --release -p sfv-cli
-./target/release/sfv --help
+cargo build --release -p steamfreevault --bin aurora
+./target/release/aurora --help
 
 # Build and launch the Tauri v2 desktop app
 pnpm --dir apps/desktop install

@@ -183,6 +183,300 @@
       "width": 1600
     },
     {
+      "bytes": 126240,
+      "height": 800,
+      "path": "assets/screenshots/aurora-backlog-playnext-1280x800.png",
+      "sha256": "4d700cd4eb805945d8316038e25602cca8e51269428e4bdcca5bc976ff2d4fb5",
+      "width": 1280
+    },
+    {
+      "bytes": 172963,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-backlog-playnext-1920x1080.png",
+      "sha256": "b808200a80a47e89b5067c2c94f3c3e108d10d844ffc489b48bd5c56f0e5e9ac",
+      "width": 1920
+    },
+    {
+      "bytes": 204276,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-backlog-playnext-2560x1440.png",
+      "sha256": "91e56d683d03bea702edd4a1acafc0e222eeac0b0dde06818597d642087c1708",
+      "width": 2560
+    },
+    {
+      "bytes": 86891,
+      "height": 800,
+      "path": "assets/screenshots/aurora-bundles-1280x800.png",
+      "sha256": "fb83a7cf3cf690f14aa15f6bebe6714ad703cb295f8055018e6d536c417f00f0",
+      "width": 1280
+    },
+    {
+      "bytes": 130070,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-bundles-1920x1080.png",
+      "sha256": "a66c1d93592521513b392645dcb01b16018368422c436aba10b2192c48e7641d",
+      "width": 1920
+    },
+    {
+      "bytes": 150087,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-bundles-2560x1440.png",
+      "sha256": "ee33f6ba2ab2e68847980afab300b3384aaf8e331dcc6c675bd3203a6f32ac00",
+      "width": 2560
+    },
+    {
+      "bytes": 86441,
+      "height": 800,
+      "path": "assets/screenshots/aurora-cinema-1280x800.png",
+      "sha256": "d0b80de1edde778a2a8be315d6ff32b06af2eaf3fea3570d048bd406ddc38b14",
+      "width": 1280
+    },
+    {
+      "bytes": 121197,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-cinema-1920x1080.png",
+      "sha256": "7fbb34598216d9adbce21a8f2a2dd8fb70bbefbaa135b425b418b1506889cbb1",
+      "width": 1920
+    },
+    {
+      "bytes": 165888,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-cinema-2560x1440.png",
+      "sha256": "49bb9c3ae87a4032b9e2c54898b988547ce2914100afe35a9472029f3e7931a9",
+      "width": 2560
+    },
+    {
+      "bytes": 116642,
+      "height": 800,
+      "path": "assets/screenshots/aurora-claim-sentinel-1280x800.png",
+      "sha256": "b5a2c16fd0e1991d6a623a72b14b842d33c82ff65578ebd0f807081891cc9789",
+      "width": 1280
+    },
+    {
+      "bytes": 173324,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-claim-sentinel-1920x1080.png",
+      "sha256": "5e38649d755b04de4eeb52916a6ad1b3d8eb8718cf78f78db9ced5cb484529f4",
+      "width": 1920
+    },
+    {
+      "bytes": 248099,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-claim-sentinel-2560x1440.png",
+      "sha256": "ee4613de4db0a7acf92062be2d19fb68e4d58976dbc0d2809f33ebadfa5d8ef7",
+      "width": 2560
+    },
+    {
+      "bytes": 114801,
+      "height": 800,
+      "path": "assets/screenshots/aurora-collection-atlas-1280x800.png",
+      "sha256": "6dddbd39d2ca837fc5c1fae442127dd3046ba06d0f3c74a153fc82cb89494f0e",
+      "width": 1280
+    },
+    {
+      "bytes": 150920,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-collection-atlas-1920x1080.png",
+      "sha256": "a826c176bd4016553c8471d7976ce1897e3e90043bc8620cc1a23acd3635ff8d",
+      "width": 1920
+    },
+    {
+      "bytes": 176858,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-collection-atlas-2560x1440.png",
+      "sha256": "10c1d50f1336b2f128b4337d9d9bf4676018438d29134ba891798152057a4bd2",
+      "width": 2560
+    },
+    {
+      "bytes": 118686,
+      "height": 800,
+      "path": "assets/screenshots/aurora-dlc-guardian-1280x800.png",
+      "sha256": "15ca4ff2b6b04c21c352e697cc2adfc1845375928a0997a5c89f330e874311d2",
+      "width": 1280
+    },
+    {
+      "bytes": 165905,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-dlc-guardian-1920x1080.png",
+      "sha256": "22bdff1909726222d8e1f04ec8ad1ab8da798bf45941e228b88d6d267036c185",
+      "width": 1920
+    },
+    {
+      "bytes": 195374,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-dlc-guardian-2560x1440.png",
+      "sha256": "fc31fca715320462733b25760dc2465f955de7dc8089bd2e31969bc9f87b79a2",
+      "width": 2560
+    },
+    {
+      "bytes": 119007,
+      "height": 800,
+      "path": "assets/screenshots/aurora-duplicates-1280x800.png",
+      "sha256": "44c9298416e2fd8396c6ad16311dac93745e1382286d61411c759de235808bc7",
+      "width": 1280
+    },
+    {
+      "bytes": 165906,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-duplicates-1920x1080.png",
+      "sha256": "3c08ce0c4924b66814f1d2a6b6a9f421ab70aefd2b17a00be1d6009e6fe6e2c0",
+      "width": 1920
+    },
+    {
+      "bytes": 219773,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-duplicates-2560x1440.png",
+      "sha256": "ad70cbfe6e553b926afdc664d1a30000760ecc2e1f2bb0782999926df7b9fcac",
+      "width": 2560
+    },
+    {
+      "bytes": 108720,
+      "height": 800,
+      "path": "assets/screenshots/aurora-game-wall-1280x800.png",
+      "sha256": "772980693bfcef9a4ba8d7c7feb8256eb61c9ebdb63f5004dd915259da11a4bd",
+      "width": 1280
+    },
+    {
+      "bytes": 169705,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-game-wall-1920x1080.png",
+      "sha256": "9e72a14b13c3ac7b06ccac2e03e9bc8ca927a12f8d1347aa8feebba4ef2cc4a1",
+      "width": 1920
+    },
+    {
+      "bytes": 194558,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-game-wall-2560x1440.png",
+      "sha256": "c231f5a275dbf64ddcb8c8378e7365d8972d80bca11e965631ad13a9005b9e61",
+      "width": 2560
+    },
+    {
+      "bytes": 119607,
+      "height": 800,
+      "path": "assets/screenshots/aurora-hardware-lab-1280x800.png",
+      "sha256": "3bd591b10aab3189d6656ccea878d47229e515ae84f510db3fcf094dc38d2122",
+      "width": 1280
+    },
+    {
+      "bytes": 172359,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-hardware-lab-1920x1080.png",
+      "sha256": "4a921d71f812d1f8066e20cbb62c638c681ecce7b5eade976acd298ab319a3d2",
+      "width": 1920
+    },
+    {
+      "bytes": 192234,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-hardware-lab-2560x1440.png",
+      "sha256": "5b456b353deb86b68c62a3314c9c9aaf7c14489fb63bf3bf9116148c56418030",
+      "width": 2560
+    },
+    {
+      "bytes": 124912,
+      "height": 800,
+      "path": "assets/screenshots/aurora-home-1280x800.png",
+      "sha256": "79c0b24203a5218c6de42b037dfbab5eefad87ccf4c08c0ada2797edf1262292",
+      "width": 1280
+    },
+    {
+      "bytes": 172006,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-home-1920x1080.png",
+      "sha256": "2398862ffe7e834900dc19bd122086de86e1f25ef9cedbe9b8b3b4e5cdc8aa87",
+      "width": 1920
+    },
+    {
+      "bytes": 212201,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-home-2560x1440.png",
+      "sha256": "a15b679c9386a11d52c16e822aad78095723e545182a0daa5278a8fa72e6799e",
+      "width": 2560
+    },
+    {
+      "bytes": 131322,
+      "height": 800,
+      "path": "assets/screenshots/aurora-radar-1280x800.png",
+      "sha256": "dbcc3ea53b074b70ffe852794c343e058b46a9995183f2d9f03e72c2553b3f6f",
+      "width": 1280
+    },
+    {
+      "bytes": 220213,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-radar-1920x1080.png",
+      "sha256": "b2ee3b55cc902be4c3378c49e50c0c76293054c70e7d573cc09237dcedf7b93b",
+      "width": 1920
+    },
+    {
+      "bytes": 310729,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-radar-2560x1440.png",
+      "sha256": "c0e583e1b052aac978aac4d41b912e8953a964232aecc647f052706dd006758e",
+      "width": 2560
+    },
+    {
+      "bytes": 94671,
+      "height": 800,
+      "path": "assets/screenshots/aurora-settings-studio-1280x800.png",
+      "sha256": "113e2f6eb8a7d5459ce3cb1358450a7cc003ed1b19e2d4c120eec014bfbc9438",
+      "width": 1280
+    },
+    {
+      "bytes": 120353,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-settings-studio-1920x1080.png",
+      "sha256": "2f1d9492219588ed5693dcf2763fd68efe69b797e88e0d2812330f2794699dad",
+      "width": 1920
+    },
+    {
+      "bytes": 169206,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-settings-studio-2560x1440.png",
+      "sha256": "d2c108f96489450ca32f3466f7d08353c11f5cdc3f024d4170226aada22798da",
+      "width": 2560
+    },
+    {
+      "bytes": 110937,
+      "height": 800,
+      "path": "assets/screenshots/aurora-vault-doctor-1280x800.png",
+      "sha256": "d71fa9e70b490d2bdc61dec78631e33c624629fc04663fade79cdd3dcc785b01",
+      "width": 1280
+    },
+    {
+      "bytes": 150413,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-vault-doctor-1920x1080.png",
+      "sha256": "5ebd34b2d800e611e745a2bf924ca1624508e149aa407ebce6d2c68ef946dbc1",
+      "width": 1920
+    },
+    {
+      "bytes": 204862,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-vault-doctor-2560x1440.png",
+      "sha256": "6f15a9c842de154983eb83ce4f2f045bd32239b5873cbb6a709bab81518fc009",
+      "width": 2560
+    },
+    {
+      "bytes": 119467,
+      "height": 800,
+      "path": "assets/screenshots/aurora-vault-passport-1280x800.png",
+      "sha256": "be00801c1526e99b2afb04ed16a80636d9bf30aa3e095d36312d18034ab0f61b",
+      "width": 1280
+    },
+    {
+      "bytes": 153736,
+      "height": 1080,
+      "path": "assets/screenshots/aurora-vault-passport-1920x1080.png",
+      "sha256": "1880d5c6ce48a37a8df406308304587d93a52d220da532a8dd4a465bbe0340b5",
+      "width": 1920
+    },
+    {
+      "bytes": 173673,
+      "height": 1440,
+      "path": "assets/screenshots/aurora-vault-passport-2560x1440.png",
+      "sha256": "07d85c8cb42dc7b60eeb471ed7b797e2ac4359db8d1280d31841dcc9dd0d398d",
+      "width": 2560
+    },
+    {
       "bytes": 245579,
       "height": 1869,
       "path": "assets/screenshots/discover-dark.png",

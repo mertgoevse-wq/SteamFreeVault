@@ -225,7 +225,7 @@ test.describe('Project Aurora / SteamFreeVault desktop UI', () => {
 
     await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: 'Store Doctor', exact: true }).click();
+    await page.locator('aside').getByRole('button', { name: 'Store Doctor', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Store Doctor' })).toBeVisible();
 
     const hasOverflow = await page.evaluate(
