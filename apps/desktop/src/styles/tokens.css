@@ -36,9 +36,19 @@
   --skeleton-sheen: var(--bg-elevated);
   --skeleton-sheen: color-mix(in srgb, var(--bg-elevated) 62%, var(--border-control));
 
-  --fs-lg: 18px;
-  --fs-xl: 22px;
-  --fs-2xl: 26px;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', monospace;
+
+  --aurora-font-scale: 1;
+  --aurora-grid-min: 290px;
+
+  --fs-xs: calc(12px * var(--aurora-font-scale));
+  --fs-sm: calc(13px * var(--aurora-font-scale));
+  --fs-base: calc(14px * var(--aurora-font-scale));
+  --fs-md: calc(15px * var(--aurora-font-scale));
+  --fs-lg: calc(18px * var(--aurora-font-scale));
+  --fs-xl: calc(22px * var(--aurora-font-scale));
+  --fs-2xl: calc(26px * var(--aurora-font-scale));
 
   --radius-tag: 4px;
   --radius-control: 6px;
