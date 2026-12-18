@@ -1,0 +1,130 @@
+:root {
+  --bg-canvas: #0a0d12;
+  --bg-surface-subtle: #0e131b;
+  --bg-surface: #11161f;
+  --bg-elevated: #171e2b;
+
+  --border-hairline: rgba(226, 232, 240, 0.09);
+  --border-control: rgba(148, 163, 184, 0.32);
+  --border-accent: rgba(45, 212, 191, 0.38);
+
+  --text-primary: #f0f4f8;
+  --text-secondary: #a3b3c6;
+  --text-muted: #7b8ea3;
+
+  --accent: #10b981;
+  --accent-secondary: #2dd4bf;
+  --accent-hover: #34d399;
+  --accent-ink: #06130e;
+  --accent-tint: rgba(16, 185, 129, 0.12);
+  --teal-tint: rgba(45, 212, 191, 0.1);
+
+  --status-success: #4ade80;
+  --status-success-tint: rgba(74, 222, 128, 0.12);
+  --status-warning: #fbbf24;
+  --status-warning-tint: rgba(251, 191, 36, 0.12);
+  --status-danger: #f87171;
+  --status-danger-tint: rgba(248, 113, 113, 0.12);
+
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-medium: 240ms;
+
+  --container-max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+a {
+  color: var(--accent-secondary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
