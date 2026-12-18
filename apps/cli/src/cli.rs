@@ -4,9 +4,9 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "steamfreevault",
+    name = "aurora",
     version,
-    about = "SteamFreeVault headless CLI for Steam free promotion tracking and assisted claim validation"
+    about = "Project Aurora (SteamFreeVault) headless CLI for multi-store discovery, library intelligence, and Claim Sentinel validation"
 )]
 pub struct Cli {
     /// Emit machine-readable JSON output
@@ -23,10 +23,30 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
-    /// Scan configured offer providers and store verified Steam promotions
+    /// Discover offers across configured stores (supports --dry-run)
+    Discover(DiscoverArgs),
+    /// Inspect canonical games and synced library entries
+    Library(LibraryArgs),
+    /// List Aurora profiles and connected store accounts
+    Accounts(AccountsArgs),
+    /// Scan configured offer providers and store verified promotions
     Scan(ScanArgs),
-    /// List discovered Steam offers
+    /// List discovered offers
     Offers(OffersArgs),
+    /// List wishlisted games from Backlog Studio
+    Wishlist(WishlistArgs),
+    /// Run Duplicate Intelligence across synced libraries and active offers
+    Duplicates(DuplicatesArgs),
+    /// Run DLC Guardian 2.0 compatibility checks on DLC offers
+    Dlc(DlcArgs),
+    /// Analyze stored bundles with Bundle Intelligence
+    Bundles,
+    /// Inspect detected host hardware, built-in presets, or stored profiles
+    Hardware(HardwareArgs),
+    /// Inspect Backlog Studio entries or generate `PlayNext` recommendations
+    Backlog(BacklogArgs),
+    /// Run all 11 Vault Doctor library health checks
+    Health,
     /// Show vault summary, authentication capabilities, and scheduler state
     Status,
     /// Show recent claim and discovery history
@@ -35,13 +55,13 @@ pub enum Commands {
     Providers(ProvidersArgs),
     /// View or update persisted application configuration
     Config(ConfigArgs),
-    /// Simulate assisted claims offline via `DryRunClaimProvider`
+    /// Run Claim Sentinel preflight and offline dry-run simulation
     Claim(ClaimArgs),
     /// Run background scheduled scans until interrupted
     Daemon(DaemonArgs),
     /// Export offers as JSON or claim history as CSV
     Export(ExportArgs),
-    /// Run local storage, lock, and credential vault diagnostics
+    /// Run local storage, integrity, lock, and credential vault diagnostics
     Doctor,
     /// Create an atomic online SQLite backup
     Backup(BackupArgs),
@@ -49,6 +69,89 @@ pub enum Commands {
     Restore(RestoreArgs),
     /// Print build version and capability metadata
     Version,
+}
+
+#[derive(Debug, Args)]
+pub struct DiscoverArgs {
+    /// Restrict discovery to a single provider ID
+    #[arg(long)]
+    pub provider: Option<String>,
+    /// Inspect configured providers and local cache without writing or network mutations
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Dispatch filtered notifications for newly discovered offers
+    #[arg(long)]
+    pub notify: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct LibraryArgs {
+    /// Optional search query filtering canonical titles
+    #[arg(long)]
+    pub query: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct AccountsArgs {
+    /// Filter accounts by Aurora profile ID
+    #[arg(long)]
+    pub profile_id: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct WishlistArgs {
+    /// Aurora profile ID (defaults to primary profile)
+    #[arg(long)]
+    pub profile_id: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct DuplicatesArgs {
+    /// Restrict duplicate analysis to a specific offer ID
+    #[arg(long)]
+    pub offer_id: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct DlcArgs {
+    /// Restrict DLC Guardian check to a specific offer ID
+    #[arg(long)]
+    pub offer_id: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct HardwareArgs {
+    /// Use a built-in hardware preset (for example `dell-latitude-5530`)
+    #[arg(long)]
+    pub preset: Option<String>,
+    /// Persist the inspected hardware profile into local storage
+    #[arg(long)]
+    pub save: bool,
+    /// Preview hardware inspection without modifying local storage
+    #[arg(long)]
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct BacklogArgs {
+    /// Aurora profile ID (defaults to primary profile)
+    #[arg(long)]
+    pub profile_id: Option<String>,
+    /// Generate `PlayNext` recommendations instead of raw backlog list
+    #[arg(long)]
+    pub playnext: bool,
+    /// Session budget (15m, 30m, 1h, 2h, more)
+    #[arg(long)]
+    pub session: Option<String>,
+    /// Target mood (relaxing, challenging, story, multiplayer, creative, action)
+    #[arg(long)]
+    pub mood: Option<String>,
+    /// Deterministic seed for `PlayNext` random picker
+    #[arg(long)]
+    pub seed: Option<u64>,
+    /// Include wishlist/non-owned items clearly labeled as not owned
+    #[arg(long)]
+    pub include_unowned: bool,
 }
 
 #[derive(Debug, Args)]
@@ -117,7 +220,7 @@ pub enum ConfigAction {
 
 #[derive(Debug, Args)]
 pub struct ClaimArgs {
-    /// Simulate claims without modifying real Steam licenses or stats
+    /// Simulate claims offline via Claim Sentinel + `DryRunClaimProvider`
     #[arg(long)]
     pub dry_run: bool,
     /// Target a specific offer ID

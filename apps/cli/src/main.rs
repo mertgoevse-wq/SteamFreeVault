@@ -1,3 +1,4 @@
+mod aurora_commands;
 mod cli;
 mod commands;
 mod output;
