@@ -26,6 +26,10 @@ const MIGRATIONS: &[Migration] = &[
         version: 20_261_217_000_001,
         sql: include_str!("../migrations/20261217000001_dlc_guardian.sql"),
     },
+    Migration {
+        version: 20_261_218_000_001,
+        sql: include_str!("../migrations/20261218000001_aurora_platform.sql"),
+    },
 ];
 
 pub(crate) fn validate_database(conn: &Connection) -> Result<(), StorageError> {

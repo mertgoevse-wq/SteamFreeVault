@@ -25,6 +25,6 @@ pub use gog::GogStoreAdapter;
 pub use indiegala::IndieGalaAdapter;
 pub use itad::ItadProvider;
 pub use itch::ItchIoAdapter;
-pub use registry::{ProviderRegistry, ScanSummary};
+pub use registry::{ProviderRegistry, ScanSummary, StoreDoctorReport};
 pub use steam_store::SteamStoreProvider;
 pub use traits::{ClaimMode, ClaimResult, OfferProvider, ProviderHealthReport, StoreAdapter};

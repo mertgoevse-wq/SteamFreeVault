@@ -19,4 +19,7 @@ pub enum StorageError {
 
     #[error("record not found: {0}")]
     NotFound(String),
+
+    #[error("invalid storage input: {0}")]
+    InvalidInput(String),
 }

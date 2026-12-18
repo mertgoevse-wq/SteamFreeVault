@@ -220,6 +220,113 @@ pub struct Offer {
     pub updated_at: DateTime<Utc>,
 }
 
+impl Offer {
+    /// Derives the typed [`crate::StoreId`] from `source_provider` and `store_url`.
+    #[must_use]
+    pub fn inferred_store_id(&self) -> crate::StoreId {
+        let lower_url = self.store_url.to_ascii_lowercase();
+        let lower_src = self.source_provider.to_ascii_lowercase();
+        if lower_src == "epic" || lower_url.contains("epicgames.com") {
+            crate::StoreId::Epic
+        } else if lower_src == "gog" || lower_url.contains("gog.com") {
+            crate::StoreId::Gog
+        } else if lower_src == "amazon_gaming" || lower_url.contains("gaming.amazon.com") {
+            crate::StoreId::AmazonGaming
+        } else if lower_src == "itch_io" || lower_url.contains("itch.io") {
+            crate::StoreId::ItchIo
+        } else if lower_src == "indiegala" || lower_url.contains("indiegala.com") {
+            crate::StoreId::IndieGala
+        } else if lower_src == "steam_store"
+            || self.steam_app_id.is_some()
+            || lower_url.contains("steampowered.com")
+        {
+            crate::StoreId::Steam
+        } else {
+            crate::StoreId::Other(self.source_provider.clone())
+        }
+    }
+
+    /// Returns the typed [`crate::PriceStatus`] for the current offer price without
+    /// ever defaulting missing values to zero.
+    #[must_use]
+    pub fn price_status(&self) -> crate::PriceStatus {
+        if self.category == OfferCategory::FreeToPlay {
+            return crate::PriceStatus::NotApplicable;
+        }
+        match (self.current_price_cents, self.currency.as_deref()) {
+            (Some(cents), Some(curr)) if !curr.trim().is_empty() => {
+                let verified = self.verification_status == VerificationStatus::Verified;
+                crate::PriceStatus::known_minor(cents, curr, verified)
+            }
+            (Some(0), None) if self.verification_status == VerificationStatus::Verified => {
+                // Verified free storefront promotion where currency was omitted by aggregator.
+                crate::PriceStatus::Unknown
+            }
+            _ => crate::PriceStatus::Unknown,
+        }
+    }
+
+    /// Returns the typed [`crate::OfferKind`] matching this offer's category and price state.
+    #[must_use]
+    pub fn offer_kind(&self) -> crate::OfferKind {
+        match self.category {
+            OfferCategory::FreeToKeep => crate::OfferKind::FreeToKeep,
+            OfferCategory::FreeToPlay => crate::OfferKind::FreeToPlay,
+            OfferCategory::FreeWeekend => crate::OfferKind::FreeWeekend,
+            OfferCategory::Demo | OfferCategory::Playtest | OfferCategory::TemporaryLicense => {
+                crate::OfferKind::Trial
+            }
+            OfferCategory::FreeDlc | OfferCategory::FreeExpansion => crate::OfferKind::DlcGiveaway,
+            OfferCategory::FreeBundle => crate::OfferKind::Bundle,
+            OfferCategory::FreeSoundtrack | OfferCategory::FreeInGameContent => {
+                crate::OfferKind::Giveaway
+            }
+            OfferCategory::ExternalKeyGiveaway => crate::OfferKind::ExternalKey,
+        }
+    }
+
+    /// Builds an [`crate::OfferEvidence`] audit record summarizing source, validation time,
+    /// trust level, and missing fields.
+    #[must_use]
+    pub fn evidence(&self) -> crate::OfferEvidence {
+        let mut missing_fields = Vec::new();
+        if self.current_price_cents.is_none() {
+            missing_fields.push("current_price".to_string());
+        }
+        if self.original_price_cents.is_none() {
+            missing_fields.push("original_price".to_string());
+        }
+        if self.currency.as_deref().is_none_or(|c| c.trim().is_empty()) {
+            missing_fields.push("currency".to_string());
+        }
+        if self.expires_at.is_none() {
+            missing_fields.push("ends_at".to_string());
+        }
+        let trust_level = match self.verification_status {
+            VerificationStatus::Verified => match self.source_provider.as_str() {
+                "steam_store" | "epic" | "gog" => crate::OfferTrustLevel::VerifiedStorefront,
+                "authorized_feeds" => crate::OfferTrustLevel::CommunityFeed,
+                _ => crate::OfferTrustLevel::AuthorizedAggregator,
+            },
+            _ => crate::OfferTrustLevel::Unverified,
+        };
+        crate::OfferEvidence {
+            source: self.source_provider.clone(),
+            checked_at: self.last_verified_at.unwrap_or(self.updated_at),
+            starts_at: self.starts_at,
+            ends_at: self.expires_at,
+            trust_level,
+            membership_required: if self.source_provider == "amazon_gaming" {
+                Some("Amazon Prime".to_string())
+            } else {
+                None
+            },
+            tax_included: None,
+            missing_fields,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClaimQueueItem {
     pub id: i64,

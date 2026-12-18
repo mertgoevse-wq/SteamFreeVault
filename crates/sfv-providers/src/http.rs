@@ -4,13 +4,17 @@ use std::time::Duration;
 
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::{Client, Response, StatusCode};
-use sfv_core::url_guard::{is_blocked_feed_ip, validate_feed_url};
+use sfv_core::url_guard::{is_blocked_feed_ip, validate_external_url, validate_feed_url};
 
 use crate::error::ProviderError;
 
-const USER_AGENT: &str = "SteamFreeVault/1.0.0 (+https://github.com/mertgoevse-wq/SteamFreeVault)";
+const USER_AGENT: &str =
+    "ProjectAurora/2.0.0-beta.1 (+https://github.com/mertgoevse-wq/SteamFreeVault)";
 const MAX_FEED_REDIRECTS: usize = 5;
+pub const MAX_HTTP_BODY_BYTES: usize = 4 * 1024 * 1024;
 
+/// Builds a baseline HTTP client with explicit timeout for test mock overrides (`http://127.0.0.1`).
+/// Production store providers must use [`build_store_http_client`] or [`build_feed_client`].
 pub fn build_http_client(timeout_secs: u64) -> Result<Client, ProviderError> {
     Client::builder()
         .user_agent(USER_AGENT)
@@ -19,16 +23,50 @@ pub fn build_http_client(timeout_secs: u64) -> Result<Client, ProviderError> {
         .map_err(ProviderError::from)
 }
 
+/// Builds a hardened HTTPS client for storefront and aggregator APIs with
+/// [`GuardedResolver`] DNS-rebinding checks, `https_only(true)`, proxy bypass,
+/// and redirect target screening against [`validate_external_url`].
+pub fn build_store_http_client(timeout_secs: u64) -> Result<Client, ProviderError> {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(Duration::from_secs(timeout_secs))
+        .dns_resolver(Arc::new(GuardedResolver))
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= MAX_FEED_REDIRECTS {
+                return attempt.error("too many store redirects");
+            }
+            if validate_external_url(attempt.url().as_str()).is_ok() {
+                attempt.follow()
+            } else {
+                attempt.error("store redirect target rejected by allowlist")
+            }
+        }))
+        .https_only(true)
+        .no_proxy()
+        .build()
+        .map_err(ProviderError::from)
+}
+
+/// Chooses the hardened production client when `base_url` is unset, or allows
+/// loopback HTTP mock targets when an explicit test `base_url` is injected.
+pub(crate) fn build_client_for_endpoint(
+    base_url: Option<&str>,
+    timeout_secs: u64,
+) -> Result<Client, ProviderError> {
+    match base_url {
+        Some(url) if url.starts_with("http://127.0.0.1") || url.starts_with("http://localhost") => {
+            build_http_client(timeout_secs)
+        }
+        _ => build_store_http_client(timeout_secs),
+    }
+}
+
 /// Builds the client used to fetch user-configured feed URLs.
 ///
 /// Unlike [`build_http_client`] this client is SSRF hardened: every hostname is
 /// resolved through [`GuardedResolver`] only after [`screen_feed_addrs`] has
 /// accepted the answer, redirects are re-validated with
 /// [`validate_feed_url`], and plain `http://` requests are refused outright.
-///
-/// [`Client::builder`] honours `HTTPS_PROXY`/`ALL_PROXY` by default, which would
-/// hand hostname resolution to the proxy and bypass [`GuardedResolver`]
-/// entirely. Feeds are fetched directly, so proxy auto-detection is disabled.
 pub fn build_feed_client(timeout_secs: u64) -> Result<Client, ProviderError> {
     Client::builder()
         .user_agent(USER_AGENT)
@@ -51,11 +89,7 @@ pub fn build_feed_client(timeout_secs: u64) -> Result<Client, ProviderError> {
 }
 
 /// Resolver that refuses to hand back private, loopback, or otherwise reserved
-/// addresses to the feed client.
-///
-/// [`validate_feed_url`] already rejects blocked IP literals; hyper-util skips
-/// DNS for those and connects directly. This resolver closes the remaining gap,
-/// where a public hostname resolves to an internal address (DNS rebinding).
+/// addresses to the feed or store client.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct GuardedResolver;
 
@@ -74,26 +108,54 @@ impl Resolve for GuardedResolver {
 }
 
 /// Rejects a DNS answer set if it is empty or contains any blocked address.
-///
-/// A single internal address is enough to refuse the whole set: otherwise an
-/// attacker could keep one public address next to a loopback entry and rely on
-/// the connector picking the latter.
 pub fn screen_feed_addrs(
     host: &str,
     addrs: Vec<SocketAddr>,
 ) -> Result<std::vec::IntoIter<SocketAddr>, Box<dyn std::error::Error + Send + Sync>> {
     if addrs.is_empty() {
-        return Err(
-            std::io::Error::other(format!("feed host {host} resolved to no addresses")).into(),
-        );
+        return Err(std::io::Error::other(format!("host {host} resolved to no addresses")).into());
     }
     if let Some(blocked) = addrs.iter().find(|addr| is_blocked_feed_ip(addr.ip())) {
         return Err(std::io::Error::other(format!(
-            "feed host {host} resolved to blocked address {blocked}"
+            "host {host} resolved to blocked address {blocked}"
         ))
         .into());
     }
     Ok(addrs.into_iter())
+}
+
+/// Reads a response body up to `limit_bytes`, failing fast if exceeded.
+pub async fn read_response_text_bounded(
+    mut resp: Response,
+    limit_bytes: usize,
+) -> Result<String, ProviderError> {
+    if let Some(len) = resp.content_length() {
+        if len > limit_bytes as u64 {
+            return Err(ProviderError::ResponseTooLarge { limit_bytes });
+        }
+    }
+
+    let mut buf = Vec::new();
+    while let Some(chunk) = resp.chunk().await? {
+        if buf.len().saturating_add(chunk.len()) > limit_bytes {
+            return Err(ProviderError::ResponseTooLarge { limit_bytes });
+        }
+        buf.extend_from_slice(&chunk);
+    }
+
+    String::from_utf8(buf)
+        .map_err(|err| ProviderError::Parse(format!("invalid UTF-8 response payload: {err}")))
+}
+
+/// Fetches an endpoint with retry handling and returns a bounded UTF-8 text body.
+pub async fn get_text_bounded(
+    client: &Client,
+    url: &str,
+    api_key_header: Option<(&str, &str)>,
+    max_retries: u32,
+) -> Result<String, ProviderError> {
+    let resp = get_with_retry(client, url, api_key_header, max_retries).await?;
+    read_response_text_bounded(resp, MAX_HTTP_BODY_BYTES).await
 }
 
 /// Fetches an endpoint with bounded exponential backoff on 5xx and respects 429 Retry-After.
@@ -164,11 +226,8 @@ mod tests {
 
     use super::{build_feed_client, build_http_client, screen_feed_addrs};
 
-    /// Proxy environment variables are process wide, so the proxy tests must not
-    /// interleave with each other.
     static PROXY_ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-    /// Sets a proxy environment variable and restores the previous value on drop.
     struct ProxyEnv {
         key: &'static str,
         previous: Option<OsString>,
@@ -191,7 +250,6 @@ mod tests {
         }
     }
 
-    /// Waits briefly for a proxy connection attempt to be recorded.
     async fn proxy_attempts(server: &MockServer) -> usize {
         for _ in 0..20 {
             if server
@@ -213,9 +271,6 @@ mod tests {
     async fn feed_client_ignores_configured_proxies() {
         let _guard = PROXY_ENV_LOCK.lock().await;
 
-        // A wiremock server plays the role of a proxy: if reqwest honoured
-        // HTTPS_PROXY it would send a CONNECT here instead of resolving the
-        // feed host itself, which would bypass GuardedResolver entirely.
         let proxy_server = MockServer::start().await;
         Mock::given(method("CONNECT"))
             .respond_with(ResponseTemplate::new(502))
@@ -224,8 +279,6 @@ mod tests {
 
         let _proxy_env = ProxyEnv::set("HTTPS_PROXY", &proxy_server.uri());
 
-        // Control: the unscreened client does route through the proxy, which
-        // proves the mock server observes proxy traffic in this environment.
         let unscreened = build_http_client(3).expect("client builds");
         assert!(unscreened
             .get("https://feed-proxy-control.invalid/feed.xml")
@@ -266,7 +319,6 @@ mod tests {
         let loopback = v4([127, 0, 0, 1], 0);
         assert!(screen_feed_addrs("evil.example", vec![loopback]).is_err());
 
-        // A single blocked address in a mixed answer set is enough to refuse.
         let mixed = vec![v4([93, 184, 216, 34], 0), loopback];
         assert!(screen_feed_addrs("mixed.example", mixed).is_err());
 

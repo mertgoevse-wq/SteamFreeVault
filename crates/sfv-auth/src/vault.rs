@@ -5,26 +5,63 @@ use crate::error::AuthError;
 
 const SERVICE_NAME: &str = "SteamFreeVault";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum SecretKey {
     SteamWebApiKey,
     ItadApiKey,
+    AccountToken {
+        store_id: String,
+        account_id: String,
+    },
 }
 
 impl SecretKey {
     #[must_use]
-    pub const fn entry_name(self) -> &'static str {
-        match self {
-            Self::SteamWebApiKey => "steam_web_api_key",
-            Self::ItadApiKey => "itad_api_key",
+    pub fn account_token(store_id: impl Into<String>, account_id: impl Into<String>) -> Self {
+        Self::AccountToken {
+            store_id: store_id.into().trim().to_ascii_lowercase(),
+            account_id: account_id.into().trim().to_string(),
         }
     }
 
     #[must_use]
-    pub const fn env_var_name(self) -> &'static str {
+    pub fn entry_name(&self) -> String {
         match self {
-            Self::SteamWebApiKey => "SFV_STEAM_API_KEY",
-            Self::ItadApiKey => "SFV_ITAD_API_KEY",
+            Self::SteamWebApiKey => "steam_web_api_key".to_string(),
+            Self::ItadApiKey => "itad_api_key".to_string(),
+            Self::AccountToken {
+                store_id,
+                account_id,
+            } => format!("account_{store_id}_{account_id}"),
+        }
+    }
+
+    #[must_use]
+    pub fn env_var_name(&self) -> String {
+        match self {
+            Self::SteamWebApiKey => "SFV_STEAM_API_KEY".to_string(),
+            Self::ItadApiKey => "SFV_ITAD_API_KEY".to_string(),
+            Self::AccountToken {
+                store_id,
+                account_id,
+            } => {
+                let sanitize = |s: &str| -> String {
+                    s.chars()
+                        .map(|c| {
+                            if c.is_ascii_alphanumeric() {
+                                c.to_ascii_uppercase()
+                            } else {
+                                '_'
+                            }
+                        })
+                        .collect()
+                };
+                format!(
+                    "AURORA_TOKEN_{}_{}",
+                    sanitize(store_id),
+                    sanitize(account_id)
+                )
+            }
         }
     }
 }
@@ -46,11 +83,15 @@ impl SecretStore for OsKeyringVault {
         {
             "WINDOWS_CREDENTIAL_MANAGER"
         }
+        #[cfg(target_os = "macos")]
+        {
+            "MACOS_KEYCHAIN"
+        }
         #[cfg(target_os = "linux")]
         {
             "LINUX_SECRET_SERVICE"
         }
-        #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+        #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
         {
             "OS_KEYRING"
         }
@@ -61,7 +102,7 @@ impl SecretStore for OsKeyringVault {
     }
 
     fn get_secret(&self, key: SecretKey) -> Result<Option<String>, AuthError> {
-        let entry = keyring::Entry::new(SERVICE_NAME, key.entry_name())
+        let entry = keyring::Entry::new(SERVICE_NAME, &key.entry_name())
             .map_err(|e| AuthError::Vault(e.to_string()))?;
         match entry.get_password() {
             Ok(secret) => Ok(Some(secret)),
@@ -75,7 +116,7 @@ impl SecretStore for OsKeyringVault {
         if trimmed.is_empty() {
             return self.delete_secret(key);
         }
-        let entry = keyring::Entry::new(SERVICE_NAME, key.entry_name())
+        let entry = keyring::Entry::new(SERVICE_NAME, &key.entry_name())
             .map_err(|e| AuthError::Vault(e.to_string()))?;
         entry
             .set_password(trimmed)
@@ -83,7 +124,7 @@ impl SecretStore for OsKeyringVault {
     }
 
     fn delete_secret(&self, key: SecretKey) -> Result<(), AuthError> {
-        let entry = keyring::Entry::new(SERVICE_NAME, key.entry_name())
+        let entry = keyring::Entry::new(SERVICE_NAME, &key.entry_name())
             .map_err(|e| AuthError::Vault(e.to_string()))?;
         match entry.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),

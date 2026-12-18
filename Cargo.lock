@@ -444,6 +444,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-foundation"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
+name = "core-foundation"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
 name = "core-foundation-sys"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1254,6 +1274,8 @@ dependencies = [
  "dbus-secret-service",
  "log",
  "secret-service",
+ "security-framework 2.11.1",
+ "security-framework 3.7.0",
  "windows-sys 0.60.2",
  "zeroize",
 ]
@@ -1982,6 +2004,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "security-framework"
+version = "2.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "897b2245f0b511c87893af39b033e5ca9cce68824c4d7e7630b5a1d339658d02"
+dependencies = [
+ "bitflags",
+ "core-foundation 0.9.4",
+ "core-foundation-sys",
+ "libc",
+ "security-framework-sys",
+]
+
+[[package]]
+name = "security-framework"
+version = "3.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
+dependencies = [
+ "bitflags",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "libc",
+ "security-framework-sys",
+]
+
+[[package]]
+name = "security-framework-sys"
+version = "2.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2049,7 +2107,7 @@ dependencies = [
 
 [[package]]
 name = "sfv-auth"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "keyring",
@@ -2069,7 +2127,7 @@ dependencies = [
 
 [[package]]
 name = "sfv-claims"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2089,7 +2147,7 @@ dependencies = [
 
 [[package]]
 name = "sfv-core"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "directories",
@@ -2106,7 +2164,7 @@ dependencies = [
 
 [[package]]
 name = "sfv-providers"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2127,7 +2185,7 @@ dependencies = [
 
 [[package]]
 name = "sfv-scheduler"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "fs2",
@@ -2145,7 +2203,7 @@ dependencies = [
 
 [[package]]
 name = "sfv-storage"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "csv",
@@ -2256,7 +2314,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "steamfreevault"
-version = "1.0.0"
+version = "2.0.0-beta.1"
 dependencies = [
  "chrono",
  "clap",

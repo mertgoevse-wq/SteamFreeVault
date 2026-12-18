@@ -1,30 +1,69 @@
+"""Synchronize the banner, top heading, and pre-release version across root READMEs."""
+
+from __future__ import annotations
+
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-readme_files = list(ROOT.glob("README*.md"))
+TARGET_VERSION = "2.0.0-beta.1"
 
-banner_snippet = """<p align="center">
-  <img src="./assets/brand/readme-banner.png" alt="Project Aurora — Universal Gaming Vault" width="100%">
-</p>
+BANNER_SNIPPET = (
+    '<p align="center">\n'
+    '  <img src="./assets/brand/readme-banner.png" alt="Project Aurora: Universal Gaming Vault" width="100%">\n'
+    "</p>\n\n"
+)
 
-"""
+H1_RE = re.compile(
+    r"^#\s+(?:[^A-Za-z0-9\s#<]+\s+)?(?:Project Aurora\s*[—–:-]\s*)*SteamFreeVault"
+    r"(?:\s+v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)?[ \t]*(?=\r?$)",
+    re.MULTILINE,
+)
 
-for path in readme_files:
-    content = path.read_text(encoding="utf-8")
+BANNER_ALT_RE = re.compile(
+    r'(<img\b[^>]*\bsrc=["\']\./assets/brand/readme-banner\.png["\'][^>]*\balt=["\'])'
+    r"Project Aurora\s*[—–]\s*"
+)
 
-    # Update v1.0.0 to v2.0.0 if present
-    content = content.replace("SteamFreeVault v1.0.0", "Project Aurora — SteamFreeVault v2.0.0")
-    content = content.replace("SteamFreeVault v2.0.0", "Project Aurora — SteamFreeVault v2.0.0")
+SUBTITLE_RE = re.compile(r"(<strong>\s*)Project Aurora\s*[—–]\s*")
 
-    # Ensure banner is at the top (right after opening <div align="center"> or at the very beginning)
-    if "./assets/brand/readme-banner.png" not in content:
-        if content.startswith("<div align=\"center\">"):
-            # Insert after opening div line
-            lines = content.splitlines(keepends=True)
-            lines.insert(1, "\n" + banner_snippet)
-            content = "".join(lines)
+
+def update_readme_content(content: str, version: str = TARGET_VERSION) -> str:
+    """Normalize banner, H1 title, subtitle punctuation, and version idempotently."""
+    updated = H1_RE.sub(f"# Project Aurora: SteamFreeVault v{version}", content, count=1)
+    updated = BANNER_ALT_RE.sub(r"\1Project Aurora: ", updated)
+    updated = SUBTITLE_RE.sub(r"\1Project Aurora: ", updated)
+
+    if "./assets/brand/readme-banner.png" not in updated:
+        if updated.startswith('<div align="center">'):
+            lines = updated.splitlines(keepends=True)
+            lines.insert(1, "\n" + BANNER_SNIPPET)
+            updated = "".join(lines)
         else:
-            content = banner_snippet + content
+            updated = BANNER_SNIPPET + updated
 
-    path.write_text(content, encoding="utf-8")
-    print(f"Updated {path.name}")
+    return updated
+
+
+def update_readmes(root: Path = ROOT, version: str = TARGET_VERSION) -> list[Path]:
+    """Update all root README*.md files under `root` and return modified paths."""
+    changed: list[Path] = []
+    for path in sorted(root.glob("README*.md")):
+        original = path.read_text(encoding="utf-8")
+        updated = update_readme_content(original, version=version)
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+            changed.append(path)
+            print(f"Updated {path.name}")
+        else:
+            print(f"Unchanged {path.name}")
+    return changed
+
+
+def main() -> int:
+    update_readmes()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

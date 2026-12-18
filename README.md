@@ -1,14 +1,14 @@
 <div align="center">
 
 <p align="center">
-  <img src="./assets/brand/readme-banner.png" alt="Project Aurora — Universal Gaming Vault" width="100%">
+  <img src="./assets/brand/readme-banner.png" alt="Project Aurora: Universal Gaming Vault" width="100%">
 </p>
 
 
-# 🎮 Project Aurora — Project Aurora — SteamFreeVault v2.0.0
+# Project Aurora: SteamFreeVault v2.0.0-beta.1
 
 <p align="center">
-  <strong>Project Aurora — The Universal Game Wall, Game Cinema & Secure Claim Suite</strong>
+  <strong>Project Aurora: The Universal Game Wall, Game Cinema & Secure Claim Suite</strong>
 </p>
 
 <p align="center">

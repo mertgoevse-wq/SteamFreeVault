@@ -11,6 +11,9 @@ pub enum ProviderError {
     #[error("unexpected response status {status}: {message}")]
     UnexpectedStatus { status: u16, message: String },
 
+    #[error("response body exceeded {limit_bytes} byte limit")]
+    ResponseTooLarge { limit_bytes: usize },
+
     #[error("failed to parse provider payload: {0}")]
     Parse(String),
 

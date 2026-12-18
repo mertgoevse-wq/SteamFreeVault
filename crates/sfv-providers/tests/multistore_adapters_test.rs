@@ -19,8 +19,11 @@ fn assert_unsupported<T: std::fmt::Debug>(
     );
 }
 
+// Note: Updated from earlier Wave E fixture expectations where all 5 adapters were
+// incorrectly marked Supported for Discovery; AmazonGaming now honestly reports
+// RequiresAuthorization and ItchIo/IndieGala report Partial until configured.
 macro_rules! store_adapter_tests {
-    ($module:ident, $adapter:ty, $store:expr) => {
+    ($module:ident, $adapter:ty, $store:expr, $expected_disc:expr) => {
         mod $module {
             use super::*;
 
@@ -39,7 +42,7 @@ macro_rules! store_adapter_tests {
                 let result = adapter
                     .execute_claim(&OfferId::new("unverified-offer"), ClaimMode::DryRun)
                     .await;
-                assert_unsupported(&result, $store, Capability::AutoClaim);
+                assert_unsupported(&result, $store, Capability::AuthorizedAutoClaim);
             }
 
             #[tokio::test]
@@ -57,18 +60,18 @@ macro_rules! store_adapter_tests {
                 let result = adapter
                     .execute_claim(&OfferId::new("unverified-offer"), ClaimMode::AutoClaim)
                     .await;
-                assert_unsupported(&result, $store, Capability::AutoClaim);
+                assert_unsupported(&result, $store, Capability::AuthorizedAutoClaim);
             }
 
             #[test]
-            fn capabilities_are_advertised_correctly() {
+            fn capabilities_are_advertised_honestly() {
                 let adapter = <$adapter>::new().expect("adapter initialization failed");
                 assert_eq!(
-                    adapter.capability_status(Capability::Discovery),
-                    CapabilityStatus::Supported
+                    adapter.capability_status(Capability::OfferDiscovery),
+                    $expected_disc
                 );
                 assert_eq!(
-                    adapter.capability_status(Capability::LibraryImport),
+                    adapter.capability_status(Capability::AuthorizedAutoClaim),
                     CapabilityStatus::Unsupported
                 );
             }
@@ -76,8 +79,33 @@ macro_rules! store_adapter_tests {
     };
 }
 
-store_adapter_tests!(epic, EpicStoreAdapter, &StoreId::Epic);
-store_adapter_tests!(gog, GogStoreAdapter, &StoreId::Gog);
-store_adapter_tests!(amazon, AmazonGamingAdapter, &StoreId::AmazonGaming);
-store_adapter_tests!(itch, ItchIoAdapter, &StoreId::ItchIo);
-store_adapter_tests!(indiegala, IndieGalaAdapter, &StoreId::IndieGala);
+store_adapter_tests!(
+    epic,
+    EpicStoreAdapter,
+    &StoreId::Epic,
+    CapabilityStatus::Supported
+);
+store_adapter_tests!(
+    gog,
+    GogStoreAdapter,
+    &StoreId::Gog,
+    CapabilityStatus::Supported
+);
+store_adapter_tests!(
+    amazon,
+    AmazonGamingAdapter,
+    &StoreId::AmazonGaming,
+    CapabilityStatus::RequiresAuthorization
+);
+store_adapter_tests!(
+    itch,
+    ItchIoAdapter,
+    &StoreId::ItchIo,
+    CapabilityStatus::Partial
+);
+store_adapter_tests!(
+    indiegala,
+    IndieGalaAdapter,
+    &StoreId::IndieGala,
+    CapabilityStatus::Partial
+);

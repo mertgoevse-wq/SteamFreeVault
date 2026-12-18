@@ -3,10 +3,7 @@ use std::sync::Arc;
 use sfv_auth::{default_secret_store, AuthService, SecretKey};
 use sfv_claims::{AssistedClaimProvider, ClaimQueueManager, UrlOpenCallback};
 use sfv_core::paths::AppPaths;
-use sfv_providers::{
-    AmazonGamingAdapter, AuthorizedFeedProvider, EpicStoreAdapter, GamerPowerProvider, GogStoreAdapter,
-    IndieGalaAdapter, ItadProvider, ItchIoAdapter, OfferProvider, ProviderRegistry, SteamStoreProvider,
-};
+use sfv_providers::{ProviderRegistry, SteamStoreProvider};
 use sfv_storage::VaultStore;
 use tauri::AppHandle;
 use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
@@ -50,28 +47,7 @@ impl AppState {
             .vault()
             .get_secret(SecretKey::ItadApiKey)
             .unwrap_or(None);
-
-        let gp = Arc::new(
-            GamerPowerProvider::new(None)
-                .map_err(|e| e.to_string())?
-                .with_platforms(settings.gamerpower_platforms.clone()),
-        );
-        let steam = Arc::new(SteamStoreProvider::new(None).map_err(|e| e.to_string())?);
-        let epic = Arc::new(EpicStoreAdapter::new().map_err(|e| e.to_string())?);
-        let gog = Arc::new(GogStoreAdapter::new().map_err(|e| e.to_string())?);
-        let amazon = Arc::new(AmazonGamingAdapter::new().map_err(|e| e.to_string())?);
-        let itch = Arc::new(ItchIoAdapter::new().map_err(|e| e.to_string())?);
-        let indiegala = Arc::new(IndieGalaAdapter::new().map_err(|e| e.to_string())?);
-        let itad = Arc::new(ItadProvider::new(itad_key, None).map_err(|e| e.to_string())?);
-        let feeds = Arc::new(
-            AuthorizedFeedProvider::new(settings.feed_urls.clone()).map_err(|e| e.to_string())?,
-        );
-
-        let providers: Vec<Arc<dyn OfferProvider>> = vec![
-            gp, steam, epic, gog, amazon, itch, indiegala, itad, feeds,
-        ];
-        let verifier = SteamStoreProvider::new(None).map_err(|e| e.to_string())?;
-        Ok(ProviderRegistry::new(providers, Some(verifier)))
+        ProviderRegistry::build_shared(&settings, itad_key).map_err(|e| e.to_string())
     }
 
     pub fn build_queue_manager(&self, app: &AppHandle) -> Result<ClaimQueueManager, String> {

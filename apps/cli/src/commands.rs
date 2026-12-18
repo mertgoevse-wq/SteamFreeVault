@@ -6,10 +6,7 @@ use sfv_claims::{ClaimError, ClaimQueueManager, DryRunClaimProvider};
 use sfv_core::logging::init_logging;
 use sfv_core::paths::AppPaths;
 use sfv_core::{AppSettings, ClaimMode, CoreError, OfferCategory, OfferStatus};
-use sfv_providers::{
-    AuthorizedFeedProvider, GamerPowerProvider, ItadProvider, OfferProvider, ProviderError,
-    ProviderRegistry, SteamStoreProvider,
-};
+use sfv_providers::{ProviderError, ProviderRegistry};
 use sfv_scheduler::{
     parse_hh_mm, validate_interval_minutes, NotificationDispatcher, ScanLock, SchedulerConfig,
     SchedulerError, SchedulerRunner,
@@ -150,17 +147,7 @@ fn build_registry(
     let itad_key = vault
         .get_secret(SecretKey::ItadApiKey)
         .map_err(|e| CliError::StorageConfig(e.to_string()))?;
-
-    let gp = Arc::new(
-        GamerPowerProvider::new(None)?.with_platforms(settings.gamerpower_platforms.clone()),
-    );
-    let steam = Arc::new(SteamStoreProvider::new(None)?);
-    let itad = Arc::new(ItadProvider::new(itad_key, None)?);
-    let feeds = Arc::new(AuthorizedFeedProvider::new(settings.feed_urls.clone())?);
-    let verifier = SteamStoreProvider::new(None)?;
-
-    let providers: Vec<Arc<dyn OfferProvider>> = vec![gp, steam, itad, feeds];
-    Ok(ProviderRegistry::new(providers, Some(verifier)))
+    Ok(ProviderRegistry::build_shared(settings, itad_key)?)
 }
 
 fn handle_version(json: bool) -> Result<(), CliError> {
@@ -183,13 +170,12 @@ fn handle_version(json: bool) -> Result<(), CliError> {
 }
 
 async fn handle_scan(paths: &AppPaths, args: &ScanArgs, json: bool) -> Result<(), CliError> {
+    let store = VaultStore::open(&paths.db_path)?;
+    let vault = default_secret_store();
+    let settings = store.load_settings()?;
+    let registry = build_registry(&vault, &settings)?;
     if let Some(provider_id) = &args.provider {
-        let known = [
-            "gamerpower",
-            "steam_store",
-            "isthereanydeal",
-            "authorized_feeds",
-        ];
+        let known = registry.provider_ids();
         if !known.contains(&provider_id.as_str()) {
             return Err(CliError::Usage(format!(
                 "unknown provider '{provider_id}' (expected one of: {})",
@@ -199,10 +185,6 @@ async fn handle_scan(paths: &AppPaths, args: &ScanArgs, json: bool) -> Result<()
     }
 
     let _lock = ScanLock::try_acquire(&paths.scan_lock_path)?;
-    let store = VaultStore::open(&paths.db_path)?;
-    let vault = default_secret_store();
-    let settings = store.load_settings()?;
-    let registry = build_registry(&vault, &settings)?;
 
     let summary = registry
         .run_scan(

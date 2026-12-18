@@ -55,6 +55,7 @@ macro_rules! define_id {
                 Self(id.into())
             }
 
+            #[must_use]
             pub fn as_str(&self) -> &str {
                 &self.0
             }
@@ -77,3 +78,11 @@ define_id!(ExternalProductId);
 define_id!(OfferId);
 define_id!(EntitlementId);
 define_id!(PromotionId);
+define_id!(CanonicalGameId);
+define_id!(EditionId);
+define_id!(BundleId);
+define_id!(FranchiseId);
+define_id!(DeveloperId);
+define_id!(PublisherId);
+define_id!(ProfileId);
+define_id!(HardwareProfileId);

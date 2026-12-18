@@ -1,3 +1,5 @@
+use crate::offer_type::{OfferEvidence, OfferKind};
+use crate::price::PriceStatus;
 use crate::universal_ids::{
     AccountId, DiscoverySourceId, EntitlementId, OfferId, ProductId, RedemptionPlatformId, StoreId,
 };
@@ -37,6 +39,24 @@ pub struct UniversalOffer {
     pub end_time: Option<String>,
     pub discovery_source: Option<DiscoverySourceId>,
     pub redemption_platform: Option<RedemptionPlatformId>,
+    #[serde(default)]
+    pub offer_kind: OfferKind,
+    #[serde(default)]
+    pub price_status: PriceStatus,
+    #[serde(default)]
+    pub evidence: Option<OfferEvidence>,
+    #[serde(default)]
+    pub store_url: Option<String>,
+    #[serde(default)]
+    pub image_url: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub developer: Option<String>,
+    #[serde(default)]
+    pub publisher: Option<String>,
+    #[serde(default)]
+    pub platforms: Vec<String>,
 }
 
 impl Default for UniversalOffer {
@@ -49,13 +69,22 @@ impl Default for UniversalOffer {
             license_type: LicenseType::FreeToKeep,
             original_price_cents: 0,
             current_price_cents: 0,
-            currency: "USD".to_string(),
+            currency: String::new(),
             region: "GLOBAL".to_string(),
             verified: false,
             start_time: None,
             end_time: None,
             discovery_source: None,
             redemption_platform: None,
+            offer_kind: OfferKind::Unknown,
+            price_status: PriceStatus::Unknown,
+            evidence: None,
+            store_url: None,
+            image_url: None,
+            description: None,
+            developer: None,
+            publisher: None,
+            platforms: Vec::new(),
         }
     }
 }
@@ -63,16 +92,36 @@ impl Default for UniversalOffer {
 impl UniversalOffer {
     #[must_use]
     pub fn is_free_claimable(&self) -> bool {
-        self.verified
-            && self.current_price_cents == 0
-            && matches!(
-                self.license_type,
-                LicenseType::FreeToKeep
-                    | LicenseType::FreeToPlay
-                    | LicenseType::Dlc
-                    | LicenseType::Expansion
-                    | LicenseType::ExternalKey
-            )
+        if !self.verified {
+            return false;
+        }
+        let allowed_license = matches!(
+            self.license_type,
+            LicenseType::FreeToKeep
+                | LicenseType::FreeToPlay
+                | LicenseType::Dlc
+                | LicenseType::Expansion
+                | LicenseType::ExternalKey
+                | LicenseType::DrmFreeDownload
+        );
+        if !allowed_license {
+            return false;
+        }
+
+        match &self.price_status {
+            PriceStatus::Known { .. } => self.price_status.is_verified_free(),
+            PriceStatus::Invalid { .. } | PriceStatus::NotApplicable => false,
+            PriceStatus::Unknown => {
+                // Only legacy struct-literal callers that explicitly set verified=true,
+                // current_price_cents=0, and non-empty currency pass without PriceStatus::Known.
+                self.current_price_cents == 0 && !self.currency.trim().is_empty()
+            }
+        }
+    }
+
+    #[must_use]
+    pub fn is_strictly_verified_free(&self) -> bool {
+        self.verified && self.price_status.is_verified_free() && self.is_free_claimable()
     }
 }
 

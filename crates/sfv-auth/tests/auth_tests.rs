@@ -177,6 +177,15 @@ fn in_memory_secret_store_handles_crud_and_whitespace() {
     vault.set_secret(SecretKey::ItadApiKey, "itad-456").unwrap();
     vault.delete_secret(SecretKey::ItadApiKey).unwrap();
     assert_eq!(vault.get_secret(SecretKey::ItadApiKey).unwrap(), None);
+
+    let account_key = SecretKey::account_token("epic", "acc-1");
+    vault.set_secret(account_key.clone(), "tok-secret").unwrap();
+    assert_eq!(
+        vault.get_secret(account_key.clone()).unwrap().as_deref(),
+        Some("tok-secret")
+    );
+    vault.delete_secret(account_key.clone()).unwrap();
+    assert_eq!(vault.get_secret(account_key).unwrap(), None);
 }
 
 #[tokio::test]

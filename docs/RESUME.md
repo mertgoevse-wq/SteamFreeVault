@@ -1,21 +1,19 @@
-# Project Aurora — Resume & Context Handoff
+# Resume handover
 
-> **For agentic workers / model handoff:** This file preserves the complete working context of Project Aurora (SteamFreeVault v2.0.0).
+This file mirrors root `RESUME.md`.
 
-## Current State
-- **Project Name**: Project Aurora (SteamFreeVault v2.0.0)
-- **Active Waves**: Waves A through U fully completed, integrated, and verified.
-- **Repository**: `https://github.com/mertgoevse-wq/SteamFreeVault`
-- **Local Workspace**: `C:\Users\Win11 Pro\Desktop\SteamFreeVault`
+Date: `2026-12-18`
+Branch: `main`
+Version: `2.0.0-beta.1`
+Completed phase: Phase A (Foundation) `VERIFIED`.
 
-## Architectural Invariants
-1. Shared business logic in `crates/sfv-core`, `crates/sfv-storage`, `crates/sfv-providers`, `crates/sfv-auth`, `crates/sfv-claims`, and `crates/sfv-scheduler`.
-2. Steam `AutoClaim` permanently disabled (`ClaimMode::AutoClaim` as `AUTO_CLAIM_UNSUPPORTED`).
-3. Strict SSRF and DNS re-binding protection via `GuardedResolver` and `url_guard::validate_external_url`.
-4. Zero plaintext secret storage on disk (OS native credential vault or headless in-memory vault).
+## Verified baseline
 
-## Verification Status
-- Rust workspace tests: 129+ tests passing (`cargo test --workspace`).
-- Frontend tests: 46 Vitest component tests passing (`pnpm --dir apps/desktop test`).
-- Typechecking & Linting: Clean.
-- Palette & Asset Checks: Verified (`node tools/palette-check.mjs`).
+- Workspace Rust tests: 154 passed, 0 failed (`cargo test --workspace`).
+- Tauri Rust tests: 2 passed, 0 failed (`cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`).
+- Desktop Vitest tests: 46 passed across 6 files (`pnpm --dir apps/desktop test`).
+- Palette and asset checks: 96 WCAG AA contrast checks and 6 asset integrity checks passed with 0 failures.
+
+## Next step
+
+Run parallel Swarm workers for Phases B-E (`rust-domain-intelligence`, `desktop-aurora-ui`, `aurora-website-3d`, `community-and-docs`) plus Nano Banana brand master generation, wire all new Tauri IPC commands, render Screenshot Factory and BRAG 9-scene video, and finish Phase F benchmarks, audits, and native packaging checks.

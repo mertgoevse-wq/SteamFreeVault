@@ -11,7 +11,7 @@ use sfv_core::{
 };
 
 use crate::error::ProviderError;
-use crate::http::{build_http_client, get_with_retry};
+use crate::http::{build_client_for_endpoint, get_text_bounded, get_with_retry};
 use crate::traits::{OfferProvider, ProviderHealthReport};
 
 const DEFAULT_STORE_URL: &str = "https://store.steampowered.com";
@@ -98,8 +98,9 @@ pub struct SteamStoreProvider {
 
 impl SteamStoreProvider {
     pub fn new(base_url: Option<String>) -> Result<Self, ProviderError> {
+        let client = build_client_for_endpoint(base_url.as_deref(), 15)?;
         Ok(Self {
-            client: build_http_client(15)?,
+            client,
             base_url: base_url.unwrap_or_else(|| DEFAULT_STORE_URL.to_string()),
         })
     }
@@ -233,8 +234,7 @@ impl SteamStoreProvider {
             "{}/api/appdetails?appids={app_id}&cc={cc}&l=english",
             self.base_url.trim_end_matches('/')
         );
-        let resp = get_with_retry(&self.client, &url, None, 1).await?;
-        let text = resp.text().await?;
+        let text = get_text_bounded(&self.client, &url, None, 1).await?;
         self.parse_app_details(app_id, &text)
     }
 
@@ -334,8 +334,7 @@ impl OfferProvider for SteamStoreProvider {
             "{}/api/featuredcategories?cc={cc}&l=english",
             self.base_url.trim_end_matches('/')
         );
-        let resp = get_with_retry(&self.client, &url, None, 2).await?;
-        let text = resp.text().await?;
+        let text = get_text_bounded(&self.client, &url, None, 2).await?;
         self.parse_featured_payload(&text)
     }
 

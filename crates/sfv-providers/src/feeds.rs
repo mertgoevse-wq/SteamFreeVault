@@ -13,7 +13,7 @@ use sfv_core::{
 };
 
 use crate::error::ProviderError;
-use crate::http::{build_feed_client, get_with_retry};
+use crate::http::{build_feed_client, get_text_bounded, get_with_retry};
 use crate::traits::{OfferProvider, ProviderHealthReport};
 
 static FEED_APP_RE: OnceLock<Option<Regex>> = OnceLock::new();
@@ -206,8 +206,7 @@ impl OfferProvider for AuthorizedFeedProvider {
         let mut all = Vec::new();
         for raw_url in &self.feed_urls {
             let valid = validate_feed_url(raw_url)?;
-            let resp = get_with_retry(&self.client, valid.as_str(), None, 1).await?;
-            let text = resp.text().await?;
+            let text = get_text_bounded(&self.client, valid.as_str(), None, 1).await?;
             all.extend(self.parse_rss_xml(&text)?);
         }
         Ok(all)

@@ -3,12 +3,21 @@
 All notable changes to SteamFreeVault are documented in this file.
 Format follows Keep a Changelog and Semantic Versioning.
 
-## [2.0.0] - 2026-12-18
+## [2.0.0-beta.1] - 2026-12-18
 
 ### Added
-- **Project Aurora Rebrand**: Full transition to Project Aurora v2.0.0 across all codebases, manifests, branding assets, and localized README files.
-- **Cinematic GitHub README Banner**: Embedded the high-end Project Aurora cinematic banner (`./assets/brand/readme-banner.png`) featuring the left Steam symbol, elegant Aurora typography, and integrated platform logos across all 11 localized READMEs (`README.md`, `README.de.md`, `README.tr.md`, `README.es.md`, `README.fr.md`, `README.it.md`, `README.ja.md`, `README.pt.md`, `README.ru.md`, `README.zh.md`, `README.hi.md`) idempotently.
-- **Multi-Store Adapter Registry**: Fully registered multi-store adapters (`EpicStoreAdapter`, `GogStoreAdapter`, `AmazonGamingAdapter`, `ItchIoAdapter`, `IndieGalaAdapter`, `GamerPowerProvider`, `SteamStoreProvider`, `ItadProvider`, `AuthorizedFeedProvider`) in Tauri desktop state (`apps/desktop/src-tauri/src/state.rs`).
+- **Offer Intelligence and Price Safety (`sfv-core`, `sfv-providers`)**: Added typed `PriceStatus` (`Known`, `Unknown`, `Invalid`, `NotApplicable`), float-free decimal minor-unit parsing (`parse_price_minor_units`), `verifiable_savings_minor`, 12-variant `OfferKind`, `OfferTrustLevel`, and `OfferEvidence`. Missing or unparseable prices never default to zero or `"USD"`.
+- **Aurora GameDNA Identity Engine (`sfv-core::gamedna`)**: Added canonical game identifiers, 11 relation types, 5 confidence states, multi-signal match corroboration (preventing title-only auto-merges), store-license boundary separation, and reversible override undo tokens.
+- **Shared 9-Provider Registry and Store Doctor (`sfv-providers`)**: Implemented `OfferProvider` on `EpicStoreAdapter`, `GogStoreAdapter`, `AmazonGamingAdapter`, `ItchIoAdapter`, and `IndieGalaAdapter`, unified desktop and CLI registration via `ProviderRegistry::build_shared`, expanded `StoreCapabilityRegistry` to 11 capabilities across active stores and future extension targets, and added `StoreDoctorReport` with outage isolation.
+- **Aurora SQLite Platform Schema (`sfv-storage`)**: Added migration `20261218000001_aurora_platform.sql` creating 19 domain tables (`aurora_profiles`, `store_account_profiles`, `canonical_games`, `game_editions`, `store_products`, `gamedna_relations`, `claim_evidence_history`, `bundles`, `bundle_items`, `price_observations`, `hardware_profiles`, `backlog_entries`, `collections`, `collection_items`, `saved_filters`, `game_journal_entries`, `deal_agent_preferences`, `notification_center`, `reversible_actions`, `media_cache_index`) with foreign-key enforcement and profile/account isolation.
+- **Multi-Account Keyring Support (`sfv-auth`)**: Added `SecretKey::AccountToken` and `apple-native` macOS Keychain support while retaining `"SteamFreeVault"` service compatibility.
+
+### Fixed
+- Fixed Tauri compilation failure from unimplemented `OfferProvider` traits on multi-store adapters in `apps/desktop/src-tauri/src/state.rs`.
+- Hardened outbound store HTTP traffic via `build_store_http_client` (`GuardedResolver`, `https_only(true)`, `no_proxy()`, redirect validation, and 4 MiB `get_text_bounded` limit).
+- Fixed swapped SQL parameters (`?19`/`?20`, `verification_status` vs `last_verified_at`) in `crates/sfv-storage/src/offers.rs`.
+- Synchronized manifests across `Cargo.toml`, `apps/desktop/src-tauri/Cargo.toml`, `apps/desktop/src-tauri/tauri.conf.json`, and `apps/desktop/package.json` to `2.0.0-beta.1` while keeping `"identifier": "com.steamfreevault.app"`.
+- Made `scripts/update_readmes.py` idempotent across all 11 localized `README*.md` files and removed duplicate blocks from `apps/desktop/src/styles/tokens.css` and `docs/DESIGN_SYSTEM.md`.
 
 ## [Unreleased] - Phase 2 Universal Multi-Store Expansion
 

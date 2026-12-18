@@ -69,7 +69,7 @@ fn cli_version_and_doctor_json() {
         .unwrap();
     assert!(ver_out.status.success());
     let ver_json: Value = serde_json::from_slice(&ver_out.stdout).unwrap();
-    assert_eq!(ver_json["version"], "1.0.0");
+    assert_eq!(ver_json["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(ver_json["auto_claim_supported"], false);
 
     let doc_out = Command::new(cli_bin())
@@ -80,7 +80,7 @@ fn cli_version_and_doctor_json() {
     assert!(doc_out.status.success());
     let doc_json: Value = serde_json::from_slice(&doc_out.stdout).unwrap();
     assert_eq!(doc_json["db_integrity"], "ok");
-    assert_eq!(doc_json["schema_version"], 20_261_217_000_001_i64);
+    assert_eq!(doc_json["schema_version"], 20_261_218_000_001_i64);
     assert_eq!(doc_json["auto_claim_supported"], false);
 }
 

@@ -75,6 +75,7 @@ fn test_dlc_storage_roundtrip() {
             end_time: None,
             discovery_source: None,
             redemption_platform: None,
+            ..Default::default()
         },
         &owned_games,
         Some("88888"),

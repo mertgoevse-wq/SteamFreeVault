@@ -83,30 +83,6 @@ Contrast for all eight palettes is verified by `node tools/palette-check.mjs`, w
 checks twelve foreground/background pairs per palette against WCAG AA (4.5:1).
 Current result: `8 themes, 96 contrast checks, 0 failure(s)`.
 
-### Additional palettes
-
-Six further palettes ship alongside `dark` and `light`. Each one overrides only
-color tokens (surfaces, tints, borders, text, accent, status, shadow) and inherits
-fonts, spacing, radii, and motion from `:root`.
-
-| `data-theme` | Mood | Canvas | Accent |
-|---|---|---|---|
-| `midnight` | Deep indigo night | `#0b1020` | `#818cf8` indigo |
-| `forest` | Moss and canopy | `#0c1512` | `#4ade80` green |
-| `ember` | Warm furnace | `#1a1210` | `#fb923c` orange |
-| `slate` | Cool neutral grey | `#171b21` | `#7dd3fc` sky |
-| `sand` | Warm parchment (light) | `#f6f1e7` | `#92400e` rust |
-| `nightshade` | Violet dusk | `#140f1c` | `#c084fc` purple |
-
-`system` is a preference, not a palette: it resolves to `light` or `dark` from
-`prefers-color-scheme`. The stored preference lives in `AppSettings.theme`; Rust
-whitelists it through `sfv_core::SUPPORTED_THEMES`, and the frontend resolves it in
-`resolveDocumentTheme`, falling back to `dark` for stale or unknown values.
-
-Contrast for all eight palettes is verified by `node tools/palette-check.mjs`, which
-checks twelve foreground/background pairs per palette against WCAG AA (4.5:1).
-Current result: `8 themes, 96 contrast checks, 0 failure(s)`.
-
 ## Typography
 
 - Interface font stack: `'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif` (weights 400, 500, 600).

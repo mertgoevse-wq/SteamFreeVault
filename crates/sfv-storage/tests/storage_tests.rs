@@ -44,7 +44,7 @@ fn sample_offer(id: &str, app_id: Option<u32>, cat: OfferCategory, provider: &st
 #[test]
 fn migrations_dedup_and_preserve_claimed_status() {
     let store = VaultStore::open_in_memory().unwrap();
-    assert_eq!(store.schema_version().unwrap(), 20_261_217_000_001);
+    assert_eq!(store.schema_version().unwrap(), 20_261_218_000_001);
     assert_eq!(store.check_integrity().unwrap().to_lowercase(), "ok");
 
     let first = sample_offer("gp-1", Some(12345), OfferCategory::FreeToKeep, "gamerpower");
@@ -165,4 +165,27 @@ fn settings_block_auto_claim_and_notification_dedup_works() {
         .record_notification_sent("offer:123:ftk", NotificationCategory::NewFreeToKeep)
         .unwrap();
     assert!(store.has_notification_been_sent("offer:123:ftk").unwrap());
+}
+
+#[test]
+fn updating_existing_offer_preserves_verification_status_and_timestamp() {
+    let store = VaultStore::open_in_memory().unwrap();
+    let mut offer = sample_offer(
+        "verif-1",
+        Some(7777),
+        OfferCategory::FreeToKeep,
+        "steam_store",
+    );
+    offer.verification_status = VerificationStatus::Unverified;
+    offer.last_verified_at = None;
+    store.upsert_offers(std::slice::from_ref(&offer)).unwrap();
+
+    let verified_at = Utc::now();
+    offer.verification_status = VerificationStatus::Verified;
+    offer.last_verified_at = Some(verified_at);
+    store.upsert_offers(std::slice::from_ref(&offer)).unwrap();
+
+    let loaded = store.get_offer("verif-1").unwrap();
+    assert_eq!(loaded.verification_status, VerificationStatus::Verified);
+    assert!(loaded.last_verified_at.is_some());
 }

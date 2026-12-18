@@ -1,20 +1,33 @@
-# Project Aurora — SteamFreeVault v2.0.0 — Project Status
+# Project Aurora (formerly SteamFreeVault) status
 
-Current milestone: **Milestone 21 (Project Aurora v2.0.0 Public Release)** complete.
-Workspace version: `2.0.0` (`Cargo.toml:17`, `apps/desktop/src-tauri/Cargo.toml:3`).
+Current version: `2.0.0-beta.1` (synchronized across `Cargo.toml`, `apps/desktop/src-tauri/Cargo.toml`, `apps/desktop/src-tauri/tauri.conf.json`, and `apps/desktop/package.json`).
+Current phase: Phase A (Foundation) `VERIFIED`; Phase B-E starting via parallel Swarm execution.
 
-## Summary
+## Completed in Phase A
 
-Project Aurora combines the robust multi-store discovery engine, secure credential vault, claim sentinel, Universal Game Wall, and Game Cinema into a unified production-grade desktop and CLI application for Windows, Linux, and macOS.
+- Fixed Tauri compilation by implementing `OfferProvider` on all five multi-store adapters (`EpicStoreAdapter`, `GogStoreAdapter`, `AmazonGamingAdapter`, `ItchIoAdapter`, `IndieGalaAdapter`) and wiring desktop and CLI through `ProviderRegistry::build_shared`.
+- Eliminated missing-price defaults (`unwrap_or(0)` and fabricated `"USD"`) across providers via `PriceStatus`, float-free decimal minor-unit parsing, `OfferKind`, `OfferTrustLevel`, and `OfferEvidence`.
+- Hardened outbound store HTTP traffic with `GuardedResolver` SSRF protection, `https_only(true)`, `no_proxy()`, redirect validation, and a 4 MiB bounded response limit (`MAX_HTTP_BODY_BYTES`).
+- Built the 11-capability `StoreCapabilityRegistry` and `StoreDoctorReport` with per-provider outage isolation.
+- Built the `GameDna` identity graph in `sfv-core` (11 relation types, 5 confidence states, multi-signal corroboration, store-license boundary preservation, and reversible override tokens).
+- Fixed swapped SQLite bind parameters (`verification_status` vs `last_verified_at`) in `crates/sfv-storage/src/offers.rs` and added migration `20261218000001_aurora_platform.sql` with 19 Aurora platform tables plus profile/account isolation tests.
+- Added macOS Keychain (`apple-native`) and multi-account `SecretKey::AccountToken` support to `sfv-auth`.
+- Made `scripts/update_readmes.py` idempotent across all 11 localized `README*.md` files and removed duplicate blocks from `apps/desktop/src/styles/tokens.css` and `docs/DESIGN_SYSTEM.md`.
 
-- **Rebranding & Identity**: Officially rebranded across all documentation, READMEs, manifests, and UI headers to **Project Aurora — SteamFreeVault v2.0.0**.
-- **Wave E (Real Multi-Store Discovery)**: Full adapters for Steam, Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala registered in `sfv-providers` with honest capability reporting (`StoreCapabilityRegistry`).
-- **Wave F (DLC Guardian)**: Robust compatibility state evaluation (`DlcCompatibilityState`), base game dependency checks, SQLite migrations (`20261217000001_dlc_guardian.sql`), and storage persistence (`dlc_storage.rs`).
-- **Wave G-H (Universal Game Wall & Game Cinema)**: Rich metadata integration, media gallery, cinematic streaming player, 1GB LRU media cache, and virtualized high-density game library view.
-- **Wave I-J (Claim Sentinel & Smart Features)**: Persistent queue, assisted claim, authorized auto claim where available (Steam `AutoClaim` permanently disabled as `AUTO_CLAIM_UNSUPPORTED`), ownership reconciliation, and predictive price/wishlist alerts.
-- **Wave K-U (Cross-Platform Packaging & Release)**: Native installers for Windows (Setup, MSI, Portable ZIP), Linux (AppImage, DEB, RPM), and macOS (DMG), verified by 129+ Rust workspace tests and 46+ Vitest frontend tests.
+## Latest verified test and gate outputs
 
-## Quality & Verification
-- **Rust Workspace**: 129+ workspace unit and integration tests passing (`cargo test --workspace`).
-- **Frontend**: Vitest component tests (46/46), TypeScript typechecking (`tsc --noEmit`), and ESLint passing cleanly.
-- **Design & Anti-Slop**: Nano Banana 3 design tokens and Aurora design system fully verified with 96 WCAG contrast checks (`node tools/palette-check.mjs`).
+- `cargo fmt --all -- --check` and Tauri fmt check: exit 0
+- `cargo clippy --workspace --all-targets -- -D warnings` and Tauri clippy: exit 0
+- `cargo test --workspace`: 154 passed, 0 failed
+- `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`: 2 passed, 0 failed
+- `pnpm --dir apps/desktop lint`, `typecheck`, `test`, `build`: exit 0 (46 Vitest tests across 6 files)
+- `python -B -m unittest tests/test_readme_updater.py`: 3 passed, 0 failed
+- `node tools/palette-check.mjs`: 8 themes, 96 contrast checks, 0 failures
+- `node tools/asset-check.mjs`: 6 checks passed, 0 failures
+
+## Active gaps and next milestones
+
+- Phase B-C: Claim Sentinel 13-check gate + history, Duplicate Intelligence, DLC Guardian 2.0, Bundle Analyzer, Deal Agent (`GameFit`), Hardware Lab (with Dell Latitude 5530 i5-1245U preset), Backlog Studio & PlayNext, Vault Doctor, Time Machine, Value Tracker, Concierge, Media Cache, and `aurora` CLI alias.
+- Phase D: Full Aurora desktop navigation, Game Wall 2.0 (7 modes, virtualized up to 50k entries), Game Cinema, personalizable Home, 10-step Onboarding, Ambient/Performance modes, and EN/DE i18n.
+- Phase E: Nano Banana visual masters, Screenshot Factory, 11-language README Suite 3.0, interactive 3D product website, BRAG 9-scene product video, and community documentation.
+- Phase F: Real performance benchmarks, independent security/unslop audit, cross-platform CI/packaging, checksums/SBOM, and honest blocker documentation.

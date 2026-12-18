@@ -398,8 +398,8 @@ fn update_existing_offer(
             merged_own_json,
             offer.required_base_app_id.map(i64::from),
             preserved_status_json,
-            verif_json,
             offer.last_verified_at.map(|dt| dt.to_rfc3339()),
+            verif_json,
             now_str,
         ],
     )?;

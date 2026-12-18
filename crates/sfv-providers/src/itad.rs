@@ -12,7 +12,7 @@ use sfv_core::{
 };
 
 use crate::error::ProviderError;
-use crate::http::{build_http_client, get_with_retry};
+use crate::http::{build_client_for_endpoint, get_text_bounded, get_with_retry};
 use crate::traits::{OfferProvider, ProviderHealthReport};
 
 const DEFAULT_ITAD_URL: &str = "https://api.isthereanydeal.com";
@@ -57,8 +57,9 @@ impl ItadProvider {
                 Some(t)
             }
         });
+        let client = build_client_for_endpoint(base_url.as_deref(), 15)?;
         Ok(Self {
-            client: build_http_client(15)?,
+            client,
             base_url: base_url.unwrap_or_else(|| DEFAULT_ITAD_URL.to_string()),
             api_key: trimmed_key,
         })
@@ -203,8 +204,7 @@ impl OfferProvider for ItadProvider {
             "{}/giveaways/list/v2?country={country}",
             self.base_url.trim_end_matches('/')
         );
-        let resp = get_with_retry(&self.client, &url, Some(("ITAD-API-Key", key)), 2).await?;
-        let text = resp.text().await?;
+        let text = get_text_bounded(&self.client, &url, Some(("ITAD-API-Key", key)), 2).await?;
         self.parse_giveaways(&text)
     }
 

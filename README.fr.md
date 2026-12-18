@@ -1,11 +1,11 @@
 <div align="center">
 
 <p align="center">
-  <img src="./assets/brand/readme-banner.png" alt="Project Aurora — Universal Gaming Vault" width="100%">
+  <img src="./assets/brand/readme-banner.png" alt="Project Aurora: Universal Gaming Vault" width="100%">
 </p>
 
 
-# 🎮 Project Aurora — Project Aurora — SteamFreeVault v2.0.0
+# Project Aurora: SteamFreeVault v2.0.0-beta.1
 
 <p align="center">
   <strong>La suite ultime, sécurisée et performante en Rust et Tauri pour bureau et CLI afin de découvrir, gérer et réclamer des jeux et DLCs gratuits permanents sur Steam</strong>

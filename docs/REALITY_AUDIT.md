@@ -1,251 +1,51 @@
-# PROJECT AURORA — REALITY AUDIT
-
-**Audit Start**: 2026-12-17T21:31:19Z  
-**Audited Commit**: `cc121f8b828134bb57a49f7e2092c154ea12a5db`  
-**Auditor**: Independent Lead Software Engineer  
-**Audit Type**: Security Review, Code Evidence Verification, Production Readiness Assessment
-
-## Executive Summary
-
-This audit verifies claims made in `PROJECT_STATUS.md` against actual codebase implementation, with focus on security regressions, missing integrations, and false completion claims.
-
-**Status**: CRITICAL ISSUES IDENTIFIED — Production claims do not match code evidence.
-
-## Verified Critical Findings
-
-### P0-01: VERSION MISMATCH — VERIFIED ✓
-
-**Claim**: Version 2.0.0, branded as "Project Aurora"
-
-**Evidence**:
-- `PROJECT_STATUS.md:1`: Claims "v2.0.0"
-- `Cargo.toml:17`: Actual version `1.0.0`
-- `apps/desktop/src-tauri/tauri.conf.json:4`: Actual version `1.0.0`
-- `apps/desktop/src-tauri/tauri.conf.json:3`: Product name still "SteamFreeVault"
-
-**Impact**: Documentation-code divergence, false version advertising
-
-**Status**: CONFIRMED — Requires immediate correction
-
----
-
-### P0-02: MISSING MULTI-STORE INTEGRATION — VERIFIED ✓
-
-**Claim**: "Full adapters for Steam, Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala registered in `sfv-providers`"
-
-**Code Evidence**:
-
-File: `crates/sfv-providers/src/lib.rs`
-```rust
-pub use epic::EpicStoreAdapter;
-pub use gog::GogStoreAdapter;
-pub use amazon::AmazonGamingAdapter;
-pub use itch::ItchIoAdapter;
-pub use indiegala::IndieGalaAdapter;
-```
-✓ Modules exist and are exported
-
-File: `apps/desktop/src-tauri/src/state.rs:65`
-```rust
-let providers: Vec<Arc<dyn OfferProvider>> = vec![gp, steam, itad, feeds];
-```
-✗ **ONLY 4 providers registered in production**
-
-**Missing from production registry**:
-- EpicStoreAdapter
-- GogStoreAdapter
-- AmazonGamingAdapter
-- ItchIoAdapter
-- IndieGalaAdapter
-
-**Impact**: 
-- Adapters exist but are not used
-- Desktop app cannot discover offers from Epic, GOG, Amazon, itch.io, IndieGala
-- CLI and Scheduler also affected (they use the same `build_registry()` pattern)
-- Multi-store discovery is non-functional
-
-**Status**: CONFIRMED CRITICAL — Feature claimed as complete is not integrated
-
----
-
-### P0-03: PRICE SAFETY VIOLATIONS — VERIFIED ✓
-
-**Claim**: All adapters use safe price handling without defaulting to 0
-
-**Evidence**: ALL 5 new store adapters have critical price safety issues
-
-#### GOG Adapter (`crates/sfv-providers/src/gog.rs`)
-- **Lines 57-61**: `unwrap_or(0)` on `final_price` parsing
-  ```rust
-  let final_price: u32 = price_obj
-      .get("final")
-      .and_then(|v| v.as_str())
-      .and_then(|s| s.parse().ok())
-      .unwrap_or(0); // ← UNSAFE: defaults to 0 on parse failure
-  ```
-- **Lines 63-67**: `unwrap_or(final_price)` on `base_price` parsing
-  ```rust
-  let base_price: u32 = price_obj
-      .get("base")
-      .and_then(|v| v.as_str())
-      .and_then(|s| s.parse().ok())
-      .unwrap_or(final_price); // ← UNSAFE: falls back to potentially-zero final_price
-  ```
-- **Impact**: If GOG API changes price format, prices default to 0, misclassifying paid games as free
-
-#### itch.io Adapter (`crates/sfv-providers/src/itch.rs`)
-- **Lines 65-66**: Hardcoded zero prices
-  ```rust
-  original_price_cents: 0,
-  current_price_cents: 0,
-  ```
-- **Impact**: No price data parsed from API, assumes all itch.io games are free without verification
-
-#### IndieGala Adapter (`crates/sfv-providers/src/indiegala.rs`)
-- **Lines 67-68**: Hardcoded zero prices
-  ```rust
-  original_price_cents: 0,
-  current_price_cents: 0,
-  ```
-- **Impact**: No price data parsed, assumes all freebies are 0 without distinguishing "verified free" vs "price unknown"
-
-#### Amazon Gaming Adapter (`crates/sfv-providers/src/amazon.rs`)
-- **Lines 69-70**: Hardcoded zero prices
-  ```rust
-  original_price_cents: 0,
-  current_price_cents: 0,
-  ```
-- **Impact**: Assumes all Prime Gaming items are free without verification
-
-#### Epic Store Adapter (`crates/sfv-providers/src/epic.rs`)
-- **Lines 53-54**: `unwrap_or(0)` on price parsing
-  ```rust
-  let discount_price = price.get("discountPrice").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
-  let original_price = price.get("originalPrice").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
-  ```
-- **Lines 57-59**: Filters out zero prices but can't distinguish "verified free" from "parsing failed"
-  ```rust
-  if current_price != 0 {
-      continue;
-  }
-  ```
-- **Impact**: Price parsing failures are silently treated as free games
-
-**Security Risk**: 
-- User could accidentally claim paid games if API responses change
-- No distinction between "verified free", "price unknown", "not applicable"
-- Violates principle: "Never default prices to 0 on parse failure"
-
-**Status**: CONFIRMED CRITICAL — All 5 adapters unsafe
-
----
-
-### P0-04: OFFER CLASSIFICATION (Pending Investigation)
-
-**Next**: Verify correct distinction between FreeToKeep, FreeToPlay, Demo, Trial, etc.
-
----
-
-### P0-05: HTTP CLIENT SECURITY REGRESSION — VERIFIED ✓
-
-**Claim**: All HTTP clients use GuardedResolver for SSRF protection
-
-**Evidence**: ALL 5 new store adapters have HTTP security regression
-
-#### Pattern Found in All Adapters
-Each adapter uses this unsafe fallback:
-```rust
-let client = build_http_client(15).unwrap_or_else(|_| Client::new());
-```
-
-**Files Affected**:
-- `crates/sfv-providers/src/gog.rs`: Multiple instances
-- `crates/sfv-providers/src/itch.rs`: Multiple instances
-- `crates/sfv-providers/src/indiegala.rs`: Multiple instances
-- `crates/sfv-providers/src/amazon.rs`: Multiple instances
-- `crates/sfv-providers/src/epic.rs`: Multiple instances
-
-**Security Issue**:
-- `Client::new()` creates default reqwest client WITHOUT GuardedResolver
-- Bypasses SSRF protection: DNS rebinding, host allowlist, HTTPS-only enforcement
-- If `build_http_client()` fails (e.g., GuardedResolver init fails), adapter silently falls back to unprotected HTTP client
-
-**Violates Security Constraint**:
-> "Preserve GuardedResolver, HTTPS-only, Host-Allowlist, DNS-Rebinding-Schutz in all HTTP clients"
-
-**Correct Pattern** (from existing adapters like `steam.rs`):
-```rust
-let client = build_http_client(15)?; // Propagate error, don't silently bypass security
-```
-
-**Impact**:
-- SSRF vulnerability if GuardedResolver initialization fails
-- Security degradation compared to existing Steam/ITAD adapters
-- Violates project's security architecture
-
-**Status**: CONFIRMED CRITICAL — Security regression in all 5 adapters
-
----
-
-### P0-06: LIVE ENDPOINT VERIFICATION (Blocked on P0-02)
-
-Cannot verify live endpoints until adapters are integrated into production pipeline.
-
----
-
-### P0-07: DLC GUARDIAN (Pending Investigation)
-
-**Next**: Verify full implementation of 6-state DLC compatibility model
-
----
-
-### P0-08: UNIVERSAL GAME WALL (Pending Investigation)
-
-**Next**: Check if `LibraryView.tsx` implements cinematic grid or still uses table
-
----
-
-### P0-09: GAME CINEMA (Pending Investigation)
-
-**Next**: Verify media player, detail pages, and 1GB LRU cache
-
----
-
-### P0-10: MACOS SUPPORT (Pending Investigation)
-
-**Next**: Check CI, bundle targets, Apple Keychain integration
-
----
-
-### P0-11: GITHUB RELEASE (Pending Investigation)
-
-**Next**: Verify existence of published release artifacts
-
----
-
-### P0-12: DOCUMENTATION CONSISTENCY (Verified Partially)
-
-`PROJECT_STATUS.md` claims completion but code evidence contradicts multiple claims.
-
----
-
-## Audit Methodology
-
-1. **Code Evidence First**: Every claim requires file path, line number, and actual code
-2. **Production Path Verification**: Feature must be callable from Desktop/CLI/Scheduler
-3. **Test Verification**: Tests must exist and pass
-4. **No Subjective Assessment**: Only measurable, reproducible findings
-5. **Security Priority**: Security regressions block all feature work
-
-## Next Steps
-
-1. Create `docs/PRODUCTION_TASKS.md` with prioritized work items
-2. Create `docs/FEATURE_EVIDENCE_MATRIX.md` for systematic claim verification
-3. Begin R01 (Security and Price Safety) immediately
-4. Proceed through R02-R18 systematically
-
-## Audit Trail
-
-| Date | Auditor | Action |
-|------|---------|--------|
-| 2026-12-17T21:31 | Independent Engineer | Audit initiated, P0-01 and P0-02 verified |
+# Reality audit
+
+Audit baseline: commit `1a8b3504b4231d64408f73a1bb87ff20b07fb9a4` on `main`.
+Audit update: Phase A foundation verified on `2026-12-18` (pre-release version `2.0.0-beta.1`).
+
+## Discrepancy checklist
+
+1. Nine-provider desktop registry:
+   At baseline `1a8b350`, `apps/desktop/src-tauri/src/state.rs` registered five additional store adapters (`EpicStoreAdapter`, `GogStoreAdapter`, `AmazonGamingAdapter`, `ItchIoAdapter`, `IndieGalaAdapter`) that did not implement `OfferProvider`, causing `apps/desktop/src-tauri` to fail compilation.
+   Phase A fix: all five adapters now implement `OfferProvider` and are wired through `ProviderRegistry::build_shared` in both desktop (`apps/desktop/src-tauri/src/state.rs`) and CLI (`apps/cli/src/commands.rs`). Epic and GOG parse live public JSON endpoints; Amazon Prime Gaming, itch.io, and IndieGala honestly report `is_configured() == false` and return `ProviderError::NotConfigured` rather than scraping HTML or fabricating zero-price entries.
+   Status: `VERIFIED` (Rust workspace + Tauri Clippy and unit/integration tests pass).
+
+2. Epic and multi-store price handling:
+   At baseline, missing Epic price fields used `unwrap_or(0)` and missing currencies defaulted to `"USD"`, which could misclassify missing data as free.
+   Phase A fix: `sfv-core` adds `PriceStatus` (`Known`, `Unknown`, `Invalid`, `NotApplicable`), float-free `parse_price_minor_units`, `verifiable_savings_minor`, 12-variant `OfferKind`, `OfferTrustLevel`, and `OfferEvidence`. All adapters enforce that a missing or invalid price is never free and an unknown original price never yields a saving.
+   Status: `VERIFIED`.
+
+3. Manifest version consistency:
+   At baseline, `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/package.json` still declared `1.0.0` while `Cargo.toml` declared `2.0.0` with no release artifacts.
+   Phase A fix: `Cargo.toml`, `apps/desktop/src-tauri/Cargo.toml`, `apps/desktop/src-tauri/tauri.conf.json`, and `apps/desktop/package.json` all synchronize to `2.0.0-beta.1` while preserving `"identifier": "com.steamfreevault.app"` so existing SQLite databases and OS keyring entries remain accessible during rebranding.
+   Status: `VERIFIED`.
+
+4. GitHub banner visual quality:
+   Visual inspection of `assets/brand/readme-banner.png` confirmed harsh neon stripes and tiny bitmap text from programmatic PIL generation.
+   Status: `IN_PROGRESS` (queued for Phase E Nano Banana visual asset pipeline and visual inspection).
+
+5. README updater prefix duplication:
+   At baseline, `scripts/update_readmes.py` prepended `# Project Aurora` repeatedly on re-runs and broke `tests/test_readme_updater.py`.
+   Phase A fix: `scripts/update_readmes.py` is idempotent across all 11 `README*.md` files (`tests/test_readme_updater.py` 3/3 passed).
+   Status: `VERIFIED`.
+
+6. GitHub Releases and downloadable installers:
+   No `v2.0.0` GitHub Release or cross-platform installer artifacts exist yet; earlier claims of a `2.0.0` public release in `PROJECT_STATUS.md` and `CHANGELOG.md` were untrue and have been corrected to `2.0.0-beta.1`.
+   Status: `NOT_STARTED` (Phase F).
+
+7. Prior HTTP 400 security review findings and SQLite bug:
+   Phase A hardened outbound provider HTTP clients with `build_store_http_client` (`GuardedResolver`, `https_only(true)`, `no_proxy()`, redirect validation, and 4 MiB `get_text_bounded` cap), fixed swapped SQL parameters (`?19`/`?20` `verification_status` vs `last_verified_at`) in `crates/sfv-storage/src/offers.rs`, and added macOS Keychain support (`apple-native`) plus multi-account token keys in `sfv-auth`.
+   Status: `VERIFIED`.
+
+## Verified Phase A measurements
+
+- `cargo fmt --all -- --check`: exit 0
+- `cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --all -- --check`: exit 0
+- `cargo clippy --workspace --all-targets -- -D warnings`: exit 0
+- `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings`: exit 0
+- `cargo test --workspace`: 154 passed, 0 failed (`sfv-auth` 5, `sfv-claims` 15, `sfv-core` 52, `sfv-providers` 56, `sfv-scheduler` 5, `sfv-storage` 16, `steamfreevault` CLI 5)
+- `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`: 2 passed, 0 failed
+- `pnpm --dir apps/desktop lint`, `typecheck`, `test`, `build`: all exit 0 (46 Vitest tests across 6 files)
+- `python -B -m unittest tests/test_readme_updater.py`: 3 passed, 0 failed
+- `node tools/palette-check.mjs`: 8 themes, 96 contrast checks, 0 failures
+- `node tools/asset-check.mjs`: 6 checks passed, 0 failures

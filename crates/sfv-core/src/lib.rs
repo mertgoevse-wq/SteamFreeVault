@@ -2,6 +2,7 @@ pub mod classify;
 pub mod dlc;
 pub mod domain;
 pub mod error;
+pub mod gamedna;
 pub mod logging;
 pub mod offer_type;
 pub mod paths;
@@ -16,7 +17,11 @@ pub use classify::{
 pub use dlc::{evaluate_dlc_compatibility, DlcCompatibilityState};
 pub use domain::*;
 pub use error::CoreError;
-pub use offer_type::OfferType;
-pub use price::PriceStatus;
+pub use gamedna::{
+    evaluate_game_match, normalize_title, GameDnaCandidate, GameDnaEdge, GameDnaMatchVerdict,
+    GameDnaRelationType, ManualOverrideAction, MatchConfidence, MatchSignal, OverrideUndoToken,
+};
+pub use offer_type::{OfferEvidence, OfferKind, OfferTrustLevel, OfferType};
+pub use price::{parse_price_minor_units, verifiable_savings_minor, PriceStatus};
 pub use universal_ids::*;
 pub use universal_offer::*;

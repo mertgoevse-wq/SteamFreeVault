@@ -6,13 +6,14 @@ use chrono::{DateTime, NaiveDateTime, Utc};
 use regex::Regex;
 use reqwest::Client;
 use serde::Deserialize;
+use sfv_core::price::parse_price_minor_units;
 use sfv_core::{
     classify_offer, ClassificationInput, Offer, OfferStatus, OwnershipStatus, RegionalAvailability,
     VerificationStatus,
 };
 
 use crate::error::ProviderError;
-use crate::http::{build_http_client, get_with_retry};
+use crate::http::{build_client_for_endpoint, get_text_bounded, get_with_retry};
 use crate::traits::{OfferProvider, ProviderHealthReport};
 
 const DEFAULT_BASE_URL: &str = "https://www.gamerpower.com/api";
@@ -68,8 +69,9 @@ pub struct GamerPowerProvider {
 
 impl GamerPowerProvider {
     pub fn new(base_url: Option<String>) -> Result<Self, ProviderError> {
+        let client = build_client_for_endpoint(base_url.as_deref(), 15)?;
         Ok(Self {
-            client: build_http_client(15)?,
+            client,
             base_url: base_url.unwrap_or_else(|| DEFAULT_BASE_URL.to_string()),
             platforms: default_platform_scope(),
         })
@@ -243,8 +245,7 @@ impl OfferProvider for GamerPowerProvider {
             self.base_url.trim_end_matches('/'),
             self.platform_query()
         );
-        let resp = get_with_retry(&self.client, &url, None, 2).await?;
-        let text = resp.text().await?;
+        let text = get_text_bounded(&self.client, &url, None, 2).await?;
         self.parse_payload(&text)
     }
 
@@ -301,11 +302,10 @@ fn parse_usd_worth_cents(raw: &str) -> Option<u64> {
         .chars()
         .filter(|c| c.is_ascii_digit() || *c == '.')
         .collect();
-    let val: f64 = cleaned.parse().ok()?;
-    if val <= 0.0 {
-        return None;
+    match parse_price_minor_units(Some(&cleaned), "USD", 2, false) {
+        sfv_core::PriceStatus::Known { amount_minor, .. } if amount_minor > 0 => Some(amount_minor),
+        _ => None,
     }
-    Some((val * 100.0).round() as u64)
 }
 
 fn parse_gp_datetime(raw: &str) -> Option<DateTime<Utc>> {
