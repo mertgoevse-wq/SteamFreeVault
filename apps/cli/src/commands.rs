@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use chrono::{Local, Utc};
 use sfv_auth::{default_secret_store, AuthError, AuthService, SecretKey, SecretStore};
-use sfv_claims::{ClaimError, ClaimQueueManager, DryRunClaimProvider};
+use sfv_claims::{ClaimError, ClaimQueueManager, ClaimSentinel, DryRunClaimProvider};
 use sfv_core::logging::init_logging;
 use sfv_core::paths::AppPaths;
 use sfv_core::{AppSettings, ClaimMode, CoreError, OfferCategory, OfferStatus};
@@ -15,6 +15,11 @@ use sfv_storage::{OfferFilter, StorageError, VaultStore};
 use thiserror::Error;
 use tokio::sync::watch;
 
+use crate::aurora_commands::{
+    build_sentinel_input_for_offer, handle_accounts, handle_backlog, handle_bundles,
+    handle_discover, handle_dlc, handle_duplicates, handle_hardware, handle_health, handle_library,
+    handle_wishlist,
+};
 use crate::cli::{
     BackupArgs, ClaimArgs, Cli, Commands, ConfigAction, ConfigArgs, DaemonArgs, ExportArgs,
     ExportFormat, HistoryArgs, OfferTypeArg, OffersArgs, ProvidersAction, ProvidersArgs,
@@ -125,8 +130,18 @@ pub async fn run(cli: Cli) -> Result<(), CliError> {
 
     match cli.command {
         Commands::Version => handle_version(cli.json),
+        Commands::Discover(args) => handle_discover(&paths, &args, cli.json).await,
+        Commands::Library(args) => handle_library(&paths, &args, cli.json),
+        Commands::Accounts(args) => handle_accounts(&paths, &args, cli.json),
         Commands::Scan(args) => handle_scan(&paths, &args, cli.json).await,
         Commands::Offers(args) => handle_offers(&paths, &args, cli.json),
+        Commands::Wishlist(args) => handle_wishlist(&paths, &args, cli.json),
+        Commands::Duplicates(args) => handle_duplicates(&paths, &args, cli.json),
+        Commands::Dlc(args) => handle_dlc(&paths, &args, cli.json),
+        Commands::Bundles => handle_bundles(&paths, cli.json),
+        Commands::Hardware(args) => handle_hardware(&paths, &args, cli.json),
+        Commands::Backlog(args) => handle_backlog(&paths, &args, cli.json),
+        Commands::Health => handle_health(&paths, cli.json),
         Commands::Status => handle_status(&paths, cli.json),
         Commands::History(args) => handle_history(&paths, &args, cli.json),
         Commands::Providers(args) => handle_providers(&paths, &args, cli.json).await,
@@ -169,7 +184,11 @@ fn handle_version(json: bool) -> Result<(), CliError> {
     Ok(())
 }
 
-async fn handle_scan(paths: &AppPaths, args: &ScanArgs, json: bool) -> Result<(), CliError> {
+pub(crate) async fn handle_scan(
+    paths: &AppPaths,
+    args: &ScanArgs,
+    json: bool,
+) -> Result<(), CliError> {
     let store = VaultStore::open(&paths.db_path)?;
     let vault = default_secret_store();
     let settings = store.load_settings()?;
@@ -545,6 +564,20 @@ async fn handle_claim(paths: &AppPaths, args: &ClaimArgs, json: bool) -> Result<
 
     if let Some(offer_id) = &args.offer_id {
         let offer = store.get_offer(offer_id)?;
+        let sentinel_in = build_sentinel_input_for_offer(
+            &store,
+            &offer,
+            &settings.region_code,
+            ClaimMode::AssistedClaim,
+        )?;
+        let report = ClaimSentinel::evaluate_and_persist(&store, &sentinel_in)?;
+        if !report.passed {
+            return Err(CliError::ClaimAuthBlocked(format!(
+                "Claim Sentinel blocked offer '{}': {}",
+                offer.id,
+                report.blocking_reasons.join("; ")
+            )));
+        }
         manager.enqueue(&offer, ClaimMode::AssistedClaim)?;
         if let Some(res) = manager
             .step_next(ClaimMode::AssistedClaim, &settings.region_code)
@@ -555,6 +588,20 @@ async fn handle_claim(paths: &AppPaths, args: &ClaimArgs, json: bool) -> Result<
     } else {
         let active = store.list_offers(&OfferFilter::default())?;
         for offer in active {
+            let sentinel_in = build_sentinel_input_for_offer(
+                &store,
+                &offer,
+                &settings.region_code,
+                ClaimMode::AssistedClaim,
+            )?;
+            let report = ClaimSentinel::evaluate_and_persist(&store, &sentinel_in)?;
+            if !report.passed {
+                skipped.push(DryRunSkipped {
+                    offer_id: offer.id,
+                    reason: format!("Claim Sentinel: {}", report.blocking_reasons.join("; ")),
+                });
+                continue;
+            }
             match manager.enqueue(&offer, ClaimMode::AssistedClaim) {
                 Ok(_) => {
                     if let Some(res) = manager
@@ -663,7 +710,8 @@ fn handle_export(paths: &AppPaths, args: &ExportArgs, json: bool) -> Result<(), 
 fn handle_doctor(paths: &AppPaths, json: bool) -> Result<(), CliError> {
     let store = VaultStore::open(&paths.db_path)?;
     let db_integrity = store.check_integrity()?;
-    let schema_version = store.schema_version()?;
+    let integrity_report = store.check_integrity_report()?;
+    let schema_version = integrity_report.schema_version;
     let vault = default_secret_store();
     let settings = store.load_settings()?;
     let registry = build_registry(&vault, &settings)?;
@@ -686,6 +734,7 @@ fn handle_doctor(paths: &AppPaths, json: bool) -> Result<(), CliError> {
         db_path: paths.db_path.display().to_string(),
         is_portable: paths.is_portable,
         db_integrity,
+        foreign_key_violations: integrity_report.foreign_key_violations,
         schema_version,
         scan_lock_held,
         secret_backend: vault.backend_name(),

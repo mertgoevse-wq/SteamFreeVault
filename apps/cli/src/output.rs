@@ -36,6 +36,7 @@ pub struct DoctorOutput {
     pub db_path: String,
     pub is_portable: bool,
     pub db_integrity: String,
+    pub foreign_key_violations: usize,
     pub schema_version: i64,
     pub scan_lock_held: bool,
     pub secret_backend: &'static str,
@@ -226,8 +227,8 @@ pub fn print_doctor_text(doc: &DoctorOutput) {
     println!("Version: {}", doc.version);
     println!("Data dir: {}", doc.data_dir);
     println!(
-        "Database: {} ({}, schema v{})",
-        doc.db_path, doc.db_integrity, doc.schema_version
+        "Database: {} ({}, fk_violations={}, schema v{})",
+        doc.db_path, doc.db_integrity, doc.foreign_key_violations, doc.schema_version
     );
     println!("Scan lock held: {}", doc.scan_lock_held);
     println!(
