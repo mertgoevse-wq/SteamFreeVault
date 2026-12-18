@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import type { TranslationCatalog } from '../i18n';
 import { formatMessage, listSupportedLocales } from '../i18n';
+import { validateStudioThemeJson } from '../lib/auroraPreferences';
 import { formatDateTime, formatIntervalLabel, isValidFeedUrl } from '../lib/format';
 import { activateFocusTrap } from '../lib/keyboard';
+import type {
+  AmbientIntensity,
+  AuroraUiPreferences,
+  DensityMode,
+  PerformanceMode,
+} from '../types/aurora';
 import {
   ALL_NOTIFICATION_CATEGORIES,
   ALL_OFFER_CATEGORIES,
@@ -23,12 +30,14 @@ import {
 
 interface SettingsViewProps {
   settings: AppSettings;
+  auroraPrefs: AuroraUiPreferences;
   capabilities: AuthCapabilities;
   runtimeMode: RuntimeMode;
   lastScanAt: string | null;
   nextScanAt: string | null;
   schedulerError: string | null;
   onUpdateSettings: (next: AppSettings) => Promise<void>;
+  onUpdateAuroraPrefs: (next: AuroraUiPreferences) => void;
   onStartSteamLogin: () => Promise<void>;
   onSyncSteamLibrary: () => Promise<void>;
   onDisconnectSteam: () => Promise<void>;
@@ -67,12 +76,14 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
 
 export function SettingsView({
   settings,
+  auroraPrefs,
   capabilities,
   runtimeMode,
   lastScanAt,
   nextScanAt,
   schedulerError,
   onUpdateSettings,
+  onUpdateAuroraPrefs,
   onStartSteamLogin,
   onSyncSteamLibrary,
   onDisconnectSteam,
@@ -91,6 +102,25 @@ export function SettingsView({
   const [updateFeedback, setUpdateFeedback] = useState<string | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [feedDraft, setFeedDraft] = useState('');
+  const [themeJsonDraft, setThemeJsonDraft] = useState(
+    auroraPrefs.customThemeJson ??
+      JSON.stringify(
+        {
+          name: 'Aurora Custom Steel',
+          bgCanvas: '#0d1117',
+          bgSurface: '#151b23',
+          bgElevated: '#1c2430',
+          textPrimary: '#e6edf3',
+          textSecondary: '#9fb0c3',
+          textMuted: '#8496ab',
+          accent: '#38bdf8',
+          accentInk: '#0d1117',
+        },
+        null,
+        2,
+      ),
+  );
+  const [themeFeedback, setThemeFeedback] = useState<string | null>(null);
   const resetDialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -665,6 +695,182 @@ export function SettingsView({
             <span className="tier-status">{schedulerError ?? t.settings.diagNone}</span>
           </div>
         </div>
+      </section>
+
+      <section className="surface-card">
+        <h2>{t.aurora.studio.heading}</h2>
+        <div className="two-col-grid">
+          <div className="list-stack">
+            <div className="settings-row">
+              <label htmlFor="studio-ambient">{t.aurora.studio.ambientLabel}</label>
+              <select
+                id="studio-ambient"
+                className="select"
+                value={auroraPrefs.ambientIntensity}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({
+                    ...auroraPrefs,
+                    ambientIntensity: e.target.value as AmbientIntensity,
+                  });
+                }}
+              >
+                <option value="off">Off</option>
+                <option value="low">Low</option>
+                <option value="standard">Standard</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div className="settings-row">
+              <label htmlFor="studio-performance">{t.aurora.studio.performanceLabel}</label>
+              <select
+                id="studio-performance"
+                className="select"
+                value={auroraPrefs.performanceMode}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({
+                    ...auroraPrefs,
+                    performanceMode: e.target.value as PerformanceMode,
+                  });
+                }}
+              >
+                <option value="eco">Eco (Dell Latitude 5530 default)</option>
+                <option value="balanced">Balanced</option>
+                <option value="immersive">Immersive</option>
+              </select>
+            </div>
+            <div className="settings-row">
+              <label htmlFor="studio-density">{t.aurora.studio.densityLabel}</label>
+              <select
+                id="studio-density"
+                className="select"
+                value={auroraPrefs.density}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({
+                    ...auroraPrefs,
+                    density: e.target.value as DensityMode,
+                  });
+                }}
+              >
+                <option value="compact">Compact</option>
+                <option value="comfortable">Comfortable</option>
+                <option value="spacious">Spacious</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="list-stack">
+            <div className="settings-row">
+              <label htmlFor="studio-font-scale">
+                {t.aurora.studio.fontScaleLabel} ({Math.round(auroraPrefs.fontScale * 100)}%)
+              </label>
+              <input
+                id="studio-font-scale"
+                type="range"
+                min={0.9}
+                max={1.15}
+                step={0.05}
+                value={auroraPrefs.fontScale}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({ ...auroraPrefs, fontScale: Number(e.target.value) });
+                }}
+              />
+            </div>
+            <div className="settings-row">
+              <label htmlFor="studio-sidebar-width">
+                {t.aurora.studio.sidebarWidthLabel} ({auroraPrefs.sidebarWidthPx}px)
+              </label>
+              <input
+                id="studio-sidebar-width"
+                type="range"
+                min={216}
+                max={300}
+                step={4}
+                value={auroraPrefs.sidebarWidthPx}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({ ...auroraPrefs, sidebarWidthPx: Number(e.target.value) });
+                }}
+              />
+            </div>
+            <div className="settings-row">
+              <label htmlFor="studio-grid-size">
+                {t.aurora.studio.gridSizeLabel} ({auroraPrefs.gridMinWidthPx}px)
+              </label>
+              <input
+                id="studio-grid-size"
+                type="range"
+                min={240}
+                max={360}
+                step={10}
+                value={auroraPrefs.gridMinWidthPx}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({ ...auroraPrefs, gridMinWidthPx: Number(e.target.value) });
+                }}
+              />
+            </div>
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={auroraPrefs.highContrast}
+                onChange={(e) => {
+                  onUpdateAuroraPrefs({ ...auroraPrefs, highContrast: e.target.checked });
+                }}
+              />
+              <span>{t.aurora.studio.highContrastLabel}</span>
+            </label>
+          </div>
+        </div>
+
+        <h3>{t.aurora.studio.themeImportExportTitle}</h3>
+        <textarea
+          aria-label="Aurora Studio theme JSON"
+          className="input mono-num"
+          rows={6}
+          value={themeJsonDraft}
+          onChange={(e) => {
+            setThemeJsonDraft(e.target.value);
+          }}
+        />
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              const result = validateStudioThemeJson(themeJsonDraft);
+              if (!result.ok || !result.theme) {
+                setThemeFeedback(result.error ?? 'Theme validation failed. Fallback kept active.');
+                return;
+              }
+              onUpdateAuroraPrefs({ ...auroraPrefs, customThemeJson: themeJsonDraft });
+              setThemeFeedback(`Applied WCAG AA verified custom theme "${result.theme.name}".`);
+            }}
+          >
+            {t.aurora.studio.importTheme}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setThemeFeedback('Current theme JSON ready in editor above.');
+            }}
+          >
+            {t.aurora.studio.exportTheme}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              onUpdateAuroraPrefs({ ...auroraPrefs, customThemeJson: null });
+              setThemeFeedback('Custom theme cleared. Built-in palette restored.');
+            }}
+          >
+            {t.aurora.studio.resetTheme}
+          </button>
+        </div>
+        {themeFeedback ? (
+          <p className="kpi-meta" role="status">
+            {themeFeedback}
+          </p>
+        ) : null}
       </section>
 
       <section className="surface-card">

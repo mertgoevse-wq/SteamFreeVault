@@ -17,7 +17,7 @@ const ULTRAWIDE_VIEWPORTS = [
   { name: 'ultrawide-2560', width: 2560, height: 1440 },
 ] as const;
 
-test.describe('SteamFreeVault desktop UI', () => {
+test.describe('Project Aurora / SteamFreeVault desktop UI', () => {
   for (const vp of VIEWPORTS) {
     test(`renders cleanly at ${vp.name} (${vp.width}x${vp.height}) without overflow`, async ({
       page,
@@ -52,8 +52,6 @@ test.describe('SteamFreeVault desktop UI', () => {
 
       await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
 
-      // Above the 960px drawer threshold the sidebar stays in flow and labelled,
-      // so the compact band must not silently borrow the phone treatment.
       const sidebar = page.getByRole('complementary', { name: 'SteamFreeVault' });
       await expect(sidebar).toBeVisible();
       await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
@@ -62,8 +60,6 @@ test.describe('SteamFreeVault desktop UI', () => {
       expect(sidebarBox).not.toBeNull();
       expect(sidebarBox?.width).toBe(212);
 
-      // The overview actions have to stay on one row with the primary button
-      // reachable, which is what the narrower masthead padding buys.
       const scanButton = page.getByRole('banner').getByRole('button', { name: 'Scan now' });
       await expect(scanButton).toBeEnabled();
 
@@ -87,10 +83,6 @@ test.describe('SteamFreeVault desktop UI', () => {
 
       await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
 
-      // Below the widened-canvas band the 1440px cap left the column hugging the
-      // sidebar with unused room on the right. Above it the cards have to breathe
-      // and the leftover space has to sit symmetrically instead of piling up on
-      // one side.
       const geometry = await page.evaluate(() => {
         const main = document.querySelector('.page-main');
         const column = document.querySelector('.main-column');
@@ -108,8 +100,6 @@ test.describe('SteamFreeVault desktop UI', () => {
 
       expect(geometry).not.toBeNull();
       expect(geometry?.mainWidth).toBeGreaterThan(1440);
-
-      // A 2px tolerance absorbs sub-pixel rounding from the flex column.
       expect(Math.abs((geometry?.leftGap ?? 0) - (geometry?.rightGap ?? 0))).toBeLessThanOrEqual(2);
 
       const hasHorizontalOverflow = await page.evaluate(
@@ -120,14 +110,13 @@ test.describe('SteamFreeVault desktop UI', () => {
     });
   }
 
-  test('supports Discover view, long titles, broken cover fallback, and GamerPower attribution', async ({
+  test('supports Vault Radar view, long titles, broken cover fallback, and GamerPower attribution', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('/?harness=1');
+    await page.goto('/?harness=1&view=vault-radar');
 
-    await page.getByRole('button', { name: 'Discover', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Discover offers' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Vault Radar' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'gamerpower.com' })).toHaveAttribute(
       'href',
       'https://www.gamerpower.com',
@@ -149,9 +138,8 @@ test.describe('SteamFreeVault desktop UI', () => {
 
   test('switches between Dark and Light themes and EN and DE languages', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto('/?harness=1');
+    await page.goto('/?harness=1&view=settings');
 
-    await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Light' }).click();
@@ -172,9 +160,8 @@ test.describe('SteamFreeVault desktop UI', () => {
 
   test('validates, adds, and removes giveaway feed URLs in settings', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
-    await page.goto('/?harness=1');
+    await page.goto('/?harness=1&view=settings');
 
-    await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
     const feedInput = page.getByLabel('Feed URL');
@@ -183,8 +170,6 @@ test.describe('SteamFreeVault desktop UI', () => {
 
     await expect(page.getByText('No custom feeds configured yet.')).toBeVisible();
 
-    // A non-https scheme is rejected before any request is attempted, so the
-    // submit button stays disabled and the inline alert explains why.
     await feedInput.fill('ftp://feeds.example.com/giveaways.json');
     await expect(
       page.getByRole('alert').filter({
@@ -193,12 +178,9 @@ test.describe('SteamFreeVault desktop UI', () => {
     ).toBeVisible();
     await expect(addFeed).toBeDisabled();
 
-    // Loopback targets fail the same validator even though the scheme is right.
     await feedInput.fill('https://127.0.0.1/giveaways.json');
     await expect(addFeed).toBeDisabled();
 
-    // A public https feed is accepted, saved, and rendered back while the
-    // draft field is cleared again.
     await feedInput.fill('https://feeds.example.com/giveaways.json');
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(addFeed).toBeEnabled();
@@ -216,13 +198,10 @@ test.describe('SteamFreeVault desktop UI', () => {
 
   test('keeps at least one GamerPower platform enabled', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
-    await page.goto('/?harness=1');
+    await page.goto('/?harness=1&view=settings');
 
-    await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 
-    // The harness seeds `steam` as the only enabled platform, so every other
-    // checkbox starts unchecked.
     const steam = page.getByRole('checkbox', { name: 'Steam', exact: true });
     const switchPlatform = page.getByRole('checkbox', { name: 'Nintendo Switch', exact: true });
     await expect(steam).toBeChecked();
@@ -231,13 +210,10 @@ test.describe('SteamFreeVault desktop UI', () => {
     await switchPlatform.check();
     await expect(switchPlatform).toBeChecked();
 
-    // Dropping `steam` while another platform is active simply leaves that one.
     await steam.uncheck();
     await expect(steam).not.toBeChecked();
     await expect(switchPlatform).toBeChecked();
 
-    // Unchecking the last remaining platform may not empty the set, so the
-    // normalizer falls back to `steam`.
     await switchPlatform.uncheck();
     await expect(switchPlatform).not.toBeChecked();
     await expect(steam).toBeChecked();
@@ -249,9 +225,8 @@ test.describe('SteamFreeVault desktop UI', () => {
 
     await expect(page.getByRole('heading', { name: 'Vault overview' })).toBeVisible();
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: 'Providers', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Discovery providers' })).toBeVisible();
-    await expect(page.getByText('Not configured').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Store Doctor', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Store Doctor' })).toBeVisible();
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -267,8 +242,7 @@ test.describe('SteamFreeVault desktop UI', () => {
     await page.goto('/');
     await expect(page.getByText('Native desktop runtime required')).toBeVisible();
 
-    await page.goto('/?harness=1&fixture=empty');
-    await page.getByRole('button', { name: 'Discover', exact: true }).click();
+    await page.goto('/?harness=1&fixture=empty&view=vault-radar');
     await expect(page.getByText('No matching offers found')).toBeVisible();
 
     await page.goto('/?harness=1&fixture=error');

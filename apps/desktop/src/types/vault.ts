@@ -311,8 +311,10 @@ export interface UpdateCheckResult {
   checked_at: string;
 }
 
+import type { AuroraView } from './aurora';
+
 export type AppView =
-  | 'overview'
+  | AuroraView
   | 'discover'
   | 'free-to-keep'
   | 'dlcs'
@@ -321,8 +323,7 @@ export type AppView =
   | 'library'
   | 'history'
   | 'statistics'
-  | 'providers'
-  | 'settings';
+  | 'providers';
 
 export type RuntimeMode = 'tauri' | 'harness' | 'runtime-required';
 

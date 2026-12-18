@@ -1,20 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import logoMark from '../assets/logo-mark.png';
 import type { TranslationCatalog } from '../i18n';
+import { buildAuroraNavGroups, type AuroraNavEntry } from '../lib/navigation';
+import type { AuroraView } from '../types/aurora';
 import type { AppView } from '../types/vault';
-import { Icon, type IconName } from './Icon';
-
-interface NavEntry {
-  view: AppView;
-  label: string;
-  icon: IconName;
-  count?: number;
-}
-
-interface NavGroup {
-  title: string;
-  items: NavEntry[];
-}
+import { Icon } from './Icon';
 
 interface SidebarProps {
   activeView: AppView;
@@ -26,6 +16,11 @@ interface SidebarProps {
   onOpenWizard: () => void;
   queueCount: number;
   freeToKeepCount: number;
+  unreadNotifications?: number;
+  duplicatesCount?: number;
+  favoriteViews: AuroraView[];
+  recentViews: AuroraView[];
+  onToggleFavoriteView: (view: AuroraView) => void;
   t: TranslationCatalog;
 }
 
@@ -39,9 +34,15 @@ export function Sidebar({
   onOpenWizard,
   queueCount,
   freeToKeepCount,
+  unreadNotifications = 0,
+  duplicatesCount = 0,
+  favoriteViews,
+  recentViews,
+  onToggleFavoriteView,
   t,
 }: SidebarProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -52,45 +53,35 @@ export function Sidebar({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => { window.removeEventListener('keydown', onKeyDown); };
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [mobileOpen, onCloseMobile]);
 
-  const groups: NavGroup[] = [
-    {
-      title: t.nav.groupVault,
-      items: [{ view: 'overview', label: t.nav.overview, icon: 'overview' }],
-    },
-    {
-      title: t.nav.groupDiscovery,
-      items: [
-        { view: 'discover', label: t.nav.discover, icon: 'discover' },
-        {
-          view: 'free-to-keep',
-          label: t.nav.freeToKeep,
-          icon: 'freeToKeep',
-          count: freeToKeepCount,
-        },
-        { view: 'dlcs', label: t.nav.dlcs, icon: 'dlcs' },
-        { view: 'free-to-play', label: t.nav.freeToPlay, icon: 'freeToPlay' },
-      ],
-    },
-    {
-      title: t.nav.groupClaims,
-      items: [
-        { view: 'claim-queue', label: t.nav.claimQueue, icon: 'queue', count: queueCount },
-        { view: 'library', label: t.nav.library, icon: 'library' },
-        { view: 'history', label: t.nav.history, icon: 'history' },
-        { view: 'statistics', label: t.nav.statistics, icon: 'statistics' },
-      ],
-    },
-    {
-      title: t.nav.groupSystem,
-      items: [
-        { view: 'providers', label: t.nav.providers, icon: 'providers' },
-        { view: 'settings', label: t.nav.settings, icon: 'settings' },
-      ],
-    },
-  ];
+  const groups = useMemo(
+    () =>
+      buildAuroraNavGroups(t, {
+        freeToKeepCount,
+        queueCount,
+        unreadNotifications,
+        duplicatesCount,
+      }),
+    [t, freeToKeepCount, queueCount, unreadNotifications, duplicatesCount],
+  );
+
+  const entryByView = useMemo(() => {
+    const map = new Map<AuroraView, AuroraNavEntry>();
+    for (const group of groups) {
+      for (const item of group.items) {
+        map.set(item.view, item);
+      }
+    }
+    return map;
+  }, [groups]);
+
+  const toggleGroup = (id: string) => {
+    setCollapsedGroups((current) => ({ ...current, [id]: !current[id] }));
+  };
 
   const classes = [
     'sidebar',
@@ -130,8 +121,8 @@ export function Sidebar({
             />
             {!collapsed ? (
               <span className="sidebar-title-wrap">
-                <span className="sidebar-title">{t.app.name}</span>
-                <span className="sidebar-subtitle">{t.app.tagline}</span>
+                <span className="sidebar-title">{t.aurora.brandName}</span>
+                <span className="sidebar-subtitle">{t.aurora.brandSubtitle}</span>
               </span>
             ) : null}
           </button>
@@ -161,38 +152,123 @@ export function Sidebar({
         </div>
 
         <nav className="sidebar-nav" aria-label={t.nav.primaryNavigation}>
-          {groups.map((group) => (
-            <div key={group.title} className="nav-group">
-              {!collapsed ? <div className="nav-group-title">{group.title}</div> : null}
-              {group.items.map((item) => {
-                const isActive = item.view === activeView;
-                return (
+          {!collapsed && favoriteViews.length > 0 ? (
+            <div className="nav-group">
+              <div className="nav-group-title">{t.aurora.nav.favorites}</div>
+              <div className="nav-chip-row">
+                {favoriteViews.map((view) => {
+                  const meta = entryByView.get(view);
+                  if (!meta) return null;
+                  return (
+                    <button
+                      key={`fav-${view}`}
+                      type="button"
+                      aria-label={`${t.aurora.nav.favorites}: ${meta.label}`}
+                      className={activeView === view ? 'nav-pill nav-pill-active' : 'nav-pill'}
+                      onClick={() => {
+                        onSelectView(view);
+                        onCloseMobile();
+                      }}
+                    >
+                      <Icon name={meta.icon} size={14} />
+                      <span>{meta.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          {groups.map((group) => {
+            const isGroupCollapsed = Boolean(collapsedGroups[group.id]);
+            return (
+              <div key={group.id} className="nav-group">
+                {!collapsed ? (
                   <button
-                    key={item.view}
                     type="button"
-                    aria-current={isActive ? 'page' : undefined}
-                    aria-label={item.label}
-                    title={collapsed ? item.label : undefined}
-                    className={isActive ? 'nav-item nav-item-active' : 'nav-item'}
+                    className="nav-group-toggle"
+                    aria-expanded={!isGroupCollapsed}
                     onClick={() => {
-                      onSelectView(item.view);
-                      onCloseMobile();
+                      toggleGroup(group.id);
                     }}
                   >
-                    <Icon name={item.icon} />
-                    {!collapsed ? (
-                      <>
-                        <span className="nav-item-label">{item.label}</span>
-                        {item.count !== undefined ? (
-                          <span className="nav-count">{item.count}</span>
-                        ) : null}
-                      </>
-                    ) : null}
+                    <span>{group.title}</span>
+                    <Icon name={isGroupCollapsed ? 'chevronRight' : 'chevronDown'} size={14} />
                   </button>
-                );
-              })}
+                ) : null}
+                {!isGroupCollapsed || collapsed
+                  ? group.items.map((item) => {
+                      const isActive = item.view === activeView;
+                      const isPinned = favoriteViews.includes(item.view);
+                      return (
+                        <div key={item.view} className="nav-item-row">
+                          <button
+                            type="button"
+                            aria-current={isActive ? 'page' : undefined}
+                            aria-label={item.label}
+                            title={collapsed ? item.label : undefined}
+                            className={isActive ? 'nav-item nav-item-active' : 'nav-item'}
+                            onClick={() => {
+                              onSelectView(item.view);
+                              onCloseMobile();
+                            }}
+                          >
+                            <Icon name={item.icon} />
+                            {!collapsed ? (
+                              <>
+                                <span className="nav-item-label">{item.label}</span>
+                                {item.count !== undefined ? (
+                                  <span className="nav-count">{item.count}</span>
+                                ) : null}
+                              </>
+                            ) : null}
+                          </button>
+                          {!collapsed ? (
+                            <button
+                              type="button"
+                              className={isPinned ? 'nav-pin-btn is-pinned' : 'nav-pin-btn'}
+                              aria-label={`${isPinned ? t.aurora.nav.unpinView : t.aurora.nav.pinView}: ${item.label}`}
+                              title={isPinned ? t.aurora.nav.unpinView : t.aurora.nav.pinView}
+                              onClick={() => {
+                                onToggleFavoriteView(item.view);
+                              }}
+                            >
+                              <Icon name="pin" size={12} />
+                            </button>
+                          ) : null}
+                        </div>
+                      );
+                    })
+                  : null}
+              </div>
+            );
+          })}
+
+          {!collapsed && recentViews.length > 1 ? (
+            <div className="nav-group">
+              <div className="nav-group-title">{t.aurora.nav.recent}</div>
+              <div className="nav-chip-row">
+                {recentViews.slice(0, 4).map((view) => {
+                  const meta = entryByView.get(view);
+                  if (!meta) return null;
+                  return (
+                    <button
+                      key={`rec-${view}`}
+                      type="button"
+                      aria-label={`${t.aurora.nav.recent}: ${meta.label}`}
+                      className="nav-pill"
+                      onClick={() => {
+                        onSelectView(view);
+                        onCloseMobile();
+                      }}
+                    >
+                      <span>{meta.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          ))}
+          ) : null}
         </nav>
 
         <div className="sidebar-footer">

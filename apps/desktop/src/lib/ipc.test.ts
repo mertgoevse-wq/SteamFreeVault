@@ -78,6 +78,28 @@ describe('IPC runtime boundary and safety gates', () => {
 
     await client.completeOnboarding();
     expect(invoke).toHaveBeenCalledWith('complete_onboarding', undefined);
+
+    await client.getAuroraSnapshot();
+    expect(invoke).toHaveBeenCalledWith('get_aurora_snapshot', undefined);
+
+    await client.clearMediaCache();
+    expect(invoke).toHaveBeenCalledWith('clear_media_cache', undefined);
+
+    await client.applyVaultDoctorFix('vd-2', false);
+    expect(invoke).toHaveBeenCalledWith('apply_vault_doctor_fix', {
+      checkId: 'vd-2',
+      undo: false,
+    });
+
+    await client.runClaimSentinelDryRun('gp-9001');
+    expect(invoke).toHaveBeenCalledWith('run_claim_sentinel_dry_run', {
+      offerId: 'gp-9001',
+    });
+
+    await client.recheckStoreProvider('steam');
+    expect(invoke).toHaveBeenCalledWith('recheck_store_provider', {
+      providerId: 'steam',
+    });
   });
 
   it('sanitizes AutoClaim updates back to AssistedClaim and marks assisted claims in library', async () => {
