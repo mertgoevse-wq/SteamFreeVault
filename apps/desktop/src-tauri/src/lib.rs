@@ -5,6 +5,7 @@ use tauri::{Manager, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_notification::NotificationExt;
 
+mod aurora_commands;
 mod commands;
 mod state;
 mod tray;
@@ -121,6 +122,18 @@ pub fn run() {
             commands::check_for_updates,
             commands::reset_application,
             commands::complete_onboarding,
+            aurora_commands::get_aurora_snapshot,
+            aurora_commands::clear_media_cache,
+            aurora_commands::switch_vault_profile,
+            aurora_commands::upsert_store_account,
+            aurora_commands::remove_store_account,
+            aurora_commands::import_manual_library_json,
+            aurora_commands::apply_vault_doctor_fix,
+            aurora_commands::save_journal_entry,
+            aurora_commands::run_claim_sentinel_dry_run,
+            aurora_commands::recheck_store_provider,
+            aurora_commands::update_notification_state,
+            aurora_commands::save_aurora_preferences,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

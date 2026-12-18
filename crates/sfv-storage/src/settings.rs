@@ -54,6 +54,27 @@ impl VaultStore {
         Ok(())
     }
 
+    pub fn get_setting_value(&self, key: &str) -> Result<Option<String>, StorageError> {
+        let conn = self.lock_conn()?;
+        let mut stmt = conn.prepare("SELECT value_json FROM app_settings WHERE key = ?1")?;
+        let mut rows = stmt.query(params![key])?;
+        if let Some(row) = rows.next()? {
+            Ok(Some(row.get(0)?))
+        } else {
+            Ok(None)
+        }
+    }
+
+    pub fn set_setting_value(&self, key: &str, value_json: &str) -> Result<(), StorageError> {
+        let conn = self.lock_conn()?;
+        conn.execute(
+            "INSERT INTO app_settings (key, value_json) VALUES (?1, ?2)
+             ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json",
+            params![key, value_json],
+        )?;
+        Ok(())
+    }
+
     pub fn load_auth_capabilities(&self) -> Result<AuthCapabilities, StorageError> {
         let conn = self.lock_conn()?;
         let row = conn
