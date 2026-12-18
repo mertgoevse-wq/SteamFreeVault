@@ -1,6 +1,11 @@
 <div align="center">
 
-# 🎮 SteamFreeVault v1.0.0
+<p align="center">
+  <img src="./assets/brand/readme-banner.png" alt="Project Aurora — Universal Gaming Vault" width="100%">
+</p>
+
+
+# 🎮 Project Aurora — Project Aurora — SteamFreeVault v2.0.0
 
 <p align="center">
   <strong>Steam पर स्थायी रूप से मुफ़्त गेम और DLC खोजने, प्रबंधित करने और क्لیم करने के लिए अंतिम, सुरक्षित और उच्च-प्रदर्शन Rust और Tauri डेस्कटॉप और CLI सूट</strong>

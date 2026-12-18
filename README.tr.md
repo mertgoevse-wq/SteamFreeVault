@@ -1,6 +1,11 @@
 <div align="center">
 
-# 🎮 SteamFreeVault v1.0.0
+<p align="center">
+  <img src="./assets/brand/readme-banner.png" alt="Project Aurora — Universal Gaming Vault" width="100%">
+</p>
+
+
+# 🎮 Project Aurora — Project Aurora — SteamFreeVault v2.0.0
 
 <p align="center">
   <strong>Steam'deki kalıcı olarak ücretsiz oyunları ve DLC'leri keşfetmek, yönetmek ve talep etmek için nihai, güvenli ve yüksek performanslı Rust & Tauri masaüstü ve CLI paketi</strong>

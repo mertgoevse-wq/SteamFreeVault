@@ -1,6 +1,11 @@
 <div align="center">
 
-# 🎮 SteamFreeVault v1.0.0
+<p align="center">
+  <img src="./assets/brand/readme-banner.png" alt="Project Aurora — Universal Gaming Vault" width="100%">
+</p>
+
+
+# 🎮 Project Aurora — Project Aurora — SteamFreeVault v2.0.0
 
 <p align="center">
   <strong>基于 Rust 与 Tauri 构建的终极、安全且高性能桌面与 CLI 套件，用于发现、管理和领取 Steam 永久免费游戏及 DLC</strong>
