@@ -43,12 +43,33 @@ MANIFEST_DIRS = (
 )
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".ico", ".gif", ".svg"}
 
-SOURCE_FILES = {
-    "logo": "logo_master_v2_1797436450011.jpg",
-    "banner": "readme_banner_v2_1797436451902.jpg",
-    "onboarding": "onboarding_backdrop_1797436431595.jpg",
-    "menu": "menu_header_bg_1797436429636.jpg",
-    "empty": "empty_vault_illustration_1797436433499.jpg",
+SOURCE_PATTERNS = {
+    "logo": ("logo_master*.jpg", "logo_master*.png", "logo-master*.jpg", "logo-master*.png"),
+    "banner": ("readme_banner*.jpg", "readme_banner*.png", "readme-banner*.jpg", "readme-banner*.png"),
+    "onboarding": (
+        "onboarding_backdrop*.jpg",
+        "onboarding_backdrop*.png",
+        "onboarding-backdrop*.jpg",
+        "onboarding-backdrop*.png",
+    ),
+    "menu": (
+        "menu_header_bg*.jpg",
+        "menu_header_bg*.png",
+        "menu-header-bg*.jpg",
+        "menu-header-bg*.png",
+    ),
+    "empty": (
+        "empty_vault_illustration*.jpg",
+        "empty_vault_illustration*.png",
+        "empty-vault-illustration*.jpg",
+        "empty-vault-illustration*.png",
+    ),
+    "website_hero": (
+        "website_hero*.jpg",
+        "website_hero*.png",
+        "website-hero*.jpg",
+        "website-hero*.png",
+    ),
 }
 
 
@@ -58,21 +79,39 @@ def source_dir() -> Path | None:
     return Path(raw) if raw else None
 
 
+def find_source(directory: Path, patterns: tuple[str, ...]) -> Path | None:
+    matches: list[Path] = []
+    for pattern in patterns:
+        matches.extend(p for p in directory.glob(pattern) if p.is_file())
+    if not matches:
+        return None
+    matches.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return matches[0]
+
+
 def require_sources() -> dict[str, Path]:
     directory = source_dir()
     if directory is None:
         raise SystemExit(
             "SFV_ASSET_SOURCE_DIR is not set. The source artwork is not committed.\n"
-            "Point SFV_ASSET_SOURCE_DIR at the directory holding the original JPGs,\n"
+            "Point SFV_ASSET_SOURCE_DIR at the directory holding the original master images,\n"
             "or run --report / --social-card, which work from the committed images."
         )
-    missing = [name for name in SOURCE_FILES.values() if not (directory / name).is_file()]
+    resolved: dict[str, Path] = {}
+    missing: list[str] = []
+    for key, patterns in SOURCE_PATTERNS.items():
+        found = find_source(directory, patterns)
+        if found is None:
+            if key in ("empty", "website_hero"):
+                continue
+            missing.append(key)
+        else:
+            resolved[key] = found
     if missing:
         raise SystemExit(
-            f"{directory} is missing {len(missing)} source file(s): "
-            + ", ".join(sorted(missing))
+            f"{directory} is missing required master source(s): " + ", ".join(sorted(missing))
         )
-    return {key: directory / name for key, name in SOURCE_FILES.items()}
+    return resolved
 
 
 def rounded_icon(img: Image.Image, size: int) -> Image.Image:
@@ -197,6 +236,18 @@ def encode() -> None:
     banner.resize((1600, 900), Image.Resampling.LANCZOS).save(
         brand_dir / "readme-banner.png", format="PNG", optimize=True
     )
+    banner.resize((1600, 900), Image.Resampling.LANCZOS).save(
+        brand_dir / "readme-banner.webp", format="WEBP", quality=88
+    )
+
+    if "website_hero" in sources:
+        hero = Image.open(sources["website_hero"]).convert("RGB")
+        hero.resize((1600, 900), Image.Resampling.LANCZOS).save(
+            brand_dir / "website-hero.png", format="PNG", optimize=True
+        )
+        hero.resize((1600, 900), Image.Resampling.LANCZOS).save(
+            brand_dir / "website-hero.webp", format="WEBP", quality=88
+        )
 
     onboarding = Image.open(sources["onboarding"]).convert("RGB").resize(
         (1280, 720), Image.Resampling.LANCZOS
@@ -214,11 +265,24 @@ def encode() -> None:
     menu_crop.save(ui_dir / "menu-header-bg.png", format="PNG", optimize=True)
     menu_crop.save(desktop_assets / "menu-header-bg.webp", format="WEBP", quality=86)
 
-    empty_img = Image.open(sources["empty"]).convert("RGB").resize(
-        (512, 512), Image.Resampling.LANCZOS
-    )
-    empty_img.save(ui_dir / "empty-vault-illustration.png", format="PNG", optimize=True)
-    empty_img.save(desktop_assets / "empty-vault-illustration.webp", format="WEBP", quality=88)
+    if "empty" in sources:
+        empty_img = Image.open(sources["empty"]).convert("RGB").resize(
+            (512, 512), Image.Resampling.LANCZOS
+        )
+        empty_img.save(ui_dir / "empty-vault-illustration.png", format="PNG", optimize=True)
+        empty_img.save(desktop_assets / "empty-vault-illustration.webp", format="WEBP", quality=88)
+    elif "website_hero" in sources:
+        # Derive a clean centered 1:1 vault doorway illustration instead of overwriting with a primitive placeholder.
+        hero_src = Image.open(sources["website_hero"]).convert("RGB")
+        hw, hh = hero_src.size
+        side = min(hw, hh)
+        left = (hw - side) // 2
+        upper = (hh - side) // 2
+        cropped = hero_src.crop((left, upper, left + side, upper + side)).resize(
+            (512, 512), Image.Resampling.LANCZOS
+        )
+        cropped.save(ui_dir / "empty-vault-illustration.png", format="PNG", optimize=True)
+        cropped.save(desktop_assets / "empty-vault-illustration.webp", format="WEBP", quality=88)
 
     write_social_card()
     write_manifest()
