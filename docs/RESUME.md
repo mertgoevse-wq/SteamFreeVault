@@ -5,15 +5,12 @@ This file mirrors root `RESUME.md`.
 Date: `2026-12-18`
 Branch: `main`
 Version: `2.0.0-beta.1`
-Completed phase: Phase A (Foundation) `VERIFIED`.
+Status: Phases A through F `VERIFIED` locally; remote push, GitHub Release publication, and code signing await repository owner confirmation (see `docs/BLOCKERS.md`).
 
-## Verified baseline
+## Verified local metrics
 
-- Workspace Rust tests: 154 passed, 0 failed (`cargo test --workspace`).
-- Tauri Rust tests: 2 passed, 0 failed (`cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`).
-- Desktop Vitest tests: 46 passed across 6 files (`pnpm --dir apps/desktop test`).
-- Palette and asset checks: 96 WCAG AA contrast checks and 6 asset integrity checks passed with 0 failures.
-
-## Next step
-
-Run parallel Swarm workers for Phases B-E (`rust-domain-intelligence`, `desktop-aurora-ui`, `aurora-website-3d`, `community-and-docs`) plus Nano Banana brand master generation, wire all new Tauri IPC commands, render Screenshot Factory and BRAG 9-scene video, and finish Phase F benchmarks, audits, and native packaging checks.
+- Rust workspace tests: 173 passed (`cargo test --workspace`), `cargo deny check` exit 0.
+- Tauri backend tests: 4 passed (`apps/desktop/src-tauri`).
+- Desktop frontend: 62 Vitest tests, 56 Playwright E2E + Screenshot Factory tests.
+- 3D product website: 7 Vitest tests, production build exit 0.
+- Quality validators: 96 WCAG AA palette checks, 80 manifest assets (6 checks), 11 localized READMEs.

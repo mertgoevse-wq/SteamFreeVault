@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest]
+        os: [ubuntu-22.04, windows-latest, macos-latest]
 
     steps:
       - name: Checkout repository
@@ -95,6 +95,33 @@ jobs:
 
       - name: Verify theme contrast
         run: node tools/palette-check.mjs
+
+      - name: Verify localized READMEs and updater idempotency
+        run: |
+          node tools/readme-check.mjs
+          python3 -B -m unittest tests/test_readme_updater.py
+        if: runner.os != 'Windows'
+
+      - name: Verify localized READMEs and updater idempotency (Windows)
+        run: |
+          node tools/readme-check.mjs
+          python -B -m unittest tests/test_readme_updater.py
+        if: runner.os == 'Windows'
+
+      - name: Run Playwright E2E suite (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pnpm --dir apps/desktop exec playwright install chromium
+          pnpm --dir apps/desktop test:e2e
+
+      - name: Verify 3D product website (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pnpm --dir apps/website install --frozen-lockfile
+          pnpm --dir apps/website typecheck
+          pnpm --dir apps/website lint
+          pnpm --dir apps/website test
+          pnpm --dir apps/website build
 
       - name: Check Tauri formatting
         run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --all -- --check

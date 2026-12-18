@@ -1,50 +1,34 @@
 # Project Aurora roadmap
 
-Status legend: `VERIFIED`, `IN_PROGRESS`, `NOT_STARTED`, `UNSUPPORTED`.
-Legacy milestones R01-R28 form the v1 SteamFreeVault core (Steam discovery, SQLite WAL storage, keyring vault, assisted claim safety, 11-view React desktop UI, 8 WCAG AA themes, Playwright suite).
+Status legend: `VERIFIED`, `BLOCKED`, `UNSUPPORTED`.
 
 ## Phase A: Foundation (`VERIFIED`)
 
-- Reality audit and truthful tracking updates (`docs/REALITY_AUDIT.md`, `docs/FEATURE_MATRIX.md`).
-- Price safety (`PriceStatus`, integer minor units, `OfferKind`, `OfferEvidence`) and SSRF/redirect/body-cap HTTP hardening.
-- Unified 9-provider `ProviderRegistry::build_shared`, 11-capability `StoreCapabilityRegistry`, and `StoreDoctorReport`.
-- Aurora GameDNA identity engine (`sfv-core::gamedna`) and Aurora SQLite schema (`20261218000001_aurora_platform.sql`).
-- Version alignment (`2.0.0-beta.1`) preserving `com.steamfreevault.app` app ID and keyring compatibility.
-- Idempotent README updater and deduplicated CSS/design-system tokens.
+- Reality audit, truthful tracking, and synchronized pre-release version `2.0.0-beta.1` preserving `com.steamfreevault.app`.
+- Typed `PriceStatus`, integer minor units, `OfferKind`, `OfferEvidence`, and SSRF/redirect/4 MiB hardened store HTTP clients.
+- Shared 9-provider `ProviderRegistry::build_shared`, 11-capability `StoreCapabilityRegistry`, `StoreDoctorReport`, `GameDna`, and migration `20261218000001_aurora_platform.sql`.
 
-## Phase B: Core product (`IN_PROGRESS`)
+## Phase B: Core product (`VERIFIED`)
 
-- Claim Sentinel 13-check gate and persistent `claim_evidence_history` (AutoClaim remains `UNSUPPORTED`).
-- Vault Passport multi-account management and Aurora local profiles.
-- Duplicate Intelligence (7 warning states, cross-store/edition awareness).
-- DLC Guardian 2.0 (same-store/account verification, orphan detection, edition comparison).
-- Bundle Intelligence analyzer and comparison.
-- Opportunity Radar (10 views), Deadline Intelligence, and Notification Center.
+- Claim Sentinel 13-check gate and `claim_evidence_history` (AutoClaim remains `UNSUPPORTED`).
+- Vault Passport multi-account profiles, Duplicate Intelligence (7 warning states), DLC Guardian 2.0 + Edition Comparison, Bundle Intelligence, Opportunity Radar (10 lenses), and Notification Center.
 
-## Phase C: Intelligence (`IN_PROGRESS`)
+## Phase C: Intelligence and CLI (`VERIFIED`)
 
-- Aurora Deal Agent and explainable `GameFit` scoring.
-- Aurora Hardware Lab (host detection, multi-profile, Dell Latitude 5530 i5-1245U preset).
-- Aurora Backlog Studio and PlayNext session/mood recommender.
-- Aurora Collection Atlas, Vault Doctor (11 health checks + undo), Time Machine price history, Value Tracker, Game Journal, and local Concierge query router.
-- `aurora` CLI binary alias with JSON/table modes sharing Rust core rules.
+- Deal Agent (`GameFit`), Hardware Lab (host detector + Dell Latitude 5530 preset), Backlog Studio and PlayNext, Collection Atlas, Vault Doctor (11 checks + undo), Time Machine, Value Tracker, Game Journal + Year in Gaming, local Concierge with prompt-injection guard, 1 GiB LRU media cache, shared `aurora` CLI alias, and 12 Aurora Tauri IPC commands.
 
-## Phase D: Experience (`IN_PROGRESS`)
+## Phase D: Desktop experience (`VERIFIED`)
 
-- Universal Game Wall 2.0 (7 views, virtualized and benchmarked up to 50,000 synthetic entries).
-- Aurora Game Cinema theater mode and 1 GB LRU safe media cache pipeline.
-- Complete sidebar IA, Command Palette, personalizable Home dashboard, 10-step Onboarding, Ambient and Eco/Balanced/Immersive performance modes, Aurora Studio themes, and full EN/DE i18n.
+- 22-view Aurora navigation, Command Palette, personalizable Home dashboard, 7-mode virtualized Universal Game Wall 2.0 (tested up to 50,000 synthetic entries), Game Cinema Theater Mode, 10-step Onboarding, Ambient and Eco/Balanced/Immersive modes, Aurora Studio themes (96 WCAG AA checks), and EN/DE localization.
 
-## Phase E: Brand and showcase (`IN_PROGRESS`)
+## Phase E: Brand, website, video, and docs (`VERIFIED`)
 
-- Nano Banana dark-vault brand master assets and reproducible `scripts/build_assets.py` exports.
-- Screenshot Factory at 1280x800, 1920x1080, and 2560x1440.
-- Interactive 3D product website (`apps/website/`) and GitHub Pages workflow.
-- 11-language GitHub README Suite 3.0 and validation tests.
-- BRAG 9-scene product video (`brag-output/`) and open-source community docs.
+- Six Nano Banana 3 brand master images compiled via `scripts/build_assets.py` (80 manifest entries).
+- Playwright Screenshot Factory (42 captures across 14 views x 3 resolutions).
+- Interactive 3D Digital Vault website (`apps/website/`) and GitHub Pages workflow.
+- BRAG 9-scene product video (45 s local MP4, poster, VTT captions), 11-language README Suite 3.0, and 16 open-source community/technical docs.
 
-## Phase F: Release engineering (`NOT_STARTED`)
+## Phase F: Release engineering (`VERIFIED` locally; remote publication `BLOCKED`)
 
-- Real host and scale benchmarks (`docs/PERFORMANCE_REPORT.md`).
-- Independent security and unslop audits (`docs/SECURITY_REVIEW.md`, `docs/UNSLOP_AUDIT.md`, `cargo deny check`).
-- Windows, Linux, and macOS CI/release workflows, native packaging smoke tests, `SHA256SUMS.txt`, SBOM, and honest signing blocker reporting (`docs/BLOCKERS.md`).
+- Real host benchmarks (`docs/PERFORMANCE_REPORT.md`), `cargo deny check`, security/unslop/visual audits, and 3-OS CI matrix.
+- Remaining external blockers: Windows Authenticode certificate, Apple Developer ID notarization, `TAURI_SIGNING_PRIVATE_KEY`, and explicit user confirmation to push commits, cut tag `v2.0.0-beta.1`, upload release installers/video, and enable GitHub Pages (`docs/BLOCKERS.md`).

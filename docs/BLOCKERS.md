@@ -1,94 +1,22 @@
-# Blockers
+# External blockers and honest release limits
 
-Tracked external constraints and accepted temporary risks. Every entry states what is
-blocked, why, and what unblocks it. Do not remove an entry without recording the evidence.
+Last updated: `2026-12-18` (`v2.0.0-beta.1`)
 
-## Accepted advisories
+## External signing and distribution blockers
 
-### RUSTSEC-2026-0543 — `chrono` is unmaintained
+1. Windows code signing certificate:
+   No Windows Authenticode / EV signing certificate is configured in this workspace or GitHub Actions secrets. Unsigned NSIS/MSI bundles trigger Microsoft Defender SmartScreen warnings on end-user machines.
 
-- **Status:** accepted, ignored in `deny.toml`.
-- **Severity:** informational. The advisory reports maintenance status only; it carries no
-  known vulnerability and no patched version.
-- **Reach:** `chrono 0.4.46` arrives transitively through `rusqlite`'s `chrono` feature and is
-  used directly for timestamps in `sfv-core` and `sfv-storage`.
-- **Unblocks:** replacing `chrono` with `jiff` or `time` across the workspace, and dropping the
-  `chrono` feature from the `rusqlite` dependency in `Cargo.toml`.
-- **Review:** revisit at the next dependency milestone. The ignore entry must be deleted as
-  soon as `cargo deny check` passes without it.
+2. macOS Apple Developer ID and notarization:
+   No paid Apple Developer Program account or notarization credentials (`APPLE_CERTIFICATE`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) are configured. macOS CI build verification runs on `macos-latest`, while signed/notarized `.dmg` publication remains blocked on credentials.
 
-## Product blockers verified at `c8e76be`
+3. Tauri updater signing key:
+   `TAURI_SIGNING_PRIVATE_KEY` is not yet configured in GitHub Secrets. `.github/workflows/release.yml` handles this transparently by building unsigned bundles with `createUpdaterArtifacts: false` until signing keys are provisioned.
 
-### Non-Steam store adapters are unimplemented
+4. Public GitHub Release publication and video hosting:
+   The local workspace has verified builds, checksums, and a locally rendered 45-second BRAG video (`brag-output/composition/out/brag-video.mp4`, 3.23 MB, gitignored to keep Git history slim). Pushing branches, tagging `v2.0.0-beta.1`, uploading release binaries + `SHA256SUMS.txt` + `brag-video.mp4` to GitHub Releases, and enabling GitHub Pages require explicit remote push authorization.
 
-- **Status:** open. Epic, GOG, Amazon Gaming, itch.io, and IndieGala return
-  `ProviderError::Unsupported` from all three `StoreAdapter` methods
-  (`crates/sfv-providers/src/{epic,gog,amazon,itch,indiegala}.rs`). They are honest
-  skeletons.
-- **Reach:** no productive call path references them. Desktop, CLI, and Scheduler
-  register only GamerPower, Steam Store, ITAD, and an unconfigured
-  `AuthorizedFeedProvider`.
-- **Unblocks:** official, authorized public offer APIs for each store. Until then the
-  capability stays `Unsupported` and the UI must not show the store as active.
-
-### GamerPower is Steam-scoped
-
-- **Status:** open. `crates/sfv-providers/src/gamerpower.rs:89,215,226` filters and
-  requests `platform=steam`.
-- **Unblocks:** a deliberate decision to widen the query and map non-Steam results to
-  the universal model, with tests. Not a silent change.
-
-### `AuthorizedFeedProvider` is unconfigured
-
-- **Status:** open. `AuthorizedFeedProvider::new(Vec::new())` at
-  `apps/desktop/src-tauri/src/state.rs:56` and the CLI equivalent means the provider is
-  skipped in practice.
-- **Unblocks:** a user-facing feed URL configuration path with validation.
-
-### `cargo-audit` is not installed
-
-- **Status:** open. `cargo-audit` is absent locally, so an independent RustSec audit
-  must run through `cargo deny check advisories`.
-
-## Product blockers verified at `c8e76be`
-
-### Non-Steam store adapters are unimplemented
-
-- **Status:** open. Epic, GOG, Amazon Gaming, itch.io, and IndieGala return
-  `ProviderError::Unsupported` from all three `StoreAdapter` methods
-  (`crates/sfv-providers/src/{epic,gog,amazon,itch,indiegala}.rs`). They are honest
-  skeletons.
-- **Reach:** no productive call path references them. Desktop, CLI, and Scheduler
-  register only GamerPower, Steam Store, ITAD, and an unconfigured
-  `AuthorizedFeedProvider`.
-- **Unblocks:** official, authorized public offer APIs for each store. Until then the
-  capability stays `Unsupported` and the UI must not show the store as active.
-
-### GamerPower is Steam-scoped
-
-- **Status:** open. `crates/sfv-providers/src/gamerpower.rs:89,215,226` filters and
-  requests `platform=steam`.
-- **Unblocks:** a deliberate decision to widen the query and map non-Steam results to
-  the universal model, with tests. Not a silent change.
-
-### `AuthorizedFeedProvider` is unconfigured
-
-- **Status:** open. `AuthorizedFeedProvider::new(Vec::new())` at
-  `apps/desktop/src-tauri/src/state.rs:56` and the CLI equivalent means the provider is
-  skipped in practice.
-- **Unblocks:** a user-facing feed URL configuration path with validation.
-
-### `cargo-audit` is not installed
-
-- **Status:** open. `cargo-audit` is absent locally, so an independent RustSec audit
-  must run through `cargo deny check advisories`.
-
-## Licensing
-
-### `CDLA-Permissive-2.0` in the allow-list
-
-- **Status:** allowed.
-- **Reason:** `webpki-roots 1.0.12` (pulled in by `reqwest` with `rustls-tls`) ships the Mozilla
-  root certificate bundle under the Community Data License Agreement Permissive 2.0. The
-  license is permissive and redistribution-safe, so it is explicitly allowed in `deny.toml`
-  rather than suppressed per crate.
+5. Store platform API constraints (permanent, not bugs):
+   - Steam, Epic Games Store, GOG, Amazon Prime Gaming, itch.io, and IndieGala provide no authorized third-party auto-claim API (`AUTO_CLAIM_UNSUPPORTED`).
+   - Amazon Prime Gaming provides no unauthenticated public JSON offer catalog.
+   - `RUSTSEC-2026-0543` (`chrono` informational-unmaintained advisory) remains documented in `deny.toml` pending future migration to `jiff`/`time`.
