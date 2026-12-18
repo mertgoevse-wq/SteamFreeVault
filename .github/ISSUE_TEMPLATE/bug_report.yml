@@ -1,0 +1,79 @@
+name: Bug report
+description: Report a reproducible defect in Project Aurora (desktop app, CLI, or workspace crates).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. For security vulnerabilities, do not open a public issue; use GitHub Security Advisories instead.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component
+      options:
+        - Desktop application (steamfreevault-desktop)
+        - Headless CLI (steamfreevault)
+        - Store adapters / offer providers (sfv-providers)
+        - SQLite storage / migrations (sfv-storage)
+        - Authentication / keyring vault (sfv-auth)
+        - Scheduler / notifications (sfv-scheduler)
+        - Packaging / installer
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Aurora version or commit hash
+      description: Output of `steamfreevault version --json` or the release tag.
+      placeholder: "2.0.0-beta.1"
+    validations:
+      required: true
+
+  - type: input
+    id: os_hardware
+    attributes:
+      label: Operating system and hardware
+      description: OS version, CPU architecture, and GPU/WebView runtime if relevant to desktop UI.
+      placeholder: "Windows 11 24H2 x64, WebView2 132 / Ubuntu 22.04 x86_64"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, clicks, or configuration steps required to trigger the issue.
+      placeholder: |
+        1. Run `steamfreevault scan --json`
+        2. Open the Vault Radar view
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics output (redacted)
+      description: Paste sanitized output of `steamfreevault doctor --json` and relevant redacted log lines. Never include API keys, tokens, or browser cookies.
+      render: json
+
+  - type: checkboxes
+    id: security_checklist
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: I checked that this report contains no API keys, tokens, passwords, or private cookies.
+          required: true
+        - label: I searched existing issues and `docs/TROUBLESHOOTING.md` before opening this report.
+          required: true

@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose an improvement, new capability, or authorized storefront adapter.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Project Aurora is local-first and only integrates with authorized public APIs or user-supplied feeds. Requests for unauthorized auto-claiming, HTML scraping, CAPTCHA bypassing, or cookie extraction will be declined.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature area
+      options:
+        - Store adapter / offer provider
+        - Desktop UI / themes / accessibility
+        - Headless CLI / daemon
+        - GameDNA / library / backlog / collections
+        - Storage / backup / export
+        - Packaging / documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What workflow or limitation are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior, CLI flags, UI controls, or API integration you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: api_compliance
+    attributes:
+      label: Authorized API and privacy notes (if applicable)
+      description: If this involves a storefront or external service, link to its official public API documentation and note what data would be sent.
+
+  - type: checkboxes
+    id: policy_confirm
+    attributes:
+      label: Policy alignment
+      options:
+        - label: This proposal stays local-first with zero telemetry and respects `AUTO_CLAIM_UNSUPPORTED`.
+          required: true
