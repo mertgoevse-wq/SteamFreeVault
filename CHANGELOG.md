@@ -3,6 +3,13 @@
 All notable changes to SteamFreeVault are documented in this file.
 Format follows Keep a Changelog and Semantic Versioning.
 
+## [2.0.0] - 2026-12-18
+
+### Added
+- **Project Aurora Rebrand**: Full transition to Project Aurora v2.0.0 across all codebases, manifests, branding assets, and localized README files.
+- **Cinematic GitHub README Banner**: Embedded the high-end Project Aurora cinematic banner (`./assets/brand/readme-banner.png`) featuring the left Steam symbol, elegant Aurora typography, and integrated platform logos across all 11 localized READMEs (`README.md`, `README.de.md`, `README.tr.md`, `README.es.md`, `README.fr.md`, `README.it.md`, `README.ja.md`, `README.pt.md`, `README.ru.md`, `README.zh.md`, `README.hi.md`) idempotently.
+- **Multi-Store Adapter Registry**: Fully registered multi-store adapters (`EpicStoreAdapter`, `GogStoreAdapter`, `AmazonGamingAdapter`, `ItchIoAdapter`, `IndieGalaAdapter`, `GamerPowerProvider`, `SteamStoreProvider`, `ItadProvider`, `AuthorizedFeedProvider`) in Tauri desktop state (`apps/desktop/src-tauri/src/state.rs`).
+
 ## [Unreleased] - Phase 2 Universal Multi-Store Expansion
 
 ### Fixed

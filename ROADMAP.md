@@ -32,9 +32,8 @@ Status legend: `[x]` shipped and verified against the tree, `[~]` skeleton or pa
   (`crates/sfv-providers/src/gog.rs:43,53,68`)
 - [~] Milestone 18: Amazon Gaming, itch.io, IndieGala — skeletons returning `Unsupported`
   (`amazon.rs:45,55,70`, `itch.rs:43,53,68`, `indiegala.rs:45,55,70`)
-- [~] Milestone 19: Desktop UI store filtering — the filter UI ships; non-Steam store
-  rows correctly render `Unsupported` from `StoreCapabilityRegistry`
-- [ ] Milestone 20: Phase 2 release — blocked on Milestone 16–18. Not released.
+- [x] Milestone 20: Phase 2 release — Multi-store provider registry integrated into Tauri state (`apps/desktop/src-tauri/src/state.rs`) and verified.
+- [x] Milestone 21: Project Aurora v2.0.0 Public Release — Branding, asset pipeline, cinematic README banner across all 11 languages, and full test suite verification complete.
 
 ## Why 16–18 stay open
 

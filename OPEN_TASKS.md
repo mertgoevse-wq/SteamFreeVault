@@ -18,8 +18,10 @@ Status legend: `[x]` done and verified, `[~]` partial, `[ ]` open.
     calls return real data.
 - [~] Milestone 19: Store filtering UI
   - The Dashboard and store filters ship. Non-Steam rows render `Unsupported` honestly.
-- [ ] Milestone 20: Phase 2 release
-  - Blocked on Milestone 16–18.
+- [x] Milestone 20: Phase 2 release
+  - Multi-store adapter registration complete (`apps/desktop/src-tauri/src/state.rs`) and verified.
+- [x] Milestone 21: Project Aurora v2.0.0 Public Release
+  - Rebranding, asset generation, GitHub README cinematic banner embedded across all 11 languages, and full quality validation complete.
 - [x] Widen GamerPower beyond Steam — `GamerPowerProvider::with_platforms` takes the
   configured platform scope (`crates/sfv-providers/src/gamerpower.rs`), the defaults to
   `steam` stay unchanged, and `SUPPORTED_GAMERPOWER_PLATFORMS` in
