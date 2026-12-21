@@ -95,7 +95,7 @@ jobs:
         run: pwsh -File scripts/package_windows.ps1 -SkipBuild -RequireDesktopBundles -Version "${{ steps.meta.outputs.version }}"
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-windows-x64
           path: dist/windows/*
@@ -182,7 +182,7 @@ jobs:
         run: bash scripts/package_linux.sh --skip-build --require-bundles --arch x86_64 --version "${{ steps.meta.outputs.version }}"
 
       - name: Upload Linux x86_64 artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-linux-x86_64
           path: dist/linux/*
@@ -268,7 +268,7 @@ jobs:
         run: bash scripts/package_linux.sh --skip-build --arch arm64 --version "${{ steps.meta.outputs.version }}"
 
       - name: Upload Linux ARM64 artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-linux-arm64
           path: dist/linux/*
@@ -290,7 +290,7 @@ jobs:
           output-file: dist/sbom/SteamFreeVault-SBOM.cdx.json
 
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-sbom
           path: dist/sbom/SteamFreeVault-SBOM.cdx.json
@@ -341,7 +341,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Upload combined release artifact bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SteamFreeVault-release-assets
           path: release-assets/*
